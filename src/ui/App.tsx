@@ -5,7 +5,7 @@ import { buildPlan, yearlySpendByGroup } from '../core/recommend';
 import { isFeed, localQuarter, offerFor, quarterLabel, staleness, type RotatingFeed } from '../core/rotating';
 import bundledRotating from '../data/rotating.json';
 import type { Card, CategoryId, PointMode } from '../core/types';
-import { BRANDS, CATEGORY_LABELS, categorize } from '../core/categories';
+import { BRANDS, CATEGORY_LABELS, categorize, withoutMerchants } from '../core/categories';
 import { applyChoices, type Choices } from '../core/choices';
 import { usd } from './format';
 import { forget, recall, remember } from './memory';
@@ -54,6 +54,7 @@ export function App() {
   const [rotating, setRotating] = useState<Record<string, CategoryId[]>>(SAVED?.rotating ?? {});
   const [choices, setChoices] = useState<Choices>(SAVED?.choices ?? {});
   const [overrides, setOverrides] = useState<Record<string, CategoryId>>(SAVED?.overrides ?? {});
+  const [removed, setRemoved] = useState<string[]>(SAVED?.removed ?? []);
   const [cardLabels, setCardLabels] = useState<Record<string, string>>({});
   const [mode, setMode] = useState<PointMode>(SAVED?.mode ?? 'best');
   const [remembered, setRemembered] = useState(!!SAVED);
@@ -105,7 +106,9 @@ export function App() {
     [custom, rotating, feed],
   );
   const missing = missingColumns(cols);
-  const transactions = useMemo(() => toTransactions(file, cols, negative), [file, cols, negative]);
+  const allTransactions = useMemo(() => toTransactions(file, cols, negative), [file, cols, negative]);
+  // Merchants removed in the merchant table are left out of every total. The period still counts all of the file.
+  const transactions = useMemo(() => withoutMerchants(allTransactions, removed), [allTransactions, removed]);
   // Spend by category, so a card that picks your top category itself (Citi Custom Cash) can be modeled.
   const spendByCat = useMemo(() => {
     const out: Partial<Record<CategoryId, number>> = {};
@@ -123,7 +126,7 @@ export function App() {
         .map((c) => applyChoices(c, choices[c.id], spendByCat)),
     [held, allCards, choices, spendByCat],
   );
-  const months = monthsOverride ?? monthsCovered(transactions);
+  const months = monthsOverride ?? monthsCovered(allTransactions);
   const yearlySpend = useMemo(() => yearlySpendByGroup(transactions, months, overrides), [transactions, months, overrides]);
   const plan = useMemo(
     () => buildPlan({ transactions, months, held: heldCards, programs, mode, overrides, cardLabels }),
@@ -132,11 +135,11 @@ export function App() {
 
   // Remember choices once the person has made one. The sample's cards are never saved.
   useEffect(() => {
-    const used = touched || custom.length > 0 || Object.keys(overrides).length > 0 || Object.keys(rotating).length > 0 || Object.keys(choices).length > 0;
+    const used = touched || custom.length > 0 || Object.keys(overrides).length > 0 || removed.length > 0 || Object.keys(rotating).length > 0 || Object.keys(choices).length > 0;
     if (!used) return;
-    remember({ held: touched ? held : [], custom, rotating, choices, overrides, mode });
+    remember({ held: touched ? held : [], custom, rotating, choices, overrides, removed, mode });
     setRemembered(true);
-  }, [touched, held, custom, rotating, choices, overrides, mode]);
+  }, [touched, held, custom, rotating, choices, overrides, removed, mode]);
 
   function forgetMe() {
     forget();
@@ -148,6 +151,7 @@ export function App() {
     setRotating({});
     setChoices({});
     setOverrides({});
+    setRemoved([]);
     setCardLabels({});
     setMode('best');
   }
@@ -482,7 +486,16 @@ export function App() {
             ) : (
               <p>Load a file and pick your cards to see which cards would add the most.</p>
             ))}
-          {loaded && tab === 'merchants' && <MerchantsView transactions={transactions} held={heldCards} mode={mode} overrides={overrides} onOverride={(k, c) => setOverrides((o) => ({ ...o, [k]: c }))} />}
+          {loaded && tab === 'merchants' && <MerchantsView
+              transactions={allTransactions}
+              held={heldCards}
+              mode={mode}
+              overrides={overrides}
+              onOverride={(k, c) => setOverrides((o) => ({ ...o, [k]: c }))}
+              removed={removed}
+              onRemove={(k) => setRemoved((r) => (r.includes(k) ? r : [...r, k]))}
+              onRestore={(k) => setRemoved((r) => (k ? r.filter((x) => x !== k) : []))}
+            />}
           {loaded && tab === 'columns' && (
             <ColumnsView
               file={file}
