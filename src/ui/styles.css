@@ -213,3 +213,11 @@ details.issuer summary small{font-weight:400;color:var(--mut)}
 .wallet li .mini::after{left:5px;top:7px;width:7px;height:5px}
 .wallet p{margin:0;font-size:14px}
 .suggest .modebar{flex-wrap:wrap;gap:8px 14px}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rm{background:none;border:1px solid transparent;border-radius:8px;color:var(--mut);font-size:20px;line-height:1;width:36px;height:36px;cursor:pointer}
+.rm:hover,.rm:focus-visible{border-color:currentColor;color:var(--ink)}
+.removed{margin-top:16px}
+.removed ul{list-style:none;padding:0;margin:8px 0}
+.removed li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.removed small{opacity:.7;margin-left:6px}

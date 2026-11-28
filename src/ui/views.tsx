@@ -483,6 +483,11 @@ interface MerchantsProps {
   mode: PointMode;
   overrides: Record<string, CategoryId>;
   onOverride: (key: string, c: CategoryId) => void;
+  /** Merchant keys left out of every total. */
+  removed: string[];
+  onRemove: (key: string) => void;
+  /** Puts one merchant back, or all of them when no key is given. */
+  onRestore: (key?: string) => void;
 }
 
 /** The held card that pays most per dollar for one merchant, ignoring caps. */
@@ -496,7 +501,7 @@ function bestFor(held: Card[], cat: CategoryId, brand: BrandId | undefined, mode
   return best;
 }
 
-export function MerchantsView({ transactions, held, mode, overrides, onOverride }: MerchantsProps) {
+export function MerchantsView({ transactions, held, mode, overrides, onOverride, removed, onRemove, onRestore }: MerchantsProps) {
   const [query, setQuery] = useState('');
   const merchants = useMemo(() => {
     const groups = new Map<string, { key: string; name: string; count: number; spend: number; bank: string }>();
@@ -509,8 +514,11 @@ export function MerchantsView({ transactions, held, mode, overrides, onOverride 
     }
     return [...groups.values()].sort((a, b) => b.spend - a.spend);
   }, [transactions]);
+  const gone = new Set(removed);
+  const hidden = merchants.filter((m) => gone.has(m.key));
+  const kept = merchants.filter((m) => !gone.has(m.key));
   const q = query.trim().toLowerCase();
-  const matches = q ? merchants.filter((m) => m.name.toLowerCase().includes(q) || m.key.includes(q)) : merchants;
+  const matches = q ? kept.filter((m) => m.name.toLowerCase().includes(q) || m.key.includes(q)) : kept;
   const shown = q ? matches : matches.slice(0, 60);
   return (
     <section>
@@ -525,15 +533,16 @@ export function MerchantsView({ transactions, held, mode, overrides, onOverride 
       </label>
       <p className="note">
         {q
-          ? `${matches.length} of ${merchants.length} merchants match.`
-          : merchants.length > 60
-            ? `Showing your top 60 of ${merchants.length} merchants by spend. Search to find the rest.`
-            : `${merchants.length} merchants.`}
+          ? `${matches.length} of ${kept.length} merchants match.`
+          : kept.length > 60
+            ? `Showing your top 60 of ${kept.length} merchants by spend. Search to find the rest.`
+            : `${kept.length} merchants.`}
+        {' '}Remove a line to leave that merchant out of every total, like a transfer or a one-off purchase.
       </p>
       <div className="scroll">
         <table>
           <thead>
-            <tr><th>Merchant</th><th className="n">Purchases</th><th className="n">Spent</th><th>Category</th><th>Best card</th></tr>
+            <tr><th>Merchant</th><th className="n">Purchases</th><th className="n">Spent</th><th>Category</th><th>Best card</th><th><span className="sr-only">Remove</span></th></tr>
           </thead>
           <tbody>
             {shown.map((m) => {
@@ -566,6 +575,9 @@ export function MerchantsView({ transactions, held, mode, overrides, onOverride 
                       <span className="note">Add your cards</span>
                     )}
                   </td>
+                  <td>
+                    <button className="rm" title="Remove this line" aria-label={`Remove ${m.name}`} onClick={() => onRemove(m.key)}>×</button>
+                  </td>
                 </tr>
               );
             })}
@@ -573,6 +585,22 @@ export function MerchantsView({ transactions, held, mode, overrides, onOverride 
         </table>
       </div>
       {q && !matches.length && <p className="note">No merchant in your file matches “{query}”.</p>}
+      {hidden.length > 0 && (
+        <details className="removed">
+          <summary>
+            {hidden.length} removed merchant{hidden.length === 1 ? '' : 's'}, {usd(hidden.reduce((a, m) => a + m.spend, 0))} left out of the totals
+          </summary>
+          <ul>
+            {hidden.map((m) => (
+              <li key={m.key}>
+                <span>{m.name} <small>{usd(m.spend)}</small></span>
+                <button className="linkish" onClick={() => onRestore(m.key)}>Put back</button>
+              </li>
+            ))}
+          </ul>
+          <button className="btn ghost" onClick={() => onRestore()}>Put them all back</button>
+        </details>
+      )}
     </section>
   );
 }

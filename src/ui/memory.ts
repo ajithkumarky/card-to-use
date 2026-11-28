@@ -3,7 +3,7 @@ import { CATEGORY_IDS, type Card, type CategoryId, type PointMode } from '../cor
 
 /**
  * What the app remembers in this browser between visits: the cards you hold, cards you added yourself,
- * this quarter's rotating categories, the categories picked on choose-your-category cards, merchant category fixes and the point-value setting.
+ * this quarter's rotating categories, the categories picked on choose-your-category cards, merchant category fixes, merchants you removed and the point-value setting.
  * Transactions, file contents and card-number labels are never saved.
  */
 export interface Memory {
@@ -12,6 +12,8 @@ export interface Memory {
   rotating: Record<string, CategoryId[]>;
   choices: Choices;
   overrides: Record<string, CategoryId>;
+  /** Merchant keys left out of every total, from the merchant table's Remove button. */
+  removed: string[];
   mode: PointMode;
 }
 
@@ -38,8 +40,9 @@ export function recall(): Memory | null {
         if (Array.isArray(v)) choices[k] = v.map((tier) => (Array.isArray(tier) ? tier.filter(isCategory) : []));
     const overrides: Record<string, CategoryId> = {};
     if (isObject(m.overrides)) for (const [k, v] of Object.entries(m.overrides)) if (isCategory(v)) overrides[k] = v;
+    const removed = Array.isArray(m.removed) ? m.removed.filter((x): x is string => typeof x === 'string') : [];
     const mode: PointMode = m.mode === 'cash' ? 'cash' : 'best';
-    return { held, custom, rotating, choices, overrides, mode };
+    return { held, custom, rotating, choices, overrides, removed, mode };
   } catch {
     return null;
   }

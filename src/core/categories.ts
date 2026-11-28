@@ -137,3 +137,10 @@ export function categorize(
   for (const [re, cat] of BANK_RULES) if (re.test(b)) return cat;
   return 'other';
 }
+
+/** Leaves out every purchase from the merchants removed in the merchant table. */
+export function withoutMerchants<T extends { description: string }>(transactions: T[], removed: string[]): T[] {
+  if (!removed.length) return transactions;
+  const gone = new Set(removed);
+  return transactions.filter((t) => !gone.has(merchantKey(t.description)));
+}

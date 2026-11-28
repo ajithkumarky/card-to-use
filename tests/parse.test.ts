@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandOf, categorize, merchantKey } from '../src/core/categories';
+import { brandOf, categorize, merchantKey, withoutMerchants } from '../src/core/categories';
 import { findMerchant, MERCHANTS } from '../src/core/merchants';
 import { missingColumns, monthsCovered, parseAmount, parseDate, readTable, toTransactions } from '../src/core/parse';
 import { loadFixture } from './helpers';
@@ -163,5 +163,19 @@ describe('merchant directory', () => {
     expect(new Set(names).size).toBe(names.length);
     expect(names.length).toBeGreaterThan(400);
     for (const m of MERCHANTS) expect(findMerchant(m.name)?.name, m.name).toBe(m.name);
+  });
+});
+
+describe('removed merchants', () => {
+  it('drops every purchase from a removed merchant and keeps the rest', () => {
+    const t = [
+      { description: 'VENMO *PAYMENT 1234', amount: 500 },
+      { description: 'VENMO *PAYMENT 5678', amount: 200 },
+      { description: 'STARBUCKS #123', amount: 6 },
+    ];
+    const key = merchantKey(t[0].description);
+    expect(withoutMerchants(t, [key]).map((x) => x.description)).toEqual(t.filter((x) => merchantKey(x.description) !== key).map((x) => x.description));
+    expect(withoutMerchants(t, [key]).some((x) => x.description.startsWith('STARBUCKS'))).toBe(true);
+    expect(withoutMerchants(t, [])).toBe(t);
   });
 });
