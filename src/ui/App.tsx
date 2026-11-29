@@ -248,7 +248,7 @@ export function App() {
     <nav className="topnav" aria-label="Pages">
       <div className="wrap">
         <a className="brand" href={held.length ? '#use' : '#plan'}>
-          <img src="/favicon.svg" alt="" width="24" height="24" />
+          <img src="/logo-on-dark.svg" alt="" width="24" height="24" />
           TapRight
         </a>
         <div className="navtabs">
