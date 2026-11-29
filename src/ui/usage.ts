@@ -19,15 +19,24 @@ let total = 0;
 let timer: number | undefined;
 let listening = false;
 
-function optedOut() {
-  const n = navigator as Navigator & { globalPrivacyControl?: boolean };
-  return n.globalPrivacyControl === true || n.doNotTrack === '1';
+/** Global Privacy Control, or Do Not Track in any of the forms browsers have used ("1", or "yes" in old IE and Edge). */
+export function optedOut() {
+  const n = navigator as Navigator & { globalPrivacyControl?: boolean; msDoNotTrack?: string };
+  const w = window as Window & { doNotTrack?: string };
+  const dnt = n.doNotTrack ?? w.doNotTrack ?? n.msDoNotTrack;
+  return n.globalPrivacyControl === true || dnt === '1' || dnt === 'yes';
 }
 
 function flush() {
   window.clearTimeout(timer);
   timer = undefined;
   if (!total) return;
+  // The signal can be switched on after events were queued: drop them rather than send.
+  if (optedOut()) {
+    pending = {};
+    total = 0;
+    return;
+  }
   const body = JSON.stringify({ counts: pending });
   pending = {};
   total = 0;
