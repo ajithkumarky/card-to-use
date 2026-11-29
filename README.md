@@ -40,11 +40,20 @@ Every push to `main` deploys, and pull requests get preview URLs.
 
 ## Search engines (SEO)
 
-The site is set up to be found in search: a title and description, Open Graph and Twitter preview tags with `public/og-image.png`, a canonical URL, `WebApplication` structured data (JSON-LD), and plain copy inside `#root` in `index.html` that crawlers and link previews read before React replaces it. `public/robots.txt` allows everything except `/api/`, and points to `public/sitemap.xml`. The Worker also sends `X-Robots-Tag: noindex` on every `/api/*` response, so `/api/stats` stays out of results.
+The site is set up to be found in search: a title and description, Open Graph and Twitter preview tags with `public/og-image.png`, a canonical URL, `WebApplication` structured data (JSON-LD), and plain copy inside `#root` in `index.html` that crawlers and link previews read before React replaces it. `public/robots.txt` allows everything except `/api/`, and points to the generated `sitemap.xml`. The Worker also sends `X-Robots-Tag: noindex` on every `/api/*` response, so `/api/stats` stays out of results.
 
 Search engines can't index the site while Cloudflare Access (below) is in front of all of it: crawlers only see the sign-in page. Make the app public and protect only `/api/stats` with Access (Application domain `cards.kidiyoor.com`, path `api/stats`) before submitting it to Google Search Console. Usage stats are anonymous and count every visitor, signed in or not.
 
-If you change the canonical domain, update it in `index.html`, `public/robots.txt` and `public/sitemap.xml`.
+**Landing pages for search** (`src/seo/pages.ts`). Each build also writes plain HTML pages, with no scripts, ranking the catalog's cards for what people search for:
+
+- `/best/<category>` (groceries, gas, dining, ...) and `/best/<store>` (Costco, Amazon, Uber, ...; the list is `MERCHANT_PAGES`), using the same ranking as "Which card here?", at best point value, with merchant network rules (Costco only takes Visa). Choice cards count as if the category is picked; rotating 5% cards are left out because the pages are only rebuilt on deploy.
+- `/cards/<id>` for every card, and hubs at `/best/` and `/cards/`.
+- `/rotating-categories`, which the Worker renders on each request from the crawled feed, so it changes the day an issuer announces.
+- `sitemap.xml`, listing all of the above.
+
+They're written by the `seo-pages` plugin in `vite.config.ts` after `vite build`, and styled by `public/seo/pages.css`. Redeploy after changing `src/data/cards.json` so they pick up new rates.
+
+If you change the canonical domain, update `SITE` in `src/seo/pages.ts`, `index.html` and `public/robots.txt`.
 
 ## Privacy policy and terms of use
 

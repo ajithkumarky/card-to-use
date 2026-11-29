@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import bundled from '../src/data/rotating.json';
+import type { RotatingFeed } from '../src/core/rotating';
+import { buildPages, rotatingPage, sitemap } from '../src/seo/pages';
+
+const feed = bundled as RotatingFeed;
+
+describe('search landing pages', () => {
+  const { files, urls } = buildPages();
+  const page = (path: string) => files.find(([p]) => p === path)?.[1] ?? '';
+
+  it('builds category, merchant, card and hub pages with unique paths', () => {
+    expect(new Set(files.map(([p]) => p)).size).toBe(files.length);
+    for (const p of ['best/index.html', 'cards/index.html', 'best/groceries.html', 'best/costco.html', 'cards/chase-sapphire-preferred.html'])
+      expect(page(`/${p}`)).toContain('<h1>');
+  });
+
+  it('gives each page a title, description and canonical URL', () => {
+    for (const [, html] of files) {
+      expect(html).toMatch(/<title>[^<]{10,}<\/title>/);
+      expect(html).toContain('<meta name="description"');
+      expect(html).toContain('<link rel="canonical" href="https://cards.kidiyoor.com/');
+      expect(html).not.toContain('<script>');
+    }
+  });
+
+  it('leaves out cards a merchant does not take', () => {
+    // US Costco warehouses take only Visa, so no American Express card is ranked there.
+    expect(page('/best/costco.html')).not.toMatch(/American Express [A-Z]/);
+  });
+
+  it('lists every page, plus the live rotating page, in the sitemap', () => {
+    const xml = sitemap(urls, '2026-11-29');
+    expect(xml).toContain('<loc>https://cards.kidiyoor.com/best/groceries</loc>');
+    expect(xml).toContain('<loc>https://cards.kidiyoor.com/rotating-categories</loc>');
+    expect(xml.match(/<loc>/g)!.length).toBe(files.length + 2);
+  });
+});
+
+describe('rotating categories page', () => {
+  it("shows this quarter's categories from the feed", () => {
+    const html = rotatingPage(feed, new Date('2026-11-29T12:00:00Z'));
+    expect(html).toContain('Q4 2026');
+    expect(html).toContain('Grocery Stores, Dining and American Red Cross Donations');
+    expect(html).toContain('Restaurants, Entertainment and Utilities');
+  });
+
+  it("says when a quarter isn't announced yet instead of showing old categories", () => {
+    const html = rotatingPage(feed, new Date('2027-01-05T12:00:00Z'));
+    expect(html).toContain('Q1 2027');
+    expect(html).toContain('hasn’t announced Q1 2027 yet');
+    expect(html).not.toContain('Restaurants, Entertainment and Utilities');
+  });
+});

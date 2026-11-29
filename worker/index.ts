@@ -25,6 +25,7 @@ import {
   type SourceStatus,
 } from '../src/core/rotating';
 import { purgeOldUsage, recordEvents, statsPage, submitFeedback, type AnalyticsSQL, type KVStore, type RateLimiter, type UsageDataset } from './usage';
+import { rotatingPage } from '../src/seo/pages';
 
 interface Env {
   /** Holds the rotating feed (key "feed") and feedback messages (keys "feedback:..."). */
@@ -125,6 +126,19 @@ export default {
       const out = new Response(res.body, res);
       out.headers.set('X-Robots-Tag', 'noindex, nofollow');
       return out;
+    }
+    if (url.pathname === '/rotating-categories' && request.method === 'GET') {
+      // Rendered from the crawled feed, so the public page changes the day an issuer announces.
+      return new Response(rotatingPage(await readFeed(env)), {
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+          // public/_headers doesn't cover Worker responses, so this page sends the same policy itself.
+          'Content-Security-Policy': "default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
+          'Referrer-Policy': 'no-referrer',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
     }
     return env.ASSETS.fetch(request);
   },
