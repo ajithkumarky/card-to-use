@@ -4,7 +4,7 @@ import { programs } from '../core/catalog';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { findMerchant, MERCHANTS } from '../core/merchants';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode } from '../core/types';
-import { rateText, usd } from './format';
+import { MODE_OPTION, rateText, usd } from './format';
 import { CardArt, Mini } from './views';
 import { StaleNotice } from './rotatingNotice';
 import { track } from './usage';
@@ -163,8 +163,8 @@ export function QuickPick({ held, mode, onMode, overrides, picker }: QuickProps)
           <div className="modebar">
             <label htmlFor="qmode">Value points at</label>
             <select id="qmode" value={mode} onChange={(e) => onMode(e.target.value as PointMode)}>
-              <option value="best">Best value (transfer partners)</option>
-              <option value="cash">Cash-out value</option>
+              <option value="best">{MODE_OPTION.best}</option>
+              <option value="cash">{MODE_OPTION.cash}</option>
             </select>
           </div>
           <p className="note">

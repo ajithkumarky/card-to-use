@@ -10,3 +10,7 @@ export function rateText(card: Card, rate: number, programs: Programs, mode: Poi
 }
 
 export const fullName = (c: Card) => (c.name.startsWith(c.issuer) ? c.name : `${c.issuer} ${c.name}`);
+
+/** How each point value reads in a sentence, and in the picker. Amex and Bilt cash out below 1¢. */
+export const MODE_TEXT: Record<PointMode, string> = { best: 'transfer-partner value (about 2¢ each)', cash: 'cash-out value (1¢ each or less)' };
+export const MODE_OPTION: Record<PointMode, string> = { best: 'Transfer partners (about 2¢ a point)', cash: 'Cash out (1¢ a point or less)' };

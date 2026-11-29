@@ -205,6 +205,8 @@ interface WalletProps {
   all: Card[];
   held: Card[];
   plan: Plan | null;
+  /** What each held card adds over the rest of the wallet a year, the same figure the annual-fee check uses. */
+  adds?: Map<string, number>;
   mode: PointMode;
   onHeld: (ids: string[]) => void;
   onCustom: (c: Card) => void;
@@ -294,7 +296,25 @@ export function ThisQuarter({ held }: { held: Card[] }) {
   );
 }
 
-export function WalletView({ all, held, plan, mode, onHeld, onCustom, onRotating, choices, onChoice }: WalletProps) {
+/**
+ * A card's verdict on My cards. "Earns" is everything routed to the card; "adds" is what the rest of the wallet would
+ * not earn without it, which is what the fee is judged against (the same figure as "Is each annual fee worth it?").
+ */
+function WalletVerdict({ card, earned, adds }: { card: Card; earned: number; adds?: number }) {
+  if (!earned) return <p className="verdict">Earns nothing in this plan{card.annualFee ? `, against a ${usd(card.annualFee)} fee.` : '.'}</p>;
+  const lead = `Earns ${usd(earned)} a year in this plan.`;
+  if (adds === undefined) return <p className="verdict">{lead}</p>;
+  if (!card.annualFee) return <p className="verdict">{lead} That’s {usd(adds)} more than your other cards would earn on the same purchases.</p>;
+  const short = adds < card.annualFee;
+  return (
+    <p className={`verdict${short ? ' bad' : ''}`}>
+      {lead} Over your other cards it adds {usd(adds)}, {short ? `${usd(card.annualFee - adds)} short of` : `${usd(adds - card.annualFee)} more than`} its{' '}
+      {usd(card.annualFee)} fee.{short && ' Credits and perks aren’t counted.'}
+    </p>
+  );
+}
+
+export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRotating, choices, onChoice }: WalletProps) {
   const ids = held.map((c) => c.id);
   const available = all.filter((c) => !ids.includes(c.id));
   const [pick, setPick] = useState('');
@@ -402,14 +422,7 @@ export function WalletView({ all, held, plan, mode, onHeld, onCustom, onRotating
                   <p style={{ fontSize: 14 }}>
                     <b>Use for:</b> {sum.categories.length ? sum.categories.map(label).join(', ') : 'nothing at your current spending'}
                   </p>
-                  <p className={`verdict${sum.net < 0 ? ' bad' : ''}`}>
-                    {sum.earned ? `Earns ${usd(sum.earned)} a year in this plan` : 'Earns nothing in this plan'}
-                    {c.annualFee
-                      ? sum.net >= 0
-                        ? `, ${usd(sum.net)} more than its fee.`
-                        : `. ▼ Below its fee: earns ${usd(-sum.net)} less than it costs. Credits and perks aren’t counted.`
-                      : '.'}
-                  </p>
+                  <WalletVerdict card={c} earned={sum.earned} adds={adds?.get(c.id)} />
                 </>
               )}
               <button className="btn ghost" onClick={() => onHeld(ids.filter((x) => x !== c.id))}>Remove</button>
