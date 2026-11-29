@@ -222,3 +222,5 @@ details.issuer summary small{font-weight:400;color:var(--mut)}
 .removed li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
 .removed small{opacity:.7;margin-left:6px}
 .seo-fallback{max-width:760px;margin:0 auto;padding:48px 16px}
+.foot-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+.foot a{color:inherit}
