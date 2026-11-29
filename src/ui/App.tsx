@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { catalog, libraryCards, programs } from '../core/catalog';
 import { missingColumns, monthsCovered, readTable, toTransactions, type ColumnMap, type ParsedFile } from '../core/parse';
-import { buildPlan, yearlySpendByGroup } from '../core/recommend';
+import { buildPlan, earnedWith, yearlySpendByGroup } from '../core/recommend';
 import { isFeed, localQuarter, offerFor, quarterLabel, staleness, type RotatingFeed } from '../core/rotating';
 import bundledRotating from '../data/rotating.json';
 import type { Card, CategoryId, PointMode } from '../core/types';
 import { BRANDS, CATEGORY_LABELS, categorize, withoutMerchants } from '../core/categories';
 import { applyChoices, type Choices } from '../core/choices';
-import { usd } from './format';
+import { MODE_OPTION, MODE_TEXT, usd } from './format';
 import { forget, recall, remember } from './memory';
 import { QuickPick } from './quick';
 import { SuggestionsView } from './suggest';
@@ -36,6 +36,7 @@ const QUARTER = localQuarter();
 const tickKey = (id: string) => `${id}@${QUARTER}`;
 
 type Source = 'none' | 'sample' | 'file';
+
 
 export function App() {
   // Transactions live in memory only and are never sent anywhere. Card choices, merchant fixes and settings
@@ -132,6 +133,17 @@ export function App() {
     () => buildPlan({ transactions, months, held: heldCards, programs, mode, overrides, cardLabels }),
     [transactions, months, heldCards, mode, overrides, cardLabels],
   );
+  // The same plan at the other point value, so the headline can say what it would be either way.
+  const otherMode: PointMode = mode === 'best' ? 'cash' : 'best';
+  const otherPlan = useMemo(
+    () => buildPlan({ transactions, months, held: heldCards, programs, mode: otherMode, overrides, cardLabels }),
+    [transactions, months, heldCards, otherMode, overrides, cardLabels],
+  );
+  // What each held card adds over the rest of the wallet. My cards and the annual-fee check both judge fees by this.
+  const adds = useMemo(() => {
+    const all = earnedWith(yearlySpend, heldCards, programs, mode).total;
+    return new Map(heldCards.map((c) => [c.id, all - earnedWith(yearlySpend, heldCards.filter((h) => h.id !== c.id), programs, mode).total]));
+  }, [yearlySpend, heldCards, mode]);
 
   // Remember choices once the person has made one. The sample's cards are never saved.
   useEffect(() => {
@@ -243,6 +255,7 @@ export function App() {
       all={allCards}
       held={heldCards}
       plan={showNumbers ? plan : null}
+      adds={showNumbers ? adds : undefined}
       mode={mode}
       onHeld={changeHeld}
       onCustom={(c) => { setCustom((x) => [...x, c]); changeHeld([...held, c.id]); }}
@@ -338,7 +351,7 @@ export function App() {
                     : ` Your file has no card column, so “now” assumes everything goes on ${single}`}
                   {plan.baselineKind === 'actual' && plan.matchedShare < 1 &&
                     ` (${Math.round(plan.matchedShare * 100)}% of purchases matched one of your cards; the rest count at 1%; match them on File columns)`}
-                  . Points are valued at {mode === 'best' ? 'their best realistic value' : 'cash-out value'}, and annual fees ({usd(plan.fees)} a year) aren’t subtracted.
+                  .
                   {top && ` Your biggest earner is ${top.brand ? BRANDS[top.brand].name : CATEGORY_LABELS[top.category].toLowerCase()} on ${top.segments[0].card.name}.`}
                 </p>
                 <div className="figs">
@@ -360,6 +373,22 @@ export function App() {
                     </small>
                   </div>
                 </div>
+                <p className="basis">
+                  {plan.fees > 0 && (
+                    <>
+                      After {usd(plan.fees)} in annual fees, your cards net <b>{usd(plan.total - plan.fees)}</b> a year with the best card each time.{' '}
+                    </>
+                  )}
+                  These figures value points at {MODE_TEXT[mode]}. At {MODE_TEXT[otherMode]} they’d be {usd(otherPlan.total)} ({pct(otherPlan.total)} back)
+                  {otherPlan.total - otherPlan.baseline >= 1 ? `, +${usd(otherPlan.total - otherPlan.baseline)} a year` : ''}.
+                </p>
+                <div className="modebar">
+                  <label htmlFor="mode">Value points at</label>
+                  <select id="mode" value={mode} onChange={(e) => setMode(e.target.value as PointMode)}>
+                    <option value="best">{MODE_OPTION.best}</option>
+                    <option value="cash">{MODE_OPTION.cash}</option>
+                  </select>
+                </div>
                 {undated && (
                   <p className="flag" role="alert">
                     <b>⚠ Couldn’t read dates</b> for most purchases, so the app assumed the file covers {months} month{months === 1 ? '' : 's'}. If it covers
@@ -378,22 +407,25 @@ export function App() {
               <p className="lede">Welcome back. Add a new transaction export to see where to use each of your cards.</p>
             )}
             {!loaded && !heldCards.length && (
-              <p className="lede">
-                Add a transaction export from your bank and tick the cards you hold. Card to Use works out which card earns the most for each kind of
-                spending, right here in your browser.
-              </p>
+              <>
+                <p className="lede">
+                  Pick the cards you hold, then type where you’re paying to see which one earns the most there. Add a bank export too for a yearly plan by
+                  category.
+                </p>
+                {!editingCards && (
+                  <div className="row-btns cta">
+                    <button className="btn" onClick={() => { setEditingCards(true); requestAnimationFrame(() => document.getElementById('picker')?.scrollIntoView({ block: 'start' })); }}>
+                      Pick my cards
+                    </button>
+                    <span className="note">No file or account needed.</span>
+                  </div>
+                )}
+              </>
             )}
             {loaded && asking && !missing.length && <p className="lede">Your file is loaded. Tick your cards below and the app will work out which one to use for each category.</p>}
-            {loaded && <div className="modebar">
-              <label htmlFor="mode">Value points at</label>
-              <select id="mode" value={mode} onChange={(e) => setMode(e.target.value as PointMode)}>
-                <option value="best">Best value (transfer partners)</option>
-                <option value="cash">Cash-out value</option>
-              </select>
-            </div>}
           </div>
           <div
-            className={`drop${dragging ? ' on' : ''}`}
+            className={`drop${dragging ? ' on' : ''}${showNumbers ? ' compact' : ''}`}
             onDragOver={(e) => {
               e.preventDefault();
               setDragging(true);
@@ -405,40 +437,68 @@ export function App() {
               load(e.dataTransfer.files[0]);
             }}
           >
-            <h3>Your transactions</h3>
-            {readError ? (
-              <p className="err" role="alert">{readError}</p>
-            ) : guiding || missing.length ? (
-              <p className="err" role="alert">
-                {fileName}: the header row didn’t say which column is the {missing.length ? missing.join(' or ') : 'merchant or amount'}. Answer a few quick
-                questions below.
-              </p>
+            {showNumbers ? (
+              <>
+                <p>
+                  <b>{source === 'sample' ? 'Sample data' : fileName}</b>: {transactions.length} purchases over {months === 1 ? 'about 1 month' : `${months} months`}.
+                </p>
+                <p className="row-links">
+                  <button className="linkish" onClick={() => input.current?.click()}>Use another file</button>
+                  {source === 'sample' && (
+                    <>
+                      {' · '}
+                      <button className="linkish" onClick={loadSample}>Reload sample</button>
+                    </>
+                  )}
+                </p>
+                <p className="privacy">
+                  Read in this tab only, never uploaded or saved.
+                  {remembered && (
+                    <>
+                      {' '}Your cards and fixes are remembered in this browser. <button className="linkish" onClick={forgetMe}>Forget me</button>.
+                    </>
+                  )}
+                </p>
+              </>
             ) : (
-              <p>
-                {source === 'file'
-                  ? `${fileName}: ${transactions.length} purchases over about ${months} month${months === 1 ? '' : 's'}.`
-                  : source === 'sample'
-                    ? `Showing ${transactions.length} sample purchases over 3 months. Drop a CSV or Excel export here to use your own.`
-                    : 'Drop a CSV or Excel export from your bank or card here, or choose a file.'}
-              </p>
+              <>
+                <h3>{!loaded && !heldCards.length ? 'Have a bank export?' : 'Your transactions'}</h3>
+                {readError ? (
+                  <p className="err" role="alert">{readError}</p>
+                ) : guiding || missing.length ? (
+                  <p className="info" role="status">
+                    {fileName}: the header row didn’t say which column is the {missing.length ? missing.join(' or ') : 'merchant or amount'}. Answer a few quick
+                    questions below.
+                  </p>
+                ) : (
+                  <p>
+                    {source === 'file'
+                      ? `${fileName}: ${transactions.length} purchases over about ${months} month${months === 1 ? '' : 's'}.`
+                      : source === 'sample'
+                        ? `Showing ${transactions.length} sample purchases over 3 months. Drop a CSV or Excel export here to use your own.`
+                        : !heldCards.length
+                          ? 'Drop a CSV or Excel export from your bank or card here for a yearly plan by category.'
+                          : 'Drop a CSV or Excel export from your bank or card here, or choose a file.'}
+                  </p>
+                )}
+                <div className="row-btns">
+                  <button className={`btn${!loaded && !heldCards.length ? ' ghost' : ''}`} onClick={() => input.current?.click()}>Choose a file</button>
+                  <button className="btn ghost" onClick={loadSample}>{source === 'sample' ? 'Reload sample data' : 'Try sample data'}</button>
+                </div>
+                <p className="privacy">
+                  Your file is read inside this tab only. Nothing is uploaded, and your purchases are never saved.
+                  {remembered ? (
+                    <>
+                      {' '}Your cards, merchant fixes and settings are remembered in this browser.{' '}
+                      <button className="linkish" onClick={forgetMe}>Forget me</button>.
+                    </>
+                  ) : (
+                    ' Once you pick cards, they’re remembered in this browser only, and you can clear them any time.'
+                  )}
+                </p>
+              </>
             )}
             <input ref={input} type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onChange={(e) => { load(e.target.files?.[0]); e.target.value = ''; }} />
-            <div className="row-btns">
-              <button className="btn" onClick={() => input.current?.click()}>Choose a file</button>
-              <button className="btn ghost" onClick={loadSample}>{source === 'sample' ? 'Reload sample data' : 'Try sample data'}</button>
-            </div>
-            <p className="privacy">
-              Your file is read inside this tab only. Nothing is uploaded, and your purchases are never saved.
-              {remembered ? (
-                <>
-                  {' '}Your cards, merchant fixes and settings are remembered in this browser.{' '}
-                  <button className="linkish" onClick={forgetMe}>Forget me</button>.
-                </>
-              ) : (
-                ' Once you pick cards, they’re remembered in this browser only, and you can clear them any time.'
-              )}{' '}
-              Estimates only, not financial advice.
-            </p>
           </div>
         </div>
       </header>
@@ -461,9 +521,14 @@ export function App() {
               held={heldCards}
               editing={editingCards}
               onEdit={() => setEditingCards(true)}
-              onSample={loadSample}
               onFile={() => input.current?.click()}
-              onDone={(ids) => { changeHeld(ids); setEditingCards(false); }}
+              onDone={(ids) => {
+                const first = !held.length;
+                changeHeld(ids);
+                setEditingCards(false);
+                // A first visit with no file goes straight to the lookup, which needs nothing more.
+                if (first && ids.length) window.location.hash = '#use';
+              }}
             />
           )}
           {loaded && tab === 'plan' &&
@@ -531,19 +596,20 @@ function Start(props: {
   editing: boolean;
   onEdit: () => void;
   onDone: (ids: string[]) => void;
-  onSample: () => void;
   onFile: () => void;
 }) {
-  const { cards, held, editing, onEdit, onDone, onSample, onFile } = props;
+  const { cards, held, editing, onEdit, onDone, onFile } = props;
   if (editing)
     return (
+      <div id="picker">
       <CardPicker
         cards={cards}
         held={held.map((c) => c.id)}
         doneLabel="Save my cards"
-        intro="Tick every card you have. They’re remembered in this browser, so next time you only need to add a file."
+        intro="Tick every card you have. They’re remembered in this browser only, so you only do this once."
         onDone={onDone}
       />
+      </div>
     );
   if (!held.length)
     return (
@@ -551,27 +617,21 @@ function Start(props: {
         <h2>How it works</h2>
         <ol className="steps">
           <li>
-            <b>Tick the cards you hold.</b>
+            <b>Pick the cards you hold.</b>
             <span>About 80 cards from Chase, Amex, Citi, Capital One, U.S. Bank, Wells Fargo, Bank of America, Discover, Barclays, Bilt and airline and hotel brands. You can add one that isn’t listed.</span>
           </li>
           <li>
-            <b>Download your transactions.</b>
-            <span>On your bank or card website, export a few months of activity as CSV or Excel. Several cards in one file works, and a card column lets the app compare against what you actually used.</span>
+            <b>Ask “Which card here?” when you pay.</b>
+            <span>Type the store, like Costco, Delta or Uber Eats, and see which of your cards earns the most there and why. No file needed.</span>
           </li>
           <li>
-            <b>Add the file here.</b>
-            <span>See which card to use for each category and merchant, where caps run out, and how much more you’d earn a year.</span>
+            <b>For a yearly plan, add a bank export.</b>
+            <span>Export a few months of activity as CSV or Excel. See which card to use for each category and merchant, where caps run out, and how much more you’d earn a year.</span>
           </li>
         </ol>
         <p className="note">
-          Everything runs in this browser tab. There’s no server and no account: your file is never uploaded or saved. Your card choices are remembered in
-          this browser only, so next time you can skip straight to adding a file.
+          No account needed. Your file is read in this tab and never uploaded or saved, and the cards you pick are remembered in this browser only.
         </p>
-        <div className="row-btns">
-          <button className="btn" onClick={onEdit}>Pick my cards</button>
-          <button className="btn ghost" onClick={onFile}>Add a file first</button>
-          <button className="btn ghost" onClick={onSample}>Try sample data</button>
-        </div>
       </section>
     );
   return (

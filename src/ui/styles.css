@@ -51,7 +51,7 @@ nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
 .val small{color:var(--gain);font-weight:600;font-size:14px}
 .note{font-size:14px;color:var(--mut)}
 .flag{background:#fdf0e4;border-left:4px solid var(--warn);padding:12px 14px;border-radius:0 10px 10px 0;margin:16px 0;font-size:15px}
-.flag b{color:var(--warn)}
+.flag b{color:#92400e}
 .flag a{color:inherit;text-decoration:underline}
 .err{display:block;color:var(--bad);font-weight:600;background:var(--bg);padding:10px 12px;border-radius:8px;border-left:4px solid var(--bad)}
 .mini{flex:none;width:46px;height:29px;border-radius:5px;position:relative;box-shadow:inset 0 -6px 10px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.25)}
@@ -222,3 +222,13 @@ details.issuer summary small{font-weight:400;color:var(--mut)}
 .removed li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
 .removed small{opacity:.7;margin-left:6px}
 .seo-fallback{max-width:760px;margin:0 auto;padding:48px 16px}
+.basis{font-size:15px;color:var(--mut);margin:14px 0 0;max-width:62ch}
+.basis b{color:var(--ink)}
+.cta{align-items:center;margin-top:18px}
+.cta .note{margin:0}
+.drop.compact{border-style:solid;border-width:1px;border-color:var(--line);background:var(--bg);padding:14px 16px}
+.drop.compact p{margin:0 0 4px}
+.drop.compact .privacy{margin-top:6px}
+.row-links .linkish{min-height:32px}
+.info{display:block;background:var(--bg);padding:10px 12px;border-radius:8px;border-left:4px solid var(--ink);font-weight:600}
+@media(max-width:600px){.figs{grid-template-columns:1fr 1fr}.figs .hero{grid-column:1/-1;margin-right:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.figs .hero small{flex:1 1 12em}.lede{font-size:16px}.drop.compact{padding:10px 14px}.drop.compact .privacy{display:none}.basis{font-size:14px}.top .grid{gap:20px}}
