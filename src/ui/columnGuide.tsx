@@ -37,6 +37,29 @@ export const COLUMN_HELP: Record<keyof ColumnMap, { label: string; ask: string; 
 
 type Step = keyof ColumnMap | 'sign';
 
+/** The column that most looks like the answer to a step, judged from its cells, or -1. Shown first and marked, never picked for you. */
+function likelyColumn(file: ParsedFile, step: keyof ColumnMap, taken: Set<number>): number {
+  const width = Math.max(0, ...file.rows.slice(0, 20).map((r) => r.length));
+  let best = -1;
+  let bestScore = 0;
+  for (let i = 0; i < width; i++) {
+    if (taken.has(i)) continue;
+    const cells = file.rows.slice(0, 20).map((r) => cellText(r[i])).filter(Boolean);
+    if (!cells.length) continue;
+    const share = (test: (s: string) => boolean) => cells.filter(test).length / cells.length;
+    const money = share((s) => /^[-(]?\$?-?[\d,]*\.\d{2}\)?$/.test(s));
+    const date = share((s) => /^\d{1,2}\/\d{1,2}\/\d{2,4}$|^\d{4}-\d{2}-\d{2}/.test(s));
+    const words = share((s) => /[a-z]{3,}/i.test(s));
+    const distinct = new Set(cells).size / cells.length;
+    const score = step === 'amount' ? money : step === 'date' ? date : step === 'description' ? words * distinct : 0;
+    if (score > bestScore && score >= 0.6) {
+      bestScore = score;
+      best = i;
+    }
+  }
+  return best;
+}
+
 interface GuideProps {
   file: ParsedFile;
   cols: ColumnMap;
@@ -94,25 +117,28 @@ export function ColumnGuide({ file, cols, onCols, onNegative, onDone }: GuidePro
 
   const help = COLUMN_HELP[step];
   const required = help.required;
+  const likely = likelyColumn(file, step, taken);
+  const order = file.headers.map((_, i) => i).sort((a, b) => (b === likely ? 1 : 0) - (a === likely ? 1 : 0));
   return (
     <section className="form guide">
       <p className="eyebrow">Step {at + 1} of {steps.length}</p>
       <h3>{help.ask}</h3>
       <p className="note">{help.why} Tap the column that matches.</p>
       <div className="guide-cols">
-        {file.headers.map((_, i) => {
+        {order.map((i) => {
           const samples = sampleValues(file, i);
           if (!samples.length) return null;
           return (
             <button
               key={i}
-              className="guide-col"
+              className={`guide-col${i === likely ? ' likely' : ''}`}
               disabled={taken.has(i) && cols[step] !== i}
               onClick={() => {
                 onCols({ ...cols, [step]: i });
                 next();
               }}
             >
+              {i === likely && <em className="likely-tag">Looks like this one</em>}
               <b>{header(i)}</b>
               {samples.map((s) => <span key={s}>{s}</span>)}
             </button>

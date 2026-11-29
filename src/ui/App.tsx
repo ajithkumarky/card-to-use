@@ -24,7 +24,7 @@ type Tab = 'plan' | 'suggest' | 'wallet' | 'merchants' | 'columns';
 const TABS: [Tab, string][] = [
   ['plan', 'Which card where'],
   ['suggest', 'Cards to consider'],
-  ['wallet', 'My cards'],
+  ['wallet', 'Card values'],
   ['merchants', 'Merchants'],
   ['columns', 'File columns'],
 ];
@@ -223,6 +223,10 @@ export function App() {
   const pct = (earned: number) => `${plan.yearlySpend > 0 ? ((earned / plan.yearlySpend) * 100).toFixed(1) : '0.0'}%`;
   // Over about 8% back or $500k a year usually means something other than purchases is in the file.
   const undated = transactions.length > 0 && monthsOverride === null && transactions.filter((t) => t.date).length < transactions.length / 2;
+  // A few purchases, or under four weeks, scaled to a year gives a shaky estimate.
+  const datedTimes = transactions.map((t) => t.date?.getTime()).filter((t): t is number => t !== undefined);
+  const spanDays = datedTimes.length > 1 ? (Math.max(...datedTimes) - Math.min(...datedTimes)) / 864e5 + 1 : 0;
+  const fewPurchases = transactions.length > 0 && (transactions.length < 30 || (!undated && spanDays < 28));
   const looksHigh = plan.yearlySpend > 500000 || (plan.yearlySpend > 0 && plan.total / plan.yearlySpend > 0.08);
   const loaded = source !== 'none';
   const showNumbers = loaded && !guiding && !missing.length && !asking && heldCards.length > 0;
@@ -234,7 +238,7 @@ export function App() {
   else if (heldCards.length)
     headline =
       gain >= 1
-        ? `Earn about ${usd(gain)} more a year by switching cards per category`
+        ? `${fewPurchases ? 'Early estimate: about' : 'Earn about'} ${usd(gain)} more a year by switching cards per category`
         : plan.baselineKind === 'actual'
           ? 'You already use the right card for each category'
           : `${single} alone earns as much as any mix of your cards`;
@@ -242,11 +246,15 @@ export function App() {
   const topnav = (
     <nav className="topnav" aria-label="Pages">
       <div className="wrap">
-        <a className="brand" href={held.length ? '#use' : '#plan'}>Card to Use</a>
+        <a className="brand" href={held.length ? '#use' : '#plan'}>
+          <img src="/favicon.svg" alt="" width="24" height="24" />
+          Card to Use
+        </a>
         <div className="navtabs">
           <a href="#use" aria-current={page === 'use' ? 'page' : undefined}>Which card here?</a>
           <a href="#cards" aria-current={page === 'cards' ? 'page' : undefined}>My cards</a>
           <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Analyze my spending</a>
+          <a href="/best/">Best cards</a>
         </div>
       </div>
     </nav>
@@ -419,6 +427,13 @@ export function App() {
                     more, set the months on File columns, or every yearly figure will be too high.
                   </p>
                 )}
+                {fewPurchases && (
+                  <p className="flag" role="status">
+                    <b>⚠ Rough estimate.</b> This is {transactions.length} purchase{transactions.length === 1 ? '' : 's'}
+                    {spanDays ? ` over ${Math.round(spanDays)} day${Math.round(spanDays) === 1 ? '' : 's'}` : ''}, scaled up to a year. A file with two or three
+                    months of activity gives steadier numbers.
+                  </p>
+                )}
                 {looksHigh && (
                   <p className="flag" role="alert">
                     <b>⚠ These numbers look high</b> for one household. Check the months covered on File columns, and look on Merchants for transfers,
@@ -486,7 +501,7 @@ export function App() {
               </>
             ) : (
               <>
-                <h3>{!loaded && !heldCards.length ? 'Have a bank export?' : 'Your transactions'}</h3>
+                <h2 className="h3">{!loaded && !heldCards.length ? 'Have a bank export?' : 'Your transactions'}</h2>
                 {readError ? (
                   <p className="err" role="alert">{readError}</p>
                 ) : guiding || missing.length ? (
@@ -527,10 +542,29 @@ export function App() {
         </div>
       </header>
 
-      {loaded && <nav className="tabs" aria-label="Sections">
-        <div className="wrap" role="tablist">
-          {TABS.map(([id, label]) => (
-            <button key={id} className="tab" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
+      {loaded && !guiding && !asking && <nav className="tabs" aria-label="Sections">
+        <div className="wrap" role="tablist" aria-label="Results">
+          {TABS.map(([id, label], i) => (
+            <button
+              key={id}
+              id={`tab-${id}`}
+              className="tab"
+              role="tab"
+              aria-selected={tab === id}
+              aria-controls="results-panel"
+              tabIndex={tab === id ? 0 : -1}
+              onClick={(e) => { setTab(id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
+              onKeyDown={(e) => {
+                const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+                if (!step) return;
+                e.preventDefault();
+                const [next] = TABS[(i + step + TABS.length) % TABS.length];
+                setTab(next);
+                const el = document.getElementById(`tab-${next}`);
+                el?.focus();
+                el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+              }}
+            >
               {label}
             </button>
           ))}
@@ -538,7 +572,7 @@ export function App() {
       </nav>}
 
       <main className="band">
-        <div className="wrap">
+        <div className="wrap" id="results-panel" role={loaded && !guiding && !asking ? 'tabpanel' : undefined} aria-labelledby={loaded && !guiding && !asking ? `tab-${tab}` : undefined}>
           {!loaded && (
             <Start
               cards={allCards}
@@ -654,9 +688,6 @@ function Start(props: {
           </li>
         </ol>
         <p className="note">
-          No account needed. Your file is read in this tab and never uploaded or saved, and the cards you pick are remembered in this browser only.
-        </p>
-        <p className="note">
           Just browsing? See the <a href="/best/">best card for groceries, gas, Costco and more</a>, or{' '}
           <a href="/rotating-categories">this quarter’s 5% categories</a>.
         </p>
@@ -664,7 +695,7 @@ function Start(props: {
     );
   return (
     <section className="form">
-      <h3>Your cards</h3>
+      <h2 className="h3">Your cards</h2>
       <ul className="heldlist">
         {held.map((c) => (
           <li key={c.id}>

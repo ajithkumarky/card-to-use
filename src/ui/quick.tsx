@@ -8,6 +8,7 @@ import { MODE_OPTION, rateText, usd } from './format';
 import { CardArt, Mini } from './views';
 import { StaleNotice } from './rotatingNotice';
 import { track } from './usage';
+import { CATEGORY_SLUGS } from '../seo/pages';
 
 /** Places to pay, offered as suggestions: the merchant directory plus the brands whose cards pay a bonus. */
 const SUGGESTIONS = [...new Set([...MERCHANTS.map((m) => m.name), ...Object.values(BRANDS).map((b) => b.name.split(',')[0])])].sort((a, b) =>
@@ -160,6 +161,10 @@ export function QuickPick({ held, mode, onMode, overrides, picker }: QuickProps)
               ))}
             </ol>
           )}
+          <p className="note guide-link">
+            Thinking of a new card? See the <a href={`/best/${CATEGORY_SLUGS[cat!]}`}>best cards for {CATEGORY_LABELS[cat!].toLowerCase()}</a> across every
+            issuer.
+          </p>
           <div className="modebar">
             <label htmlFor="qmode">Value points at</label>
             <select id="qmode" value={mode} onChange={(e) => onMode(e.target.value as PointMode)}>

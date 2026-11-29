@@ -1,10 +1,10 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { BRANDS, CATEGORY_LABELS, brandOf, categorize, groupLabel, merchantKey } from '../core/categories';
+import { BRANDS, CATEGORY_LABELS, brandOf, categorize, merchantKey } from '../core/categories';
 import { programs } from '../core/catalog';
 import type { ColumnMap, ParsedFile } from '../core/parse';
 import { centsPerPoint, matchCardLabel, rateFor, rotatingBonus, type Plan } from '../core/recommend';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode, type ProgramId, type Transaction } from '../core/types';
-import { fullName, rateText, usd } from './format';
+import { cleanMerchant, fullName, rateText, usd } from './format';
 import { StaleNotice } from './rotatingNotice';
 import type { Choices } from '../core/choices';
 import { COLUMN_HELP, sampleValues } from './columnGuide';
@@ -117,12 +117,31 @@ export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommend
         </>
       )}
       <div className="picker-done">
-        <button className="btn" disabled={!picked.length} onClick={() => onDone(picked)}>
+        <button className="btn" disabled={!picked.length} aria-describedby={picked.length ? undefined : 'pick-hint'} onClick={() => onDone(picked)}>
           {picked.length ? `${doneLabel} (${picked.length})` : doneLabel}
         </button>
+        {!picked.length && <span className="note" id="pick-hint">Pick at least one card first.</span>}
       </div>
     </section>
   );
+}
+
+/**
+ * Puts each brand row (Whole Foods) right under its category's row (Groceries), and sorts the groups by their
+ * combined spend, so a brand split reads as part of its category instead of a second, look-alike row.
+ */
+function grouped(rows: Plan['categories']): { p: Plan['categories'][number]; child: boolean; split: boolean }[] {
+  const groups = new Map<CategoryId, Plan['categories']>();
+  for (const r of rows) groups.set(r.category, [...(groups.get(r.category) ?? []), r]);
+  const total = (g: Plan['categories']) => g.reduce((a, r) => a + r.yearlySpend, 0);
+  return [...groups.values()]
+    .sort((x, y) => total(y) - total(x))
+    .flatMap((g) => {
+      const parent = g.find((r) => !r.brand);
+      const brands = g.filter((r) => r.brand).sort((x, y) => y.yearlySpend - x.yearlySpend);
+      if (!parent) return brands.map((p) => ({ p, child: false, split: false }));
+      return [{ p: parent, child: false, split: brands.length > 0 }, ...brands.map((p) => ({ p, child: true, split: false }))];
+    });
 }
 
 export function PlanView({ plan, held, mode, versus, onRotating }: { plan: Plan; held: Card[]; mode: PointMode; versus: string; onRotating: () => void }) {
@@ -132,7 +151,7 @@ export function PlanView({ plan, held, mode, versus, onRotating }: { plan: Plan;
   return (
     <section>
       <h2>Which card to use for each category</h2>
-      <p className="sub">Sorted by yearly spend. Each row shows the card that earns most, where caps run out, and what you gain compared with {versus}.</p>
+      <p className="sub">Biggest spending first. Each row shows the card that earns most, where caps run out, what it earns a year, and the gain compared with {versus}.</p>
       {rotators.map((c) => {
         const r = c.rotating!;
         if (r.stale && !r.categories.length) return <StaleNotice key={c.id} card={c} onSet={onRotating} />;
@@ -160,16 +179,19 @@ export function PlanView({ plan, held, mode, versus, onRotating }: { plan: Plan;
         );
       })}
       <div className="board">
-        {plan.categories.map((p) => {
+        {grouped(plan.categories).map(({ p, child, split }) => {
           const delta = p.earned - p.baseline;
           return (
-            <div className="row" key={`${p.category}-${p.brand ?? ''}`}>
+            <div className={`row${child ? ' child' : ''}`} key={`${p.category}-${p.brand ?? ''}`}>
               <div className="cat">
-                {groupLabel(p.category, p.brand)}
-                <small>{usd(p.yearlySpend)} a year</small>
-              </div>
-              <div className="bar" role="img" aria-label={`${usd(p.yearlySpend)} a year`}>
-                <i style={{ width: `${((p.yearlySpend / max) * 100).toFixed(1)}%` }} />
+                {p.brand ? BRANDS[p.brand].name : split ? `${label(p.category)}, other stores` : label(p.category)}
+                <small>
+                  {p.brand && !child ? `${label(p.category)} · ` : ''}
+                  {usd(p.yearlySpend)} a year
+                </small>
+                <div className="bar" role="img" aria-label={`${Math.round((p.yearlySpend / max) * 100)}% of your biggest category`}>
+                  <i style={{ width: `${((p.yearlySpend / max) * 100).toFixed(1)}%` }} />
+                </div>
               </div>
               <div className="pick">
                 {p.segments.map((g, i) => (
@@ -191,7 +213,8 @@ export function PlanView({ plan, held, mode, versus, onRotating }: { plan: Plan;
               </div>
               <div className="val">
                 <b>{usd(p.earned)}</b>
-                {delta >= 1 ? <small>+{usd(delta)}</small> : <span className="note">no change</span>}
+                <span className="note">earned a year</span>
+                {delta >= 1 ? <small>+{usd(delta)} vs now</small> : <span className="note">same as now</span>}
               </div>
             </div>
           );
@@ -316,28 +339,20 @@ function WalletVerdict({ card, earned, adds }: { card: Card; earned: number; add
 
 export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRotating, choices, onChoice }: WalletProps) {
   const ids = held.map((c) => c.id);
-  const available = all.filter((c) => !ids.includes(c.id));
-  const [pick, setPick] = useState('');
+  const [picking, setPicking] = useState(false);
   const [showForm, setShowForm] = useState(false);
-  const chosen = available.some((c) => c.id === pick) ? pick : available[0]?.id ?? '';
   return (
     <section>
       <h2>Cards in your wallet</h2>
       <p className="sub">Each tile shows the rates, caps, fee and APR, and whether the card pays for itself at your spending.</p>
-      <div className="addbar">
-        <label className="sr" htmlFor="lib">Add a listed card</label>
-        <select id="lib" value={chosen} onChange={(e) => setPick(e.target.value)} disabled={!available.length}>
-          {available.length
-            ? byIssuer(available).map(([issuer, group]) => (
-                <optgroup key={issuer} label={issuer}>
-                  {group.map((c) => <option key={c.id} value={c.id}>{fullName(c)}</option>)}
-                </optgroup>
-              ))
-            : <option>All listed cards added</option>}
-        </select>
-        <button className="btn" disabled={!chosen} onClick={() => onHeld([...ids, chosen])}>Add card</button>
-        <button className="btn ghost" onClick={() => setShowForm(true)}>Add a card that isn’t listed</button>
-      </div>
+      {picking ? (
+        <CardPicker cards={all} held={ids} doneLabel="Save my cards" onDone={(x) => { onHeld(x); setPicking(false); }} />
+      ) : (
+        <div className="addbar">
+          <button className="btn" onClick={() => setPicking(true)}>Add or remove cards</button>
+          <button className="btn ghost" onClick={() => setShowForm(true)}>Add a card that isn’t listed</button>
+        </div>
+      )}
       {showForm && <CustomCardForm onSave={(c) => { onCustom(c); setShowForm(false); }} onCancel={() => setShowForm(false)} count={all.filter((c) => c.custom).length} />}
       <div className="tiles">
         {held.map((c) => {
@@ -565,8 +580,8 @@ export function MerchantsView({ transactions, held, mode, overrides, onOverride,
               return (
                 <tr key={m.key}>
                   <td>
-                    {m.name}
-                    {brand && <small className="tag">{BRANDS[brand].name}</small>}
+                    <span title={m.name}>{cleanMerchant(m.name)}</span>
+                    {brand && <small className="tag" title={`Counts toward ${BRANDS[brand].name} bonuses`}>{BRANDS[brand].name}</small>}
                   </td>
                   <td className="n">{m.count}</td>
                   <td className="n">{usd(m.spend)}</td>

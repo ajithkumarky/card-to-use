@@ -50,7 +50,7 @@ export function guessColumns(headers: string[]): ColumnMap {
   const firstOf = (...idx: number[]) => idx.find((i) => i >= 0) ?? -1;
   const debit = find(/^debit|debit amount|^charges?$/i);
   return {
-    date: firstOf(find(/trans.*date/i), find(/^date$/i), find(/date/i, /post/i), find(/date/i)),
+    date: firstOf(find(/trans.*date/i), find(/^date$/i), find(/date/i, /post/i), find(/date/i), find(/^posted\b|^post(ing)?\b/i)),
     description: firstOf(find(/desc/i), find(/merchant|payee/i), find(/^name$|details|memo/i)),
     amount: debit >= 0 ? find(/^amount$|amount/i, /debit|credit/i) : find(/amount|amt/i),
     debit,
@@ -101,6 +101,8 @@ export function readTable(table: Table): ParsedFile {
   const headers = (table[h] ?? []).map(text);
   const rows = table.slice(h + 1).filter((r) => r.some((c) => text(c) !== ''));
   const columns = guessColumns(headers);
+  // Headers like "Posted On" or "When" don't say "date": find the column whose cells read as dates instead.
+  if (columns.date < 0) columns.date = dateColumnByContent(rows, columns);
   const usesSeparateColumns = columns.debit >= 0 || columns.credit >= 0;
   let purchasesNegative = false;
   const negativeByCard: Record<string, boolean> = {};
@@ -121,6 +123,25 @@ export function readTable(table: Table): ParsedFile {
     }
   }
   return { headers, rows, columns, purchasesNegative, negativeByCard };
+}
+
+/** A cell that is clearly a date: a spreadsheet date, 11/02/2026, 2026-11-02 or Nov 2, 2026. Numbers never count. */
+function looksLikeDate(c: Cell): boolean {
+  if (c instanceof Date) return !isNaN(+c);
+  const s = text(c);
+  return /^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(s) || /^\d{4}-\d{2}-\d{2}/.test(s) || /^[A-Za-z]{3,9}\.? \d{1,2},? \d{4}$/.test(s);
+}
+
+/** The first column not already used whose first 20 non-empty cells are mostly dates, or -1. */
+export function dateColumnByContent(rows: Table, cols: ColumnMap): number {
+  const used = new Set(Object.values(cols).filter((i) => i >= 0));
+  const width = Math.max(0, ...rows.slice(0, 20).map((r) => r.length));
+  for (let i = 0; i < width; i++) {
+    if (used.has(i)) continue;
+    const cells = rows.map((r) => r[i]).filter((c) => text(c) !== '').slice(0, 20);
+    if (cells.length && cells.filter(looksLikeDate).length >= cells.length * 0.8) return i;
+  }
+  return -1;
 }
 
 export function missingColumns(cols: ColumnMap): string[] {
