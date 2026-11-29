@@ -12,6 +12,7 @@ import { forget, recall, remember } from './memory';
 import { QuickPick } from './quick';
 import { SuggestionsView } from './suggest';
 import { ColumnGuide } from './columnGuide';
+import { GuideTiles } from './guides';
 import { readFile } from './readFile';
 import { countVisit, track } from './usage';
 import { Feedback } from './feedback';
@@ -24,7 +25,7 @@ type Tab = 'plan' | 'suggest' | 'wallet' | 'merchants' | 'columns';
 const TABS: [Tab, string][] = [
   ['plan', 'Which card where'],
   ['suggest', 'Cards to consider'],
-  ['wallet', 'My cards'],
+  ['wallet', 'Card values'],
   ['merchants', 'Merchants'],
   ['columns', 'File columns'],
 ];
@@ -60,7 +61,7 @@ export function App() {
   const [cardLabels, setCardLabels] = useState<Record<string, string>>({});
   const [mode, setMode] = useState<PointMode>(SAVED?.mode ?? 'best');
   const [remembered, setRemembered] = useState(!!SAVED);
-  // Two pages share the same saved cards: the plan from a file, and "Which card here?" at #use for a single purchase.
+  // Two pages share the same saved cards: the plan from a file, and "Look up a store" at #use for a single purchase.
   // With no hash, someone who has saved cards lands on the lookup; a first visit gets the how-it-works page.
   const pageFor = (hash: string): Page => (hash === '#use' ? 'use' : hash === '#cards' ? 'cards' : hash === '#plan' ? 'plan' : SAVED?.held.length ? 'use' : 'plan');
   const [page, setPage] = useState<Page>(() => pageFor(window.location.hash));
@@ -223,6 +224,10 @@ export function App() {
   const pct = (earned: number) => `${plan.yearlySpend > 0 ? ((earned / plan.yearlySpend) * 100).toFixed(1) : '0.0'}%`;
   // Over about 8% back or $500k a year usually means something other than purchases is in the file.
   const undated = transactions.length > 0 && monthsOverride === null && transactions.filter((t) => t.date).length < transactions.length / 2;
+  // A few purchases, or under four weeks, scaled to a year gives a shaky estimate.
+  const datedTimes = transactions.map((t) => t.date?.getTime()).filter((t): t is number => t !== undefined);
+  const spanDays = datedTimes.length > 1 ? (Math.max(...datedTimes) - Math.min(...datedTimes)) / 864e5 + 1 : 0;
+  const fewPurchases = transactions.length > 0 && (transactions.length < 30 || (!undated && spanDays < 28));
   const looksHigh = plan.yearlySpend > 500000 || (plan.yearlySpend > 0 && plan.total / plan.yearlySpend > 0.08);
   const loaded = source !== 'none';
   const showNumbers = loaded && !guiding && !missing.length && !asking && heldCards.length > 0;
@@ -234,7 +239,7 @@ export function App() {
   else if (heldCards.length)
     headline =
       gain >= 1
-        ? `Earn about ${usd(gain)} more a year by switching cards per category`
+        ? `${fewPurchases ? 'Early estimate: about' : 'Earn about'} ${usd(gain)} more a year by switching cards per category`
         : plan.baselineKind === 'actual'
           ? 'You already use the right card for each category'
           : `${single} alone earns as much as any mix of your cards`;
@@ -242,11 +247,15 @@ export function App() {
   const topnav = (
     <nav className="topnav" aria-label="Pages">
       <div className="wrap">
-        <a className="brand" href={held.length ? '#use' : '#plan'}>Card to Use</a>
+        <a className="brand" href={held.length ? '#use' : '#plan'}>
+          <img src="/favicon.svg" alt="" width="24" height="24" />
+          Card to Use
+        </a>
         <div className="navtabs">
-          <a href="#use" aria-current={page === 'use' ? 'page' : undefined}>Which card here?</a>
+          <a href="#use" aria-current={page === 'use' ? 'page' : undefined}>Look up a store</a>
           <a href="#cards" aria-current={page === 'cards' ? 'page' : undefined}>My cards</a>
-          <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Analyze my spending</a>
+          <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Analyze spending</a>
+          <a href="/best/">Guides</a>
         </div>
       </div>
     </nav>
@@ -335,7 +344,7 @@ export function App() {
         {topnav}
         <main className="band">
           <div className="wrap">
-            <h1>Which card should I use here?</h1>
+            <h1>Which of my cards should I use at this store?</h1>
             <QuickPick
               held={changingCards ? [] : heldCards}
               mode={mode}
@@ -351,6 +360,7 @@ export function App() {
                 {remembered && <button className="linkish" onClick={forgetMe}>Forget me</button>}
               </p>
             )}
+            <GuideTiles />
             <StackNote asOf={catalog.asOf} />
           </div>
         </main>
@@ -417,6 +427,13 @@ export function App() {
                   <p className="flag" role="alert">
                     <b>⚠ Couldn’t read dates</b> for most purchases, so the app assumed the file covers {months} month{months === 1 ? '' : 's'}. If it covers
                     more, set the months on File columns, or every yearly figure will be too high.
+                  </p>
+                )}
+                {fewPurchases && (
+                  <p className="flag" role="status">
+                    <b>⚠ Rough estimate.</b> This is {transactions.length} purchase{transactions.length === 1 ? '' : 's'}
+                    {spanDays ? ` over ${Math.round(spanDays)} day${Math.round(spanDays) === 1 ? '' : 's'}` : ''}, scaled up to a year. A file with two or three
+                    months of activity gives steadier numbers.
                   </p>
                 )}
                 {looksHigh && (
@@ -486,7 +503,7 @@ export function App() {
               </>
             ) : (
               <>
-                <h3>{!loaded && !heldCards.length ? 'Have a bank export?' : 'Your transactions'}</h3>
+                <h2 className="h3">{!loaded && !heldCards.length ? 'Have a bank export?' : 'Your transactions'}</h2>
                 {readError ? (
                   <p className="err" role="alert">{readError}</p>
                 ) : guiding || missing.length ? (
@@ -527,10 +544,29 @@ export function App() {
         </div>
       </header>
 
-      {loaded && <nav className="tabs" aria-label="Sections">
-        <div className="wrap" role="tablist">
-          {TABS.map(([id, label]) => (
-            <button key={id} className="tab" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
+      {loaded && !guiding && !asking && <nav className="tabs" aria-label="Sections">
+        <div className="wrap" role="tablist" aria-label="Results">
+          {TABS.map(([id, label], i) => (
+            <button
+              key={id}
+              id={`tab-${id}`}
+              className="tab"
+              role="tab"
+              aria-selected={tab === id}
+              aria-controls="results-panel"
+              tabIndex={tab === id ? 0 : -1}
+              onClick={(e) => { setTab(id); e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
+              onKeyDown={(e) => {
+                const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+                if (!step) return;
+                e.preventDefault();
+                const [next] = TABS[(i + step + TABS.length) % TABS.length];
+                setTab(next);
+                const el = document.getElementById(`tab-${next}`);
+                el?.focus();
+                el?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+              }}
+            >
               {label}
             </button>
           ))}
@@ -538,7 +574,7 @@ export function App() {
       </nav>}
 
       <main className="band">
-        <div className="wrap">
+        <div className="wrap" id="results-panel" role={loaded && !guiding && !asking ? 'tabpanel' : undefined} aria-labelledby={loaded && !guiding && !asking ? `tab-${tab}` : undefined}>
           {!loaded && (
             <Start
               cards={allCards}
@@ -645,7 +681,7 @@ function Start(props: {
             <span>About 80 cards from Chase, Amex, Citi, Capital One, U.S. Bank, Wells Fargo, Bank of America, Discover, Barclays, Bilt and airline and hotel brands. You can add one that isn’t listed.</span>
           </li>
           <li>
-            <b>Ask “Which card here?” when you pay.</b>
+            <b>Look up the store when you pay.</b>
             <span>Type the store, like Costco, Delta or Uber Eats, and see which of your cards earns the most there and why. No file needed.</span>
           </li>
           <li>
@@ -653,18 +689,12 @@ function Start(props: {
             <span>Export a few months of activity as CSV or Excel. See which card to use for each category and merchant, where caps run out, and how much more you’d earn a year.</span>
           </li>
         </ol>
-        <p className="note">
-          No account needed. Your file is read in this tab and never uploaded or saved, and the cards you pick are remembered in this browser only.
-        </p>
-        <p className="note">
-          Just browsing? See the <a href="/best/">best card for groceries, gas, Costco and more</a>, or{' '}
-          <a href="/rotating-categories">this quarter’s 5% categories</a>.
-        </p>
+        <GuideTiles />
       </section>
     );
   return (
     <section className="form">
-      <h3>Your cards</h3>
+      <h2 className="h3">Your cards</h2>
       <ul className="heldlist">
         {held.map((c) => (
           <li key={c.id}>
@@ -677,7 +707,7 @@ function Start(props: {
       <div className="row-btns">
         <button className="btn" onClick={onFile}>Choose a file</button>
         <button className="btn ghost" onClick={onEdit}>Change my cards</button>
-        <a className="btn ghost" href="#use">Which card here?</a>
+        <a className="btn ghost" href="#use">Look up a store</a>
       </div>
     </section>
   );

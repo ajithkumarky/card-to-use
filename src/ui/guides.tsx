@@ -1,0 +1,52 @@
+import { CATEGORY_LABELS } from '../core/categories';
+import { MERCHANTS } from '../core/merchants';
+import type { CategoryId } from '../core/types';
+import { CATEGORY_SLUGS, rank, slugify } from '../seo/pages';
+import { Mini } from './views';
+
+const CATEGORIES: CategoryId[] = ['groceries', 'dining', 'gas', 'airfare', 'amazon', 'transit'];
+/** Short tile titles; the guide pages keep the full names. */
+const SHORT: Partial<Record<CategoryId, string>> = { gas: 'Gas', transit: 'Rideshare' };
+const STORES = ['Costco', 'Whole Foods Market', 'Target', 'Uber Eats', 'Starbucks', 'Walmart'];
+
+/** One guide tile: where, and the top card there from the same ranking the guide page uses. */
+function tile(href: string, title: string, cat: CategoryId, store?: (typeof MERCHANTS)[number]) {
+  const top = rank(cat, store)[0];
+  return (
+    <a className="guide-tile" href={href} key={href}>
+      <b>{title}</b>
+      {top && (
+        <span>
+          <Mini card={top.card} />
+          <span>
+            {top.card.name}
+            <em>{(Math.round(top.cents * 10) / 10).toString()}% back</em>
+          </span>
+        </span>
+      )}
+    </a>
+  );
+}
+
+/**
+ * "Best card for…": the guide pages as tiles with each one's top pick, so they're seen in the app, not only in the
+ * footer. Same ranking as /best/ (about 80 cards, points at their best value).
+ */
+export function GuideTiles() {
+  const stores = STORES.map((n) => MERCHANTS.find((m) => m.name === n)).filter((m): m is (typeof MERCHANTS)[number] => !!m);
+  return (
+    <section className="guides" aria-labelledby="guides-h">
+      <h2 id="guides-h">Best card for…</h2>
+      <p className="note">The top card out of about 80 for each kind of purchase, whether you hold it or not. Tap one for the full ranking with caps and fees.</p>
+      <div className="guide-tiles">
+        {CATEGORIES.map((c) => tile(`/best/${CATEGORY_SLUGS[c]}`, SHORT[c] ?? CATEGORY_LABELS[c], c))}
+        {stores.map((m) => tile(`/best/${slugify(m.name)}`, m.name.replace(' Market', ''), m.category, m))}
+      </div>
+      <p className="row-links">
+        <a className="btn ghost" href="/best/">All categories and stores</a>
+        <a href="/rotating-categories">This quarter’s 5% categories</a>
+        <a href="/cards/">All cards: rates and fees</a>
+      </p>
+    </section>
+  );
+}

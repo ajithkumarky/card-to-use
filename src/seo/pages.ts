@@ -13,6 +13,7 @@ import { BRANDS, CATEGORY_LABELS, brandOf } from '../core/categories';
 import { isBusinessCard } from '../core/advisor';
 import { applyChoices } from '../core/choices';
 import { MERCHANTS, type Merchant } from '../core/merchants';
+import { officialSite } from '../core/issuers';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { SOURCES, issuerPage, offerFor, quarterLabel, quarterOf, type RotatingFeed, type RotatingOffer } from '../core/rotating';
 import { CATEGORY_IDS, type Card, type CategoryId, type Network } from '../core/types';
@@ -97,12 +98,12 @@ function cardsFor(cat: CategoryId): Card[] {
   });
 }
 
-interface Ranked extends PurchasePick {
+export interface Ranked extends PurchasePick {
   cashCents: number;
   why: string;
 }
 
-function rank(cat: CategoryId, merchant?: Merchant): Ranked[] {
+export function rank(cat: CategoryId, merchant?: Merchant): Ranked[] {
   const brand = merchant ? brandOf(merchant.name.toLowerCase(), cat) : undefined;
   const cards = cardsFor(cat);
   const best = rankForPurchase(cards, cat, brand, programs, 'best', merchant?.accepts as Network[] | undefined);
@@ -144,9 +145,15 @@ interface Page {
   body: string;
   jsonLd?: object[];
   crumbs?: [string, string][];
+  /** Adds the find-as-you-type box script (public/seo/filter.js) for a hub page. */
+  filter?: boolean;
 }
 
-export function layout({ path, title, description, body, jsonLd = [], crumbs = [] }: Page): string {
+/** A search box that narrows a hub's links as you type; the script lives in public/seo/filter.js (no inline scripts under the CSP). */
+const findBox = (label: string, placeholder: string) =>
+  `<form class="find" role="search" action="#" data-filter><label for="hub-find">${esc(label)}</label><input id="hub-find" type="search" autocomplete="off" placeholder="${esc(placeholder)}"><p class="no-match" hidden>No guide matches that yet. <a href="/#use">Look up any store</a> to see which of your cards wins there.</p></form>`;
+
+export function layout({ path, title, description, body, jsonLd = [], crumbs = [], filter = false }: Page): string {
   const url = `${SITE}${path}`;
   const trail = [['Card to Use', '/'] as [string, string], ...crumbs];
   const ld = [
@@ -170,7 +177,7 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 <meta name="theme-color" content="#d9774b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/seo/pages.css">
+<link rel="stylesheet" href="/seo/pages.css">${filter ? '\n<script src="/seo/filter.js" defer></script>' : ''}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Card to Use">
 <meta property="og:url" content="${url}">
@@ -182,7 +189,7 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28">Card to Use</a>
-<nav><a href="/best/">Best cards</a><a href="/rotating-categories">5% categories</a><a href="/cards/">All cards</a></nav></div></header>
+<nav><a href="/#use">Look up a store</a><a href="/best/">Best cards</a><a href="/rotating-categories">5% categories</a><a href="/cards/">All cards</a></nav></div></header>
 <main class="wrap">
 ${crumbs.length ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
 ${body}
@@ -312,6 +319,7 @@ function cardPage(card: Card): Page {
 <h2>What it earns</h2>
 <ul class="rates">${lines.join('')}</ul>
 ${card.notes ? `<p class="callout">${esc(card.notes)}</p>` : ''}
+${officialSite(card) ? `<p class="official"><a href="${officialSite(card)}" rel="noopener nofollow" target="_blank">Check current rates, fees and offers on ${esc(card.issuer)}’s site ↗</a><br><small>Card to Use isn’t affiliated with ${esc(card.issuer)} and earns nothing from this link.</small></p>` : ''}
 ${card.bonus ? `<p>Welcome offer seen ${monthYear(card.bonus.asOf)}: ${card.bonus.unit === 'match' ? 'cash back matched at the end of the first year' : card.bonus.unit === 'dollars' ? `${money(card.bonus.amount)}` : `${card.bonus.amount.toLocaleString('en-US')} bonus ${MILES.has(card.program) ? 'miles' : 'points'}`}${card.bonus.spend ? ` after ${money(card.bonus.spend)} in purchases in ${card.bonus.months} months` : ''}. Offers change often; check the issuer.</p>` : ''}
 ${best.length ? `<h2>Where it’s a top-3 card</h2><p class="links">${best.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>` : ''}
 ${cta('See if it fits your spending')}`,
@@ -324,8 +332,10 @@ function bestHub(merchants: Merchant[]): Page {
     title: `Best credit card for every category and store (${AS_OF})`,
     description: 'Which credit card to use for groceries, gas, dining, travel, Amazon, Costco and more. Rankings from about 80 US cards by value per dollar.',
     crumbs: [['Best cards', '/best/']],
+    filter: true,
     body: `<h1>Best credit card for every purchase</h1>
 <p class="lede">Rankings of about 80 US credit cards by what they earn per dollar, with caps and annual fees, checked ${AS_OF}.</p>
+${findBox('Find a store or category', 'Like Costco, groceries or Delta')}
 <h2>By category</h2><p class="links">${CATEGORY_IDS.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>
 <h2>By store</h2><p class="links">${merchants.map((m) => `<a href="/best/${slugify(m.name)}">${esc(m.name)}</a>`).join('')}</p>
 <h2>Rotating 5% categories</h2><p><a href="/rotating-categories">This quarter’s 5% categories for Chase Freedom Flex and Discover it</a></p>
@@ -341,8 +351,10 @@ function cardsHub(): Page {
     title: `Credit card rewards rates, caps and fees for ${libraryCards.length} cards (${AS_OF})`,
     description: `Rewards rates, spending caps, annual fees and APRs for ${libraryCards.length} US credit cards from Chase, American Express, Citi, Capital One and more.`,
     crumbs: [['All cards', '/cards/']],
+    filter: true,
     body: `<h1>All cards</h1>
 <p class="lede">Rewards rates, caps, fees and APRs for ${libraryCards.length} US credit cards, checked ${AS_OF}.</p>
+${findBox('Find a card', 'Like Sapphire, Gold or Venture')}
 ${[...byIssuer].map(([issuer, cards]) => `<h2>${esc(issuer)}</h2><p class="links">${cards.map((c) => `<a href="/cards/${c.id}">${esc(c.name)}</a>`).join('')}</p>`).join('\n')}
 ${cta()}`,
   };
