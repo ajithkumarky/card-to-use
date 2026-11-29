@@ -272,3 +272,17 @@ td select:hover,td select:focus-visible{border-color:var(--line);background:var(
 /* Phone top bar: the brand on its own line, then the four pages in one row that never wraps. */
 @media (max-width:520px){.topnav .wrap{padding:8px 0 0;gap:0}.topnav .brand{min-height:36px}.navtabs{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:0 6px;overflow-x:auto;scrollbar-width:none}.topnav .navtabs a{font-size:13.5px;min-height:44px;flex:none}}
 @media (max-width:380px){.topnav .navtabs a{font-size:12.5px}}
+.guides{margin-top:36px;border-top:1px solid var(--line);padding-top:24px}
+.guide-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:14px 0 16px}
+.guide-tile{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;box-shadow:0 1px 3px rgba(70,48,28,.06)}
+.guide-tile:hover{border-color:var(--ink)}
+.guide-tile b{font-size:16px}
+.guide-tile span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.guide-tile .mini{width:30px;height:19px;border-radius:4px}
+.guide-tile .mini::after{left:4px;top:6px;width:6px;height:5px}
+.guides .row-links{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.official-link{font-size:14px;color:var(--ink)}
+@media (max-width:520px){.guide-tiles{grid-template-columns:1fr 1fr}.guide-tile{padding:10px 12px}.guide-tile span{font-size:12px}}
+.guide-tile span span{display:flex;flex-direction:column;align-items:flex-start;gap:0;color:var(--mut)}
+.guide-tile em{font-style:normal;font-weight:600;color:var(--gain);font-size:14px}
+.guides .row-links a:not(.btn){color:var(--ink)}

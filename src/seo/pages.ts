@@ -13,6 +13,7 @@ import { BRANDS, CATEGORY_LABELS, brandOf } from '../core/categories';
 import { isBusinessCard } from '../core/advisor';
 import { applyChoices } from '../core/choices';
 import { MERCHANTS, type Merchant } from '../core/merchants';
+import { officialSite } from '../core/issuers';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { SOURCES, issuerPage, offerFor, quarterLabel, quarterOf, type RotatingFeed, type RotatingOffer } from '../core/rotating';
 import { CATEGORY_IDS, type Card, type CategoryId, type Network } from '../core/types';
@@ -97,12 +98,12 @@ function cardsFor(cat: CategoryId): Card[] {
   });
 }
 
-interface Ranked extends PurchasePick {
+export interface Ranked extends PurchasePick {
   cashCents: number;
   why: string;
 }
 
-function rank(cat: CategoryId, merchant?: Merchant): Ranked[] {
+export function rank(cat: CategoryId, merchant?: Merchant): Ranked[] {
   const brand = merchant ? brandOf(merchant.name.toLowerCase(), cat) : undefined;
   const cards = cardsFor(cat);
   const best = rankForPurchase(cards, cat, brand, programs, 'best', merchant?.accepts as Network[] | undefined);
@@ -318,6 +319,7 @@ function cardPage(card: Card): Page {
 <h2>What it earns</h2>
 <ul class="rates">${lines.join('')}</ul>
 ${card.notes ? `<p class="callout">${esc(card.notes)}</p>` : ''}
+${officialSite(card) ? `<p class="official"><a href="${officialSite(card)}" rel="noopener nofollow" target="_blank">Check current rates, fees and offers on ${esc(card.issuer)}’s site ↗</a><br><small>Card to Use isn’t affiliated with ${esc(card.issuer)} and earns nothing from this link.</small></p>` : ''}
 ${card.bonus ? `<p>Welcome offer seen ${monthYear(card.bonus.asOf)}: ${card.bonus.unit === 'match' ? 'cash back matched at the end of the first year' : card.bonus.unit === 'dollars' ? `${money(card.bonus.amount)}` : `${card.bonus.amount.toLocaleString('en-US')} bonus ${MILES.has(card.program) ? 'miles' : 'points'}`}${card.bonus.spend ? ` after ${money(card.bonus.spend)} in purchases in ${card.bonus.months} months` : ''}. Offers change often; check the issuer.</p>` : ''}
 ${best.length ? `<h2>Where it’s a top-3 card</h2><p class="links">${best.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>` : ''}
 ${cta('See if it fits your spending')}`,

@@ -4,6 +4,7 @@ import { programs } from '../core/catalog';
 import type { ColumnMap, ParsedFile } from '../core/parse';
 import { centsPerPoint, matchCardLabel, rateFor, rotatingBonus, type Plan } from '../core/recommend';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode, type ProgramId, type Transaction } from '../core/types';
+import { officialSite } from '../core/issuers';
 import { cleanMerchant, fullName, rateText, usd } from './format';
 import { StaleNotice } from './rotatingNotice';
 import type { Choices } from '../core/choices';
@@ -432,6 +433,11 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
               )}
               {c.choice && <ChoicePicker card={c} picks={choices[c.id]} onChoice={(p) => onChoice(c.id, p)} />}
               {c.notes && <p className="note">{c.notes}</p>}
+              {officialSite(c) && (
+                <a className="official-link" href={officialSite(c)} target="_blank" rel="noopener nofollow">
+                  Current terms on {c.issuer}’s site ↗
+                </a>
+              )}
               {sum && (
                 <>
                   <p style={{ fontSize: 14 }}>

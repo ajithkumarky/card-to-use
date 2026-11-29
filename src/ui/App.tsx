@@ -12,6 +12,7 @@ import { forget, recall, remember } from './memory';
 import { QuickPick } from './quick';
 import { SuggestionsView } from './suggest';
 import { ColumnGuide } from './columnGuide';
+import { GuideTiles } from './guides';
 import { readFile } from './readFile';
 import { countVisit, track } from './usage';
 import { Feedback } from './feedback';
@@ -359,6 +360,7 @@ export function App() {
                 {remembered && <button className="linkish" onClick={forgetMe}>Forget me</button>}
               </p>
             )}
+            <GuideTiles />
             <StackNote asOf={catalog.asOf} />
           </div>
         </main>
@@ -687,10 +689,7 @@ function Start(props: {
             <span>Export a few months of activity as CSV or Excel. See which card to use for each category and merchant, where caps run out, and how much more you’d earn a year.</span>
           </li>
         </ol>
-        <p className="note">
-          Just browsing? See the <a href="/best/">best card for groceries, gas, Costco and more</a>, or{' '}
-          <a href="/rotating-categories">this quarter’s 5% categories</a>.
-        </p>
+        <GuideTiles />
       </section>
     );
   return (
