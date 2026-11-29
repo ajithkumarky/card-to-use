@@ -111,13 +111,13 @@ export async function crawl(env: Env, now = new Date()) {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === '/api/rotating' && request.method === 'GET') {
-      return new Response(JSON.stringify(await readFeed(env)), {
-        headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, max-age=3600' },
-      });
+    // Keep /api/* (including the owner-only /api/stats) out of search results; robots.txt also disallows it.
+    if (url.pathname.startsWith('/api/')) {
+      const res = await api(request, env, url);
+      const out = new Response(res.body, res);
+      out.headers.set('X-Robots-Tag', 'noindex, nofollow');
+      return out;
     }
-    if (url.pathname === '/api/event' && request.method === 'POST') return recordEvents(request, env.ROTATING);
-    if (url.pathname === '/api/stats' && request.method === 'GET') return statsPage(request, env.ROTATING, env.STATS_OWNER);
     return env.ASSETS.fetch(request);
   },
 
@@ -125,3 +125,15 @@ export default {
     ctx.waitUntil(crawl(env));
   },
 };
+
+/** Every /api/* route. Anything else under /api/ falls through to the static files. */
+async function api(request: Request, env: Env, url: URL): Promise<Response> {
+  if (url.pathname === '/api/rotating' && request.method === 'GET') {
+    return new Response(JSON.stringify(await readFeed(env)), {
+      headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, max-age=3600' },
+    });
+  }
+  if (url.pathname === '/api/event' && request.method === 'POST') return recordEvents(request, env.ROTATING);
+  if (url.pathname === '/api/stats' && request.method === 'GET') return statsPage(request, env.ROTATING, env.STATS_OWNER);
+  return env.ASSETS.fetch(request);
+}
