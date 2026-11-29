@@ -38,6 +38,14 @@ Every push to `main` deploys, and pull requests get preview URLs.
 
 **Option B: from your machine.** `npx wrangler login`, then `npm run deploy`.
 
+## Search engines (SEO)
+
+The site is set up to be found in search: a title and description, Open Graph and Twitter preview tags with `public/og-image.png`, a canonical URL, `WebApplication` structured data (JSON-LD), and plain copy inside `#root` in `index.html` that crawlers and link previews read before React replaces it. `public/robots.txt` allows everything except `/api/`, and points to `public/sitemap.xml`. The Worker also sends `X-Robots-Tag: noindex` on every `/api/*` response, so `/api/stats` stays out of results.
+
+Search engines can't index the site while Cloudflare Access (below) is in front of it: crawlers only see the sign-in page. Make the app public, or protect only `/api/stats` with Access (Application domain `cards.kidiyoor.com`, path `api/stats`), before submitting it to Google Search Console. Usage stats only count people signed in through Access, so public visitors are not counted (the Worker skips events with no Access email).
+
+If you change the canonical domain, update it in `index.html`, `public/robots.txt` and `public/sitemap.xml`.
+
 ## Limit access to family and friends with Cloudflare Access
 
 No code changes are needed; Access puts a sign-in page in front of the app.
