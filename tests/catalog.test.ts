@@ -33,7 +33,12 @@ describe('catalog', () => {
       }
       expect(c.aliases.length, c.id).toBeGreaterThan(0);
       for (const a of c.aliases) expect(a, c.id).toBe(a.toLowerCase());
+      if (c.issuerUrl !== undefined) expect(c.issuerUrl, c.id).toMatch(/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\//);
     }
+  });
+
+  it('links almost every card to its issuer page', () => {
+    expect(libraryCards.filter((c) => c.issuerUrl).length).toBeGreaterThanOrEqual(libraryCards.length - 4);
   });
 
   it('covers the major issuers', () => {

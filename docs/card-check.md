@@ -1,0 +1,44 @@
+# Monthly card-details check
+
+A scheduled Claude task runs this checklist on the 1st of each month. It compares every card in
+`src/data/cards.json` with the issuer's own public page for that card and opens a pull request with
+any changes. **It never merges.** The owner reviews and merges the PR, and the next deploy rebuilds
+the `/best/` and `/cards/` pages from the new data.
+
+Rotating 5% categories (Freedom Flex, Discover it) are **not** part of this check. The Worker's daily
+cron already updates them (see "Rotating 5% categories crawler" in the README).
+
+## What is checked
+
+For each card:
+
+- `annualFee`: the ongoing fee, not a first-year waiver.
+- `base`: the rate on everything else.
+- `rates` and `brands`: each earn rate and its yearly `cap` (a quarterly cap times 4, a monthly cap times 12).
+- `choice` tiers for pick-your-category cards (Custom Cash, Cash+, Customized Cash, Bilt Obsidian).
+- `issuerUrl`: the issuer's own product page for the card. Fix it when it redirects or 404s.
+- `notes`: update only where a change above makes the note wrong, such as a new category or a shared cap.
+
+Not checked, on purpose: welcome offers (`bonus`), APR ranges, credits, free nights, lounge access,
+anniversary points, portal-only bonuses (Chase Travel, Amex Travel, Capital One Travel and so on),
+and time-limited promos. These are left out of the catalog by design (see "Updating card data" in the README).
+
+Map issuer wording to the category ids in `src/core/types.ts`: dining, groceries (supermarkets),
+gas (gas stations and EV charging), airfare, hotels, travel (other or general travel), transit
+(rideshare, trains, local transit), streaming, entertainment, drugstore, amazon, online (online retail),
+wholesale (warehouse clubs), utilities (bills, phone, internet), other.
+
+## How to run it
+
+1. Branch from the latest `main` as `card-check/YYYY-MM`.
+2. Read each card's `issuerUrl`. The cloud container's network blocks issuer sites, so use web fetch
+   (and web search to find a page that moved), not `curl`. Fetch several issuers in parallel.
+3. Change a value **only** when the issuer's own page states the new value. Third-party review sites
+   (NerdWallet, The Points Guy, Bankrate) are not enough on their own. Where an issuer page renders
+   only with JavaScript (often American Express), leave the card as it is and list it as unverified.
+4. If anything changed, bump the top-level `asOf` to the current `YYYY-MM`, then run `npm test` and
+   `npm run build`. Both must pass.
+5. Open a PR titled "Card details check, <Month YYYY>". In the body, list each change with the card,
+   the field, old value → new value, a short quote from the issuer page and its link, then list the
+   cards that couldn't be verified and why. Assign the repo owner and request their review.
+6. If nothing changed, don't open a PR. Say so in the run summary, with the unverified list.

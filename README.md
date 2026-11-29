@@ -112,7 +112,7 @@ Before stats became anonymous they were stored per person in KV (`usage:<day>:<e
 
 ## Updating card data
 
-Edit `src/data/cards.json` and bump `asOf`. Rates are per dollar (points) or percent (cash back); `cap` is a yearly dollar limit for that rate. Rotating 5% cards (Freedom Flex, Discover it) get this quarter's categories from the crawler below; the person can still change the ticks, which are saved per quarter.
+Edit `src/data/cards.json` and bump `asOf`. Each card's `issuerUrl` is the issuer's own page for it. A scheduled task checks every card against that page on the 1st of each month and opens a PR with any changes for review; it never merges. The steps and rules are in `docs/card-check.md`. Rates are per dollar (points) or percent (cash back); `cap` is a yearly dollar limit for that rate. Rotating 5% cards (Freedom Flex, Discover it) get this quarter's categories from the crawler below; the person can still change the ticks, which are saved per quarter.
 
 ## Rotating 5% categories crawler
 

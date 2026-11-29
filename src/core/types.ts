@@ -112,6 +112,8 @@ export interface Card {
   /** Lowercase words that identify this card in a bank export's card column. */
   aliases: string[];
   notes?: string;
+  /** The issuer's own public page for this card, used for the official link and for the monthly check (docs/card-check.md). */
+  issuerUrl?: string;
   custom?: boolean;
 }
 
