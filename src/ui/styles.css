@@ -243,3 +243,7 @@ details.issuer summary small{font-weight:400;color:var(--mut)}
 .row-links .linkish{min-height:32px}
 .info{display:block;background:var(--bg);padding:10px 12px;border-radius:8px;border-left:4px solid var(--ink);font-weight:600}
 @media(max-width:600px){.figs{grid-template-columns:1fr 1fr}.figs .hero{grid-column:1/-1;margin-right:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.figs .hero small{flex:1 1 12em}.lede{font-size:16px}.drop.compact{padding:10px 14px}.drop.compact .privacy{display:none}.basis{font-size:14px}.top .grid{gap:20px}}
+.foot-browse{margin:14px 0 10px;padding:12px 0;border-block:1px solid var(--line)}
+.foot-browse p{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.foot-browse b{color:var(--ink)}
+.howto .note a{color:var(--ink)}

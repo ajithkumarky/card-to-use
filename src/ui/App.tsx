@@ -276,6 +276,23 @@ export function App() {
           fees, caps, APRs and point values are approximate and can change at any time. Check the issuer’s current terms before you decide.
         </p>
         <p>Card names belong to their issuers. Card to Use is not affiliated with or endorsed by any of them.</p>
+        <nav className="foot-browse" aria-label="Best card guides">
+          <p>
+            <b>Best card for</b>
+            <a href="/best/groceries">Groceries</a>
+            <a href="/best/dining">Dining</a>
+            <a href="/best/gas">Gas</a>
+            <a href="/best/flights">Flights</a>
+            <a href="/best/costco">Costco</a>
+            <a href="/best/amazon">Amazon</a>
+            <a href="/best/uber">Uber</a>
+            <a href="/best/">All categories and stores</a>
+          </p>
+          <p>
+            <a href="/rotating-categories">This quarter’s 5% categories</a>
+            <a href="/cards/">All cards: rates and fees</a>
+          </p>
+        </nav>
         <Feedback page={page} />
         <p className="foot-links">
           <a href="/legal/privacy">Privacy policy</a>
@@ -638,6 +655,10 @@ function Start(props: {
         </ol>
         <p className="note">
           No account needed. Your file is read in this tab and never uploaded or saved, and the cards you pick are remembered in this browser only.
+        </p>
+        <p className="note">
+          Just browsing? See the <a href="/best/">best card for groceries, gas, Costco and more</a>, or{' '}
+          <a href="/rotating-categories">this quarter’s 5% categories</a>.
         </p>
       </section>
     );
