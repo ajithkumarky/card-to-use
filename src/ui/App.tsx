@@ -261,6 +261,10 @@ export function App() {
           fees, caps, APRs and point values are approximate and can change at any time. Check the issuer’s current terms before you decide.
         </p>
         <p>Card names belong to their issuers. Card to Use is not affiliated with or endorsed by any of them.</p>
+        <p className="foot-links">
+          <a href="/legal/privacy">Privacy policy</a>
+          <a href="/legal/terms">Terms of use</a>
+        </p>
       </div>
     </footer>
   );
@@ -564,7 +568,7 @@ function Start(props: {
           </li>
         </ol>
         <p className="note">
-          Everything runs in this browser tab. There’s no server and no account: your file is never uploaded or saved. Your card choices are remembered in
+          Everything runs in this browser tab: your file is never uploaded or saved, and there’s no account to create. Your card choices are remembered in
           this browser only, so next time you can skip straight to adding a file.
         </p>
         <div className="row-btns">

@@ -55,6 +55,12 @@ They're written by the `seo-pages` plugin in `vite.config.ts` after `vite build`
 
 If you change the canonical domain, update `SITE` in `src/seo/pages.ts`, `index.html` and `public/robots.txt`.
 
+## Privacy policy and terms of use
+
+`public/legal/privacy.html` and `public/legal/terms.html` are plain static pages, served at `/legal/privacy` and `/legal/terms` and linked from the app's footer. The privacy policy describes exactly what `worker/usage.ts`, `src/ui/usage.ts` and `src/ui/memory.ts` do, so update it whenever those change what is recorded or stored, and bump its effective date. They aren't reviewed by a lawyer.
+
+While Cloudflare Access is on, these pages should open without signing in. Add `legal` as a second path on the Bypass application described under **Sign-in pages** below (or a separate Bypass application with path `legal`).
+
 ## Limit access to family and friends with Cloudflare Access
 
 No code changes are needed; Access puts a sign-in page in front of the app.
