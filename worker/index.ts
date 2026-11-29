@@ -1,8 +1,9 @@
 /**
  * The app's only server code. It never sees anyone's transactions, merchants or cards:
  *  - GET /api/rotating returns this quarter's rotating 5% categories from KV (or the bundled copy).
- *  - POST /api/event adds feature-usage counts (names from a fixed list), batched by the page, for the owner's stats page.
- *  - GET /api/stats shows the owner, and only the owner, who used the app and which features (worker/usage.ts).
+ *  - POST /api/event adds anonymous visit and feature-usage counts (names from a fixed list), batched by the page.
+ *  - POST /api/feedback stores a short message from the in-app feedback form.
+ *  - GET /api/stats shows the owner, and only the owner, those counts and the feedback (worker/usage.ts).
  *  - A daily cron reads the issuers' public pages and updates KV when they changed.
  * Every other request is a static file served straight from ./dist without running this script.
  */
@@ -23,11 +24,19 @@ import {
   type SourceId,
   type SourceStatus,
 } from '../src/core/rotating';
-import { recordEvents, statsPage, type KVStore } from './usage';
+import { purgeOldUsage, recordEvents, statsPage, submitFeedback, type AnalyticsSQL, type KVStore, type RateLimiter, type UsageDataset } from './usage';
+import { rotatingPage } from '../src/seo/pages';
 
 interface Env {
-  /** Holds the rotating feed (key "feed") and the usage counts (keys "usage:<day>:<email>"). */
+  /** Holds the rotating feed (key "feed") and feedback messages (keys "feedback:..."). */
   ROTATING: KVStore;
+  /** Anonymous usage counts (Workers Analytics Engine). */
+  USAGE?: UsageDataset;
+  /** Reads USAGE back for /api/stats. */
+  ANALYTICS_SQL?: AnalyticsSQL;
+  /** Per-IP, per-minute limits on /api/event and /api/feedback. Nothing is stored. */
+  EVENT_LIMIT?: RateLimiter;
+  FEEDBACK_LIMIT?: RateLimiter;
   /** Comma-separated emails allowed to open /api/stats. Set with `npx wrangler secret put STATS_OWNER`. */
   STATS_OWNER?: string;
   ASSETS: { fetch(request: Request): Promise<Response> };
@@ -118,11 +127,26 @@ export default {
       out.headers.set('X-Robots-Tag', 'noindex, nofollow');
       return out;
     }
+    if (url.pathname === '/rotating-categories' && request.method === 'GET') {
+      // Rendered from the crawled feed, so the public page changes the day an issuer announces.
+      return new Response(rotatingPage(await readFeed(env)), {
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'public, max-age=3600',
+          // public/_headers doesn't cover Worker responses, so this page sends the same policy itself.
+          'Content-Security-Policy': "default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
+          'Referrer-Policy': 'no-referrer',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
     return env.ASSETS.fetch(request);
   },
 
   async scheduled(_controller: unknown, env: Env, ctx: Ctx): Promise<void> {
     ctx.waitUntil(crawl(env));
+    // Removes the per-person usage keys from before the stats became anonymous.
+    ctx.waitUntil(purgeOldUsage(env.ROTATING).catch((e) => console.log(JSON.stringify({ purge: String(e).slice(0, 200) }))));
   },
 };
 
@@ -133,7 +157,8 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, max-age=3600' },
     });
   }
-  if (url.pathname === '/api/event' && request.method === 'POST') return recordEvents(request, env.ROTATING);
-  if (url.pathname === '/api/stats' && request.method === 'GET') return statsPage(request, env.ROTATING, env.STATS_OWNER);
+  if (url.pathname === '/api/event' && request.method === 'POST') return recordEvents(request, env.USAGE, env.EVENT_LIMIT);
+  if (url.pathname === '/api/feedback' && request.method === 'POST') return submitFeedback(request, env.ROTATING, env.FEEDBACK_LIMIT);
+  if (url.pathname === '/api/stats' && request.method === 'GET') return statsPage(request, { sql: env.ANALYTICS_SQL, kv: env.ROTATING }, env.STATS_OWNER);
   return env.ASSETS.fetch(request);
 }

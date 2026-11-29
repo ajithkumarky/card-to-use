@@ -1,92 +1,220 @@
 import { describe, expect, it } from 'vitest';
-import { DAILY_WRITES, RETAIN_DAYS, parseBatch, recordEvents, statsPage, type KVStore } from '../worker/usage';
+import {
+  FEEDBACK_DAILY,
+  FEEDBACK_RETAIN_DAYS,
+  parseBatch,
+  parseFeedback,
+  purgeOldUsage,
+  recordEvents,
+  statsPage,
+  submitFeedback,
+  type AnalyticsSQL,
+  type KVStore,
+  type RateLimiter,
+  type UsageDataset,
+} from '../worker/usage';
 
-/** An in-memory stand-in for KV that keeps values, metadata and the expiry asked for. */
+/** An in-memory stand-in for KV that keeps values and the expiry asked for, listing keys in order like KV does. */
 function fakeKv() {
-  const data = new Map<string, { value: string; metadata?: unknown; ttl?: number }>();
-  let writes = 0;
+  const data = new Map<string, { value: string; ttl?: number }>();
   const kv: KVStore = {
     async get(key) {
       return data.get(key)?.value ?? null;
     },
     async put(key, value, o) {
-      writes++;
-      data.set(key, { value, metadata: o?.metadata, ttl: o?.expirationTtl });
+      data.set(key, { value, ttl: o?.expirationTtl });
     },
-    async list({ prefix }) {
-      const keys = [...data].filter(([k]) => k.startsWith(prefix)).sort(([a], [b]) => (a < b ? -1 : 1)).map(([name, v]) => ({ name, metadata: v.metadata }));
+    async delete(key) {
+      data.delete(key);
+    },
+    async list({ prefix, limit = 1000 }) {
+      const keys = [...data.keys()].filter((k) => k.startsWith(prefix)).sort().slice(0, limit).map((name) => ({ name }));
       return { keys, list_complete: true };
     },
   };
-  return { kv, data, writes: () => writes };
+  return { kv, data };
 }
 
-const post = (body: unknown, email = 'a@example.com') =>
-  new Request('https://x/api/event', {
-    method: 'POST',
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-    headers: email ? { 'Cf-Access-Authenticated-User-Email': email } : {},
-  });
+/** Records data points, and answers SQL by summing them the way the stats query asks. */
+function fakeAnalytics() {
+  const points: { indexes?: string[]; blobs?: string[]; doubles?: number[] }[] = [];
+  const usage: UsageDataset = { writeDataPoint: (p) => void points.push(p) };
+  const queries: string[] = [];
+  const sql: AnalyticsSQL = {
+    async query<T>({ query }: { query: string }) {
+      queries.push(query);
+      const sums = new Map<string, { day: string; event: string; detail: string; n: number }>();
+      for (const p of points) {
+        const [event, detail, day] = p.blobs!;
+        const k = `${day}|${event}|${detail}`;
+        const row = sums.get(k) ?? { day, event, detail, n: 0 };
+        row.n += p.doubles![0];
+        sums.set(k, row);
+      }
+      return { data: [...sums.values()] as T[] };
+    },
+  };
+  return { usage, sql, points, queries };
+}
+
+const limiter = (max: number): RateLimiter => {
+  const seen = new Map<string, number>();
+  return {
+    async limit({ key }) {
+      seen.set(key, (seen.get(key) ?? 0) + 1);
+      return { success: seen.get(key)! <= max };
+    },
+  };
+};
+
+const headers = (extra: Record<string, string> = {}) => ({ Origin: 'https://cards.example', 'Sec-Fetch-Site': 'same-origin', 'CF-Connecting-IP': '203.0.113.9', ...extra });
+const post = (path: string, body: unknown, extra?: Record<string, string>) =>
+  new Request(`https://cards.example${path}`, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers: headers(extra) });
 
 describe('usage events', () => {
   it('accepts only listed events and details', () => {
     expect(parseBatch({ counts: { 'tab:wallet': 2, 'upload:': 1, upload: 1 } })).toEqual({ 'tab:wallet': 2, 'upload:': 1 });
+    expect(parseBatch({ counts: { 'visit:new': 1, 'open:use': 1 } })).toEqual({ 'visit:new': 1, 'open:use': 1 });
+    expect(parseBatch({ counts: { 'visit:new': 3 } })).toBeNull();
+    expect(parseBatch({ counts: { 'visit:new': 1, 'visit:return': 1 } })).toBeNull();
+    expect(parseBatch({ counts: { 'visit:someone@example.com': 1 } })).toBeNull();
     expect(parseBatch({ counts: { 'tab:Costco': 1 } })).toBeNull();
     expect(parseBatch({ counts: { 'lookup:Starbucks': 1 } })).toBeNull();
     expect(parseBatch({ counts: { 'merchant:': 1 } })).toBeNull();
     expect(parseBatch({ counts: { 'toString:': 1 } })).toBeNull();
     expect(parseBatch({ counts: { 'upload:': 1.5 } })).toBeNull();
     expect(parseBatch({ counts: { 'upload:': 0 } })).toBeNull();
+    expect(parseBatch({ counts: { 'upload:': 201 } })).toBeNull();
     expect(parseBatch({ counts: {} })).toBeNull();
     expect(parseBatch('upload')).toBeNull();
   });
 
-  it('adds batches into one key per person per day that expires after the retention window', async () => {
-    const { kv, data, writes } = fakeKv();
+  it('writes one anonymous data point per count, with the day and nothing about the person', async () => {
+    const { usage, points } = fakeAnalytics();
     const now = new Date('2026-11-27T12:00:00Z');
-    expect((await recordEvents(post({ counts: { 'tab:plan': 2 }, merchant: 'Costco' }, 'A@Example.com'), kv, now)).status).toBe(204);
-    await recordEvents(post({ counts: { 'tab:plan': 1, 'lookup:': 3 } }, 'a@example.com'), kv, now);
-    const stored = data.get('usage:2026-11-27:a@example.com')!;
-    expect(JSON.parse(stored.value)).toEqual({ c: { 'tab:plan': 3, 'lookup:': 3 }, last: now.getTime(), w: 2 });
-    expect(stored.metadata).toEqual(JSON.parse(stored.value));
-    expect(stored.ttl).toBe(RETAIN_DAYS * 86400);
-    expect(stored.value).not.toContain('Costco');
-    expect(writes()).toBe(2);
+    const res = await recordEvents(post('/api/event', { counts: { 'tab:plan': 2, 'visit:new': 1 }, merchant: 'Costco' }, { 'Cf-Access-Authenticated-User-Email': 'a@example.com' }), usage, undefined, now);
+    expect(res.status).toBe(204);
+    expect(points).toEqual([
+      { indexes: ['tab'], blobs: ['tab', 'plan', '2026-11-27'], doubles: [2] },
+      { indexes: ['visit'], blobs: ['visit', 'new', '2026-11-27'], doubles: [1] },
+    ]);
+    const all = JSON.stringify(points);
+    for (const s of ['Costco', 'a@example.com', '203.0.113.9']) expect(all).not.toContain(s);
   });
 
-  it('never touches the rotating feed key', async () => {
+  it('drops cross-site, bot, unknown, oversized and rate-limited batches', async () => {
+    const { usage, points } = fakeAnalytics();
+    const ok = { counts: { 'upload:': 1 } };
+    await recordEvents(post('/api/event', ok, { Origin: 'https://evil.example', 'Sec-Fetch-Site': 'cross-site' }), usage, undefined);
+    await recordEvents(new Request('https://cards.example/api/event', { method: 'POST', body: JSON.stringify(ok) }), usage, undefined);
+    await recordEvents(post('/api/event', ok, { 'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' }), usage, undefined);
+    await recordEvents(post('/api/event', { counts: { 'nope:': 1 } }), usage, undefined);
+    await recordEvents(post('/api/event', 'not json'), usage, undefined);
+    await recordEvents(post('/api/event', { ...ok, pad: 'x'.repeat(1100) }), usage, undefined);
+    expect(points).toHaveLength(0);
+    const rl = limiter(3);
+    for (let i = 0; i < 6; i++) await recordEvents(post('/api/event', ok), usage, rl);
+    expect(points).toHaveLength(3);
+  });
+});
+
+describe('feedback', () => {
+  const form = (o: Record<string, unknown> = {}) => ({ kind: 'idea', message: 'Please add the Amex Blue Cash Everyday.', contact: '', page: 'use', website: '', ms: 9000, ...o });
+
+  it('checks the form and spots bots', () => {
+    expect(parseFeedback(form(), 5)).toEqual({ t: 5, kind: 'idea', msg: 'Please add the Amex Blue Cash Everyday.', page: 'use' });
+    expect(parseFeedback(form({ contact: 'me@example.com', kind: 'weird', page: 'evil' }), 5)).toMatchObject({ contact: 'me@example.com', kind: 'other', page: '' });
+    expect(parseFeedback(form({ website: 'http://spam.example' }), 5)).toBe('drop');
+    expect(parseFeedback(form({ ms: 400 }), 5)).toBe('drop');
+    expect(parseFeedback(form({ ms: undefined }), 5)).toBe('drop');
+    expect(parseFeedback(form({ message: ' a ' }), 5)).toHaveProperty('error');
+    expect(parseFeedback(form({ message: 'x'.repeat(1001) }), 5)).toHaveProperty('error');
+    expect(parseFeedback(form({ message: 'http://a.example http://b.example www.c.example' }), 5)).toHaveProperty('error');
+    expect(parseFeedback(form({ contact: 'not an email' }), 5)).toHaveProperty('error');
+  });
+
+  it('stores a message that expires, newest first, and caps the day', async () => {
     const { kv, data } = fakeKv();
-    await kv.put('feed', '{"x":1}');
-    await recordEvents(post({ counts: { 'upload:': 1 } }), kv);
-    expect(data.get('feed')!.value).toBe('{"x":1}');
+    const t1 = new Date('2026-11-27T12:00:00Z');
+    const t2 = new Date('2026-11-27T12:05:00Z');
+    expect((await submitFeedback(post('/api/feedback', form({ message: 'first one' })), kv, undefined, t1)).status).toBe(200);
+    expect((await submitFeedback(post('/api/feedback', form({ message: 'second one' })), kv, undefined, t2)).status).toBe(200);
+    const keys = [...data.keys()].filter((k) => k.startsWith('feedback:')).sort();
+    expect(keys).toHaveLength(2);
+    expect(JSON.parse(data.get(keys[0])!.value).msg).toBe('second one');
+    expect(data.get(keys[0])!.ttl).toBe(FEEDBACK_RETAIN_DAYS * 86400);
+    expect(JSON.stringify([...data.values()])).not.toContain('203.0.113.9');
+
+    data.set('feedback-day:2026-11-27', { value: String(FEEDBACK_DAILY) });
+    const full = await submitFeedback(post('/api/feedback', form()), kv, undefined, t2);
+    expect(full.status).toBe(429);
+    expect(((await full.json()) as { error: string }).error).toMatch(/tomorrow/);
   });
 
-  it('drops unsigned, unknown, oversized and over-cap batches', async () => {
-    const { kv, data, writes } = fakeKv();
-    await recordEvents(post({ counts: { 'upload:': 1 } }, ''), kv);
-    await recordEvents(post({ counts: { 'nope:': 1 } }), kv);
-    await recordEvents(post('not json'), kv);
-    await recordEvents(post({ counts: { 'upload:': 1 }, pad: 'x'.repeat(1100) }), kv);
+  it('refuses other sites, bad forms and too many tries, and silently drops bots', async () => {
+    const { kv, data } = fakeKv();
+    expect((await submitFeedback(post('/api/feedback', form(), { Origin: 'https://evil.example', 'Sec-Fetch-Site': 'cross-site' }), kv, undefined)).status).toBe(403);
+    expect((await submitFeedback(post('/api/feedback', 'nope'), kv, undefined)).status).toBe(400);
+    expect((await submitFeedback(post('/api/feedback', form({ message: '' })), kv, undefined)).status).toBe(400);
+    expect((await submitFeedback(post('/api/feedback', form({ website: 'x' })), kv, undefined)).status).toBe(200);
     expect(data.size).toBe(0);
-    for (let i = 0; i < DAILY_WRITES + 5; i++) await recordEvents(post({ counts: { 'lookup:': 1 } }), kv);
-    expect(writes()).toBe(DAILY_WRITES);
+    const rl = limiter(3);
+    const codes = [];
+    for (let i = 0; i < 5; i++) codes.push((await submitFeedback(post('/api/feedback', form()), kv, rl)).status);
+    expect(codes).toEqual([200, 200, 200, 429, 429]);
   });
+});
 
-  it('shows the stats page only to the owner, with the stored counts', async () => {
+describe('stats page', () => {
+  const get = (email: string, jwt = true) =>
+    new Request('https://cards.example/api/stats', { headers: { 'Cf-Access-Authenticated-User-Email': email, ...(jwt ? { 'Cf-Access-Jwt-Assertion': 'x' } : {}) } });
+
+  it('shows the owner, and only the owner, the counts and the feedback', async () => {
+    const { usage, sql } = fakeAnalytics();
     const { kv } = fakeKv();
     const now = new Date('2026-11-27T12:00:00Z');
-    await recordEvents(post({ counts: { 'lookup:': 4 } }, 'mom@example.com'), kv, now);
-    await recordEvents(post({ counts: { 'upload:': 1 } }, 'mom@example.com'), kv, new Date('2026-09-01T12:00:00Z'));
-    const get = (email: string, jwt = true) =>
-      new Request('https://x/api/stats', { headers: { 'Cf-Access-Authenticated-User-Email': email, ...(jwt ? { 'Cf-Access-Jwt-Assertion': 'x' } : {}) } });
-    const ok = await statsPage(get('owner@example.com'), kv, 'owner@example.com, other@example.com', now);
+    await recordEvents(post('/api/event', { counts: { 'visit:new': 1, 'lookup:': 4 } }), usage, undefined, now);
+    await recordEvents(post('/api/event', { counts: { 'visit:return': 1 } }), usage, undefined, now);
+    await recordEvents(post('/api/event', { counts: { 'upload:': 1 } }), usage, undefined, new Date('2026-09-01T12:00:00Z'));
+    await submitFeedback(post('/api/feedback', { kind: 'problem', message: 'The <b>Costco</b> lookup is wrong', contact: 'me@example.com', page: 'use', website: '', ms: 9000 }), kv, undefined, now);
+
+    const ok = await statsPage(get('Owner@example.com'), { sql, kv }, 'owner@example.com, other@example.com', now);
     expect(ok.status).toBe(200);
     const html = await ok.text();
-    expect(html).toContain('mom@example.com');
+    expect(html).toContain('<b>2</b>visits');
+    expect(html).toContain('<b>1</b>from new browsers');
     expect(html).toContain('Ran a “Which card here?” lookup');
     expect(html).not.toContain('Uploaded a file'); // older than 30 days
-    expect((await statsPage(get('someone@example.com'), kv, 'owner@example.com')).status).toBe(404);
-    expect((await statsPage(get('owner@example.com', false), kv, 'owner@example.com')).status).toBe(404);
-    expect((await statsPage(get('owner@example.com'), kv, undefined)).status).toBe(404);
+    expect(html).toContain('The &lt;b&gt;Costco&lt;/b&gt; lookup is wrong');
+    expect(html).toContain('mailto:me@example.com');
+    expect(html).toContain('Something’s wrong');
+
+    for (const res of [
+      await statsPage(get('someone@example.com'), { sql, kv }, 'owner@example.com'),
+      await statsPage(get('owner@example.com', false), { sql, kv }, 'owner@example.com'),
+      await statsPage(get('owner@example.com'), { sql, kv }, undefined),
+    ])
+      expect(res.status).toBe(404);
+  });
+
+  it('still opens, with the reason, when the counts can’t be read', async () => {
+    const { kv } = fakeKv();
+    const broken: AnalyticsSQL = { query: async () => { throw new Error('dataset not found'); } };
+    const html = await (await statsPage(get('owner@example.com'), { sql: broken, kv }, 'owner@example.com')).text();
+    expect(html).toContain('dataset not found');
+    expect(html).toContain('No feedback yet.');
+  });
+});
+
+describe('old per-person usage keys', () => {
+  it('are deleted, leaving the feed and feedback alone', async () => {
+    const { kv, data } = fakeKv();
+    for (let i = 0; i < 5; i++) data.set(`usage:2026-11-2${i}:a@example.com`, { value: '{}' });
+    data.set('feed', { value: '{}' });
+    data.set('feedback:1', { value: '{}' });
+    expect(await purgeOldUsage(kv, 3)).toBe(3);
+    expect(await purgeOldUsage(kv, 3)).toBe(2);
+    expect(await purgeOldUsage(kv, 3)).toBe(0);
+    expect([...data.keys()].sort()).toEqual(['feed', 'feedback:1']);
   });
 });
