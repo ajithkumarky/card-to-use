@@ -102,12 +102,14 @@ describe('usage events', () => {
     for (const s of ['Costco', 'a@example.com', '203.0.113.9']) expect(all).not.toContain(s);
   });
 
-  it('drops cross-site, bot, unknown, oversized and rate-limited batches', async () => {
+  it('drops cross-site, bot, Do Not Track / GPC, unknown, oversized and rate-limited batches', async () => {
     const { usage, points } = fakeAnalytics();
     const ok = { counts: { 'upload:': 1 } };
     await recordEvents(post('/api/event', ok, { Origin: 'https://evil.example', 'Sec-Fetch-Site': 'cross-site' }), usage, undefined);
     await recordEvents(new Request('https://cards.example/api/event', { method: 'POST', body: JSON.stringify(ok) }), usage, undefined);
     await recordEvents(post('/api/event', ok, { 'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' }), usage, undefined);
+    await recordEvents(post('/api/event', ok, { 'Sec-GPC': '1' }), usage, undefined);
+    await recordEvents(post('/api/event', ok, { DNT: '1' }), usage, undefined);
     await recordEvents(post('/api/event', { counts: { 'nope:': 1 } }), usage, undefined);
     await recordEvents(post('/api/event', 'not json'), usage, undefined);
     await recordEvents(post('/api/event', { ...ok, pad: 'x'.repeat(1100) }), usage, undefined);

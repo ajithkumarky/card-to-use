@@ -100,6 +100,8 @@ async function allowed(limiter: RateLimiter | undefined, scope: string, request:
 export async function recordEvents(request: Request, usage: UsageDataset | undefined, limiter: RateLimiter | undefined, now = new Date()): Promise<Response> {
   const done = new Response(null, { status: 204 });
   if (!usage || !sameOrigin(request) || BOT.test(request.headers.get('User-Agent') ?? '')) return done;
+  // The page sends nothing when the browser asks not to be tracked; this also drops anything sent anyway.
+  if (request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1') return done;
   let counts: Record<string, number> | null;
   try {
     const text = await request.text();
