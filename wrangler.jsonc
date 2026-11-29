@@ -1,6 +1,6 @@
 {
   // Static app plus one small script (worker/index.ts). The script serves /api/rotating, records
-  // feature-usage events for the owner's /api/stats page, and runs a daily cron that reads the issuers'
+  // anonymous usage counts and feedback for the owner's /api/stats page, and runs a daily cron that reads the issuers'
   // public rotating-category pages into KV. It never sees anyone's transactions, merchants or cards.
   // Everything else is served from ./dist without it.
   // All of this fits the Workers free plan: cron triggers and KV are free at this size.
@@ -20,9 +20,20 @@
     // Only these paths run the script (the API and the live 5% categories page); every other request is a free static-asset request.
     "run_worker_first": ["/api/*", "/rotating-categories"]
   },
-  // Holds the crawled categories (key "feed") and the usage counts for /api/stats (keys "usage:...",
-  // see worker/usage.ts). With no "id", the first `wrangler deploy` creates the namespace.
+  // Holds the crawled categories (key "feed") and feedback messages (keys "feedback:...", see
+  // worker/usage.ts). With no "id", the first `wrangler deploy` creates the namespace.
   "kv_namespaces": [{ "binding": "ROTATING" }],
+  // Anonymous visit and feature counts. The dataset is created on the first write; free up to
+  // 100,000 writes a day, and Cloudflare keeps the data for about three months.
+  "analytics_engine_datasets": [{ "binding": "USAGE", "dataset": "card_to_use_usage" }],
+  // Lets /api/stats read the counts back with SQL, without an API token.
+  "analytics": { "binding": "ANALYTICS_SQL" },
+  // Per-IP limits, counted in memory at each Cloudflare location for one minute. namespace_id only
+  // has to be a number unique in the account.
+  "ratelimits": [
+    { "name": "EVENT_LIMIT", "namespace_id": "4101", "simple": { "limit": 20, "period": 60 } },
+    { "name": "FEEDBACK_LIMIT", "namespace_id": "4102", "simple": { "limit": 3, "period": 60 } }
+  ],
   // Daily at 13:00 UTC. Chase announces mid-month before each quarter and Discover a month ahead.
   "triggers": { "crons": ["0 13 * * *"] },
   "observability": { "enabled": true }

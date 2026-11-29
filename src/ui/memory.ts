@@ -59,6 +59,8 @@ export function remember(m: Memory): void {
 export function forget(): void {
   try {
     window.localStorage.removeItem(KEY);
+    // The date of the last counted visit (src/ui/usage.ts).
+    window.localStorage.removeItem('card-to-use:counted');
   } catch {
     // Nothing to clear.
   }
