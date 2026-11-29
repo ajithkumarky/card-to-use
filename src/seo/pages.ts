@@ -150,7 +150,7 @@ interface Page {
 
 /** A search box that narrows a hub's links as you type; the script lives in public/seo/filter.js (no inline scripts under the CSP). */
 const findBox = (label: string, placeholder: string) =>
-  `<form class="find" role="search" action="#" data-filter><label for="hub-find">${esc(label)}</label><input id="hub-find" type="search" autocomplete="off" placeholder="${esc(placeholder)}"><p class="no-match" hidden>No guide matches that yet. <a href="/#use">Ask “Which card here?”</a> for any store.</p></form>`;
+  `<form class="find" role="search" action="#" data-filter><label for="hub-find">${esc(label)}</label><input id="hub-find" type="search" autocomplete="off" placeholder="${esc(placeholder)}"><p class="no-match" hidden>No guide matches that yet. <a href="/#use">Look up any store</a> to see which of your cards wins there.</p></form>`;
 
 export function layout({ path, title, description, body, jsonLd = [], crumbs = [], filter = false }: Page): string {
   const url = `${SITE}${path}`;
@@ -188,7 +188,7 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28">Card to Use</a>
-<nav><a href="/#use">Which card here?</a><a href="/best/">Best cards</a><a href="/rotating-categories">5% categories</a><a href="/cards/">All cards</a></nav></div></header>
+<nav><a href="/#use">Look up a store</a><a href="/best/">Best cards</a><a href="/rotating-categories">5% categories</a><a href="/cards/">All cards</a></nav></div></header>
 <main class="wrap">
 ${crumbs.length ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
 ${body}

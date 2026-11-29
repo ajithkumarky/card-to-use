@@ -60,7 +60,7 @@ export function App() {
   const [cardLabels, setCardLabels] = useState<Record<string, string>>({});
   const [mode, setMode] = useState<PointMode>(SAVED?.mode ?? 'best');
   const [remembered, setRemembered] = useState(!!SAVED);
-  // Two pages share the same saved cards: the plan from a file, and "Which card here?" at #use for a single purchase.
+  // Two pages share the same saved cards: the plan from a file, and "Look up a store" at #use for a single purchase.
   // With no hash, someone who has saved cards lands on the lookup; a first visit gets the how-it-works page.
   const pageFor = (hash: string): Page => (hash === '#use' ? 'use' : hash === '#cards' ? 'cards' : hash === '#plan' ? 'plan' : SAVED?.held.length ? 'use' : 'plan');
   const [page, setPage] = useState<Page>(() => pageFor(window.location.hash));
@@ -251,10 +251,10 @@ export function App() {
           Card to Use
         </a>
         <div className="navtabs">
-          <a href="#use" aria-current={page === 'use' ? 'page' : undefined}>Which card here?</a>
+          <a href="#use" aria-current={page === 'use' ? 'page' : undefined}>Look up a store</a>
           <a href="#cards" aria-current={page === 'cards' ? 'page' : undefined}>My cards</a>
-          <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Analyze my spending</a>
-          <a href="/best/">Best cards</a>
+          <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Analyze spending</a>
+          <a href="/best/">Guides</a>
         </div>
       </div>
     </nav>
@@ -343,7 +343,7 @@ export function App() {
         {topnav}
         <main className="band">
           <div className="wrap">
-            <h1>Which card should I use here?</h1>
+            <h1>Which of my cards should I use at this store?</h1>
             <QuickPick
               held={changingCards ? [] : heldCards}
               mode={mode}
@@ -679,7 +679,7 @@ function Start(props: {
             <span>About 80 cards from Chase, Amex, Citi, Capital One, U.S. Bank, Wells Fargo, Bank of America, Discover, Barclays, Bilt and airline and hotel brands. You can add one that isn’t listed.</span>
           </li>
           <li>
-            <b>Ask “Which card here?” when you pay.</b>
+            <b>Look up the store when you pay.</b>
             <span>Type the store, like Costco, Delta or Uber Eats, and see which of your cards earns the most there and why. No file needed.</span>
           </li>
           <li>
@@ -708,7 +708,7 @@ function Start(props: {
       <div className="row-btns">
         <button className="btn" onClick={onFile}>Choose a file</button>
         <button className="btn ghost" onClick={onEdit}>Change my cards</button>
-        <a className="btn ghost" href="#use">Which card here?</a>
+        <a className="btn ghost" href="#use">Look up a store</a>
       </div>
     </section>
   );

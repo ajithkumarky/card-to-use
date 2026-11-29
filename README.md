@@ -8,7 +8,7 @@ Upload a credit card transaction export, tick the cards you hold, and see which 
 
 ## How it works
 
-- **Which card here?** (`#use`, `src/ui/quick.tsx`, the home page once you've saved cards): type where you're about to pay, or pick a kind of purchase, and see which of your saved cards earns most there. It uses brand bonuses, category rates and the rotating categories you've set. No file is needed, so it works at the checkout on a phone.
+- **Look up a store** (`#use`, `src/ui/quick.tsx`, the home page once you've saved cards): type where you're about to pay, or pick a kind of purchase, and see which of your saved cards earns most there. It uses brand bonuses, category rates and the rotating categories you've set. No file is needed, so it works at the checkout on a phone.
 
 - `src/core/parse.ts` finds the header row, guesses the date, description, amount (or debit/credit), category and card columns, and drops payments.
 - `src/core/categories.ts` sorts merchants into categories: brand names first (Hampton Inn is a Hilton hotel), then merchant-name rules (Costco is a warehouse club, Uber Eats is dining), then the bank's own category. Merchant fixes made in the app override all of them.
@@ -46,7 +46,7 @@ Search engines can't index the site while Cloudflare Access (below) is in front 
 
 **Landing pages for search** (`src/seo/pages.ts`). Each build also writes plain HTML pages, with no scripts, ranking the catalog's cards for what people search for:
 
-- `/best/<category>` (groceries, gas, dining, ...) and `/best/<store>` (Costco, Amazon, Uber, ...; the list is `MERCHANT_PAGES`), using the same ranking as "Which card here?", at best point value, with merchant network rules (Costco only takes Visa). Choice cards count as if the category is picked; rotating 5% cards are left out because the pages are only rebuilt on deploy.
+- `/best/<category>` (groceries, gas, dining, ...) and `/best/<store>` (Costco, Amazon, Uber, ...; the list is `MERCHANT_PAGES`), using the same ranking as "Look up a store", at best point value, with merchant network rules (Costco only takes Visa). Choice cards count as if the category is picked; rotating 5% cards are left out because the pages are only rebuilt on deploy.
 - `/cards/<id>` for every card, and hubs at `/best/` and `/cards/`.
 - `/rotating-categories`, which the Worker renders on each request from the crawled feed, so it changes the day an issuer announces.
 - `sitemap.xml`, listing all of the above.
@@ -93,7 +93,7 @@ The owner sees anonymous counts and the feedback messages at **`/api/stats`** (`
 
 **Counts**
 
-- **Recorded:** for each UTC day, how many times each event from a fixed list happened: a visit (the first page load of the visitor's local day in a browser, marked new or returning), a page opened (which one), a spending-analysis tab viewed (which one), a file uploaded, sample data loaded, a "Which card here?" lookup run, cards saved, Forget me used, or feedback sent.
+- **Recorded:** for each UTC day, how many times each event from a fixed list happened: a visit (the first page load of the visitor's local day in a browser, marked new or returning), a page opened (which one), a spending-analysis tab viewed (which one), a file uploaded, sample data loaded, a store lookup run, cards saved, Forget me used, or feedback sent.
 - **Never recorded:** emails, IP addresses, cookies or device IDs, merchants, amounts, transactions, file names or contents, which cards anyone holds or picked, or what was typed into a lookup. The Worker rejects any event or detail not on the list.
 - To tell a new visit from a returning one without an ID, the browser keeps only the local date it was last counted (`localStorage` key `card-to-use:counted`, never sent). Forget me deletes it. A person on two devices counts as two visitors.
 - Browsers with Do Not Track or Global Privacy Control on send nothing.
