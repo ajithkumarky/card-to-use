@@ -1,0 +1,402 @@
+/**
+ * Static landing pages for search engines, built from the card catalog: one per spending category
+ * (/best/groceries), one per popular merchant (/best/costco), one per card (/cards/chase-sapphire-preferred),
+ * hubs at /best/ and /cards/, and this quarter's rotating 5% categories (/rotating-categories).
+ *
+ * The vite plugin in vite.config.ts writes every page except the rotating one into dist/ at build time,
+ * plus sitemap.xml. The Worker renders /rotating-categories on each request from the crawled feed in KV,
+ * so that page is current the day an issuer announces. Pages are plain HTML and CSS with no scripts,
+ * and use the CSP-safe stylesheet at /seo/pages.css.
+ */
+import { catalog, libraryCards, programs } from '../core/catalog';
+import { BRANDS, CATEGORY_LABELS, brandOf } from '../core/categories';
+import { isBusinessCard } from '../core/advisor';
+import { applyChoices } from '../core/choices';
+import { MERCHANTS, type Merchant } from '../core/merchants';
+import { rankForPurchase, type PurchasePick } from '../core/recommend';
+import { SOURCES, issuerPage, offerFor, quarterLabel, quarterOf, type RotatingFeed, type RotatingOffer } from '../core/rotating';
+import { CATEGORY_IDS, type Card, type CategoryId, type Network } from '../core/types';
+
+export const SITE = 'https://cards.kidiyoor.com';
+const TOP = 10;
+
+// ---- Small helpers ----
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+export const slugify = (s: string) =>
+  s.toLowerCase().replace(/&/g, ' and ').replace(/\+/g, ' plus ').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const money = (n: number) => `$${n.toLocaleString('en-US')}`;
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** "2026-11" → "November 2026". */
+const monthYear = (ym: string) => {
+  const [y, m] = ym.split('-').map(Number);
+  return `${MONTH_NAMES[m - 1]} ${y}`;
+};
+const longDate = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${MONTH_NAMES[m - 1]} ${d}, ${y}`;
+};
+const AS_OF = monthYear(catalog.asOf);
+
+export const CATEGORY_SLUGS: Record<CategoryId, string> = {
+  dining: 'dining',
+  groceries: 'groceries',
+  gas: 'gas',
+  airfare: 'flights',
+  hotels: 'hotels',
+  travel: 'travel',
+  transit: 'rideshare-and-transit',
+  streaming: 'streaming',
+  entertainment: 'entertainment',
+  drugstore: 'drugstores',
+  amazon: 'amazon',
+  online: 'online-shopping',
+  wholesale: 'warehouse-clubs',
+  utilities: 'bills-and-utilities',
+  other: 'everyday-spending',
+};
+
+/** How each category reads in a sentence: "the best credit card for groceries". */
+const CATEGORY_PHRASE: Record<CategoryId, string> = {
+  dining: 'dining and restaurants',
+  groceries: 'groceries',
+  gas: 'gas and EV charging',
+  airfare: 'flights',
+  hotels: 'hotels',
+  travel: 'travel',
+  transit: 'Uber, Lyft and transit',
+  streaming: 'streaming services',
+  entertainment: 'entertainment',
+  drugstore: 'drugstores',
+  amazon: 'Amazon',
+  online: 'online shopping',
+  wholesale: 'warehouse clubs',
+  utilities: 'bills and utilities',
+  other: 'everyday spending',
+};
+
+/** Merchants with their own page, by the name in MERCHANTS. Picked for how often people search for them. */
+const MERCHANT_PAGES = [
+  'Costco', 'Costco gas', "Sam's Club", 'Walmart', 'Target', 'Amazon', 'Whole Foods Market', "Trader Joe's", 'Kroger', 'Safeway',
+  'Publix', 'H-E-B', 'Aldi', 'Instacart', 'Shell', 'Chevron', 'Exxon', 'Tesla Supercharger', 'Uber', 'Lyft', 'Uber Eats', 'DoorDash',
+  'Starbucks', "McDonald's", 'Chipotle', 'Netflix', 'Spotify', 'Disney+', 'CVS', 'Walgreens', 'Airbnb', 'Expedia', 'Home Depot',
+  'Best Buy', 'Apple Store', 'Verizon', 'Comcast Xfinity', 'Ticketmaster',
+];
+
+// ---- Ranking ----
+
+/**
+ * Cards set up as they would be at their best for this category: choice cards with it picked. Rotating 5%
+ * categories are left out, because these pages are built once and the quarter changes; each page links to
+ * /rotating-categories instead, which the Worker renders live.
+ */
+function cardsFor(cat: CategoryId): Card[] {
+  return libraryCards.map((card) => {
+    if (!card.choice) return card;
+    return applyChoices(card, card.choice.tiers.map((t) => (t.options.includes(cat) ? [cat] : [])));
+  });
+}
+
+interface Ranked extends PurchasePick {
+  cashCents: number;
+  why: string;
+}
+
+function rank(cat: CategoryId, merchant?: Merchant): Ranked[] {
+  const brand = merchant ? brandOf(merchant.name.toLowerCase(), cat) : undefined;
+  const cards = cardsFor(cat);
+  const best = rankForPurchase(cards, cat, brand, programs, 'best', merchant?.accepts as Network[] | undefined);
+  const cashOf = new Map(rankForPurchase(cards, cat, brand, programs, 'cash').map((p) => [p.card.id, p.cents]));
+  return best
+    .filter((p) => p.accepted !== false)
+    .map((p) => ({ ...p, cashCents: cashOf.get(p.card.id) ?? p.cents, why: whyText(p, cat) }));
+}
+
+/** A flat-rate card earns the same everywhere; others fall back to a base rate outside their bonus categories. */
+const isFlat = (c: Card) => !Object.keys(c.rates).length && !c.brands && !c.choice && !c.rotating;
+
+const ROTATING_NOTE = `<p class="note">Chase Freedom Flex and Discover it can earn 5% here in quarters when this is one of their rotating categories. See <a href="/rotating-categories">this quarter’s 5% categories</a>.</p>`;
+
+function rateText(p: PurchasePick): string {
+  if (p.card.program === 'cash') return `${p.rate}% back`;
+  const word = MILES.has(p.card.program) ? 'mile' : 'point';
+  return `${p.rate}x ${p.rate === 1 ? word : `${word}s`}`;
+}
+
+function whyText(p: PurchasePick, cat: CategoryId): string {
+  const parts: string[] = [];
+  if (isBusinessCard(p.card)) parts.push('Business card');
+  if (p.source === 'brand') parts.push('Brand bonus at this merchant');
+  else if (p.source === 'base') parts.push(isFlat(p.card) ? 'Flat rate on everything' : 'Base rate');
+  else if (p.card.choice && p.card.picked?.includes(cat))
+    parts.push(p.card.choice.auto ? `When ${CATEGORY_PHRASE[cat]} is your top category` : `If you choose ${CATEGORY_PHRASE[cat]} as your category`);
+  else if (p.via && p.via !== cat) parts.push(`${CATEGORY_PHRASE[p.via]} rate`);
+  if (p.cap) parts.push(`up to ${money(p.cap)} a year`);
+  return parts.join(', ');
+}
+
+// ---- Layout ----
+
+interface Page {
+  path: string;
+  title: string;
+  description: string;
+  body: string;
+  jsonLd?: object[];
+  crumbs?: [string, string][];
+}
+
+export function layout({ path, title, description, body, jsonLd = [], crumbs = [] }: Page): string {
+  const url = `${SITE}${path}`;
+  const trail = [['Card to Use', '/'] as [string, string], ...crumbs];
+  const ld = [
+    ...jsonLd,
+    ...(crumbs.length
+      ? [{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: trail.map(([name, href], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${href}` })),
+        }]
+      : []),
+  ];
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${url}">
+<meta name="theme-color" content="#d9774b">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/seo/pages.css">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Card to Use">
+<meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:image" content="${SITE}/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('\n')}
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28">Card to Use</a>
+<nav><a href="/best/">Best cards</a><a href="/rotating-categories">5% categories</a><a href="/cards/">All cards</a></nav></div></header>
+<main class="wrap">
+${crumbs.length ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
+${body}
+</main>
+<footer class="foot"><div class="wrap">
+<p><b>Not financial advice.</b> Rates, caps, fees and point values are approximate, were checked in ${AS_OF}, and can change at any time. Check the issuer’s current terms before you decide.</p>
+<p>Card names belong to their issuers. Card to Use is not affiliated with or endorsed by any of them and earns nothing from them.</p>
+</div></footer>
+</body>
+</html>
+`;
+}
+
+const cta = (text = 'See which of your own cards wins') =>
+  `<div class="cta"><p>Everyone’s wallet is different. Tick the cards you hold, or add a transaction export, and Card to Use shows which one to use for each purchase. Your file never leaves your browser.</p><a class="btn" href="/">${esc(text)}</a></div>`;
+
+function table(rows: Ranked[]): string {
+  const pts = (p: Ranked) => p.card.program !== 'cash';
+  const fee = (c: Card) => (c.annualFee ? `${money(c.annualFee)} annual fee` : 'No annual fee');
+  return `<div class="scroll"><table>
+<thead><tr><th>Card</th><th>Earns</th><th>Per $100</th></tr></thead>
+<tbody>
+${rows
+  .map(
+    (p, i) => `<tr><td><span class="n">${i + 1}.</span> <a href="/cards/${p.card.id}">${esc(cardName(p.card))}</a><small>${[fee(p.card), p.why].filter(Boolean).map(esc).join(' · ')}</small></td><td>${rateText(p)}</td><td>$${p.cents.toFixed(2)}${pts(p) && Math.abs(p.cashCents - p.cents) > 0.005 ? `<small>$${p.cashCents.toFixed(2)} as cash</small>` : ''}</td></tr>`,
+  )
+  .join('\n')}
+</tbody></table></div>
+<p class="note">“Per $100” counts points at a realistic best value (transfers or award bookings); the smaller figure is what they’re worth as cash. Welcome offers and credits aren’t included.</p>`;
+}
+
+/** Programs that call their currency miles. */
+const MILES = new Set(['c1', 'delta', 'united', 'aa', 'southwest', 'jetblue', 'aeroplan']);
+
+const cardName = (c: Card) => (c.name.toLowerCase().startsWith(c.issuer.toLowerCase().split(' ')[0].toLowerCase()) ? c.name : `${c.issuer} ${c.name}`);
+
+function itemList(name: string, rows: Ranked[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name,
+    itemListElement: rows.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: cardName(p.card), url: `${SITE}/cards/${p.card.id}` })),
+  };
+}
+
+/** Best no-fee pick and best overall, for the summary sentence. */
+function summary(rows: Ranked[], what: string): string {
+  const top = rows[0];
+  const free = rows.find((p) => !p.card.annualFee);
+  let s = `<p class="lede">The top earner for ${esc(what)} is the <b>${esc(cardName(top.card))}</b>${isBusinessCard(top.card) ? ' (a business card)' : ''}, at ${rateText(top)} (about $${top.cents.toFixed(2)} per $100 spent${top.card.annualFee ? `, with a ${money(top.card.annualFee)} annual fee` : ', with no annual fee'}).`;
+  if (free && free !== top) s += ` The best card with no annual fee is the <b>${esc(cardName(free.card))}</b>, at ${rateText(free)}.`;
+  const cash = rows.find((p) => p.card.program === 'cash');
+  if (cash && cash !== top && cash !== free) s += ` For simple cash back, the <b>${esc(cardName(cash.card))}</b> pays ${rateText(cash)}${cash.card.annualFee ? ` (${money(cash.card.annualFee)} fee)` : ' with no annual fee'}.`;
+  return `${s}</p>`;
+}
+
+// ---- Pages ----
+
+function categoryPage(cat: CategoryId): Page {
+  const what = CATEGORY_PHRASE[cat];
+  const all = rank(cat);
+  const rows = all.slice(0, TOP);
+  const title = `Best credit card for ${what} (${AS_OF})`;
+  const merchants = MERCHANT_PAGES.map((n) => MERCHANTS.find((m) => m.name === n)).filter((m): m is Merchant => !!m && m.category === cat);
+  return {
+    path: `/best/${CATEGORY_SLUGS[cat]}`,
+    title,
+    description: `The ${TOP} credit cards that earn the most on ${what}, ranked by value per dollar, with caps and annual fees. From about 80 US cards, checked ${AS_OF}.`,
+    crumbs: [['Best cards', '/best/'], [CATEGORY_LABELS[cat], `/best/${CATEGORY_SLUGS[cat]}`]],
+    jsonLd: [itemList(title, rows)],
+    body: `<h1>Best credit card for ${esc(what)}</h1>
+${summary(all, what)}
+${table(rows)}
+${ROTATING_NOTE}
+${merchants.length ? `<h2>Specific stores</h2><p class="links">${merchants.map((m) => `<a href="/best/${slugify(m.name)}">${esc(m.name)}</a>`).join('')}</p>` : ''}
+${cta()}`,
+  };
+}
+
+function merchantPage(m: Merchant): Page {
+  const all = rank(m.category, m);
+  const rows = all.slice(0, TOP);
+  const title = `Best credit card for ${m.name} (${AS_OF})`;
+  const slug = slugify(m.name);
+  return {
+    path: `/best/${slug}`,
+    title,
+    description: `Which credit card earns the most at ${m.name}? ${m.accepts?.length === 1 ? `${m.name} takes only ${m.accepts[0] === 'visa' ? 'Visa' : m.accepts[0]} credit cards. ` : ''}The top ${TOP} cards ranked by value per dollar, with caps and fees.`,
+    crumbs: [['Best cards', '/best/'], [CATEGORY_LABELS[m.category], `/best/${CATEGORY_SLUGS[m.category]}`], [m.name, `/best/${slug}`]],
+    jsonLd: [itemList(title, rows)],
+    body: `<h1>Best credit card for ${esc(m.name)}</h1>
+<p class="kicker">Card issuers count ${esc(m.name)} as <a href="/best/${CATEGORY_SLUGS[m.category]}">${esc(CATEGORY_LABELS[m.category].toLowerCase())}</a>.</p>
+${m.note ? `<p class="callout">${esc(m.note)}</p>` : ''}
+${summary(all, m.name)}
+${table(rows)}
+${ROTATING_NOTE}
+${cta(`Check your cards for ${m.name}`)}`,
+  };
+}
+
+function cardPage(card: Card): Page {
+  const prog = programs[card.program];
+  const isCash = card.program === 'cash';
+  const unit = (r: number) => (isCash ? `${r}%` : `${r}x`);
+  const lines: string[] = [];
+  for (const cat of CATEGORY_IDS) {
+    const r = card.rates[cat];
+    if (r) lines.push(`<li><b>${unit(r.rate)}</b> on <a href="/best/${CATEGORY_SLUGS[cat]}">${esc(CATEGORY_PHRASE[cat])}</a>${r.cap ? `, up to ${money(r.cap)} a year` : ''}</li>`);
+  }
+  for (const [b, r] of Object.entries(card.brands ?? {})) if (r) lines.push(`<li><b>${unit(r.rate)}</b> at ${esc(BRANDS[b as keyof typeof BRANDS].name)}${r.cap ? `, up to ${money(r.cap)} a year` : ''}</li>`);
+  if (card.rotating)
+    lines.push(`<li><b>${unit(card.rotating.rate)}</b> on rotating categories that change each quarter, up to ${money(card.rotating.quarterlyCap)} a quarter after activation (<a href="/rotating-categories">this quarter’s categories</a>)</li>`);
+  for (const t of card.choice?.tiers ?? [])
+    lines.push(`<li><b>${unit(t.rate)}</b> on ${t.count === 1 ? 'one category' : `${t.count} categories`} ${card.choice!.auto ? 'it picks for you (your top one)' : 'you choose'} from ${t.options.map((o) => esc(CATEGORY_PHRASE[o])).join(', ')}${t.cap ? `, up to ${money(t.cap)} a year` : ''}</li>`);
+  lines.push(`<li><b>${unit(card.base)}</b> on everything else</li>`);
+  const best = CATEGORY_IDS.filter((cat) => rank(cat).slice(0, 3).some((p) => p.card.id === card.id));
+  const name = cardName(card);
+  return {
+    path: `/cards/${card.id}`,
+    title: `${name}: rewards rates, caps and annual fee (${AS_OF})`,
+    description: `${name} earns ${lines.length > 1 ? 'bonus rewards on ' + Object.keys(card.rates).slice(0, 3).map((c) => CATEGORY_PHRASE[c as CategoryId]).join(', ') : `${unit(card.base)} on everything`}. Annual fee ${card.annualFee ? money(card.annualFee) : 'none'}. See where it beats other cards.`,
+    crumbs: [['All cards', '/cards/'], [name, `/cards/${card.id}`]],
+    jsonLd: [{ '@context': 'https://schema.org', '@type': 'FinancialProduct', name, provider: { '@type': 'Organization', name: card.issuer }, feesAndCommissionsSpecification: card.annualFee ? `${money(card.annualFee)} annual fee` : 'No annual fee', url: `${SITE}/cards/${card.id}` }],
+    body: `<h1>${esc(name)}</h1>
+<p class="kicker">${esc(card.issuer)}${card.network ? ` · ${card.network === 'amex' ? 'American Express' : card.network[0].toUpperCase() + card.network.slice(1)}` : ''} · ${esc(prog.name)}</p>
+<div class="facts"><div><span>Annual fee</span><b>${card.annualFee ? money(card.annualFee) : 'None'}</b></div><div><span>APR</span><b>${esc(card.apr)}</b></div>${isCash ? '' : `<div><span>Point value</span><b>${prog.cashCents}¢ to ${prog.bestCents}¢</b></div>`}</div>
+<h2>What it earns</h2>
+<ul class="rates">${lines.join('')}</ul>
+${card.notes ? `<p class="callout">${esc(card.notes)}</p>` : ''}
+${card.bonus ? `<p>Welcome offer seen ${monthYear(card.bonus.asOf)}: ${card.bonus.unit === 'match' ? 'cash back matched at the end of the first year' : card.bonus.unit === 'dollars' ? `${money(card.bonus.amount)}` : `${card.bonus.amount.toLocaleString('en-US')} bonus ${MILES.has(card.program) ? 'miles' : 'points'}`}${card.bonus.spend ? ` after ${money(card.bonus.spend)} in purchases in ${card.bonus.months} months` : ''}. Offers change often; check the issuer.</p>` : ''}
+${best.length ? `<h2>Where it’s a top-3 card</h2><p class="links">${best.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>` : ''}
+${cta('See if it fits your spending')}`,
+  };
+}
+
+function bestHub(merchants: Merchant[]): Page {
+  return {
+    path: '/best/',
+    title: `Best credit card for every category and store (${AS_OF})`,
+    description: 'Which credit card to use for groceries, gas, dining, travel, Amazon, Costco and more. Rankings from about 80 US cards by value per dollar.',
+    crumbs: [['Best cards', '/best/']],
+    body: `<h1>Best credit card for every purchase</h1>
+<p class="lede">Rankings of about 80 US credit cards by what they earn per dollar, with caps and annual fees, checked ${AS_OF}.</p>
+<h2>By category</h2><p class="links">${CATEGORY_IDS.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>
+<h2>By store</h2><p class="links">${merchants.map((m) => `<a href="/best/${slugify(m.name)}">${esc(m.name)}</a>`).join('')}</p>
+<h2>Rotating 5% categories</h2><p><a href="/rotating-categories">This quarter’s 5% categories for Chase Freedom Flex and Discover it</a></p>
+${cta()}`,
+  };
+}
+
+function cardsHub(): Page {
+  const byIssuer = new Map<string, Card[]>();
+  for (const c of libraryCards) byIssuer.set(c.issuer, [...(byIssuer.get(c.issuer) ?? []), c]);
+  return {
+    path: '/cards/',
+    title: `Credit card rewards rates, caps and fees for ${libraryCards.length} cards (${AS_OF})`,
+    description: `Rewards rates, spending caps, annual fees and APRs for ${libraryCards.length} US credit cards from Chase, American Express, Citi, Capital One and more.`,
+    crumbs: [['All cards', '/cards/']],
+    body: `<h1>All cards</h1>
+<p class="lede">Rewards rates, caps, fees and APRs for ${libraryCards.length} US credit cards, checked ${AS_OF}.</p>
+${[...byIssuer].map(([issuer, cards]) => `<h2>${esc(issuer)}</h2><p class="links">${cards.map((c) => `<a href="/cards/${c.id}">${esc(c.name)}</a>`).join('')}</p>`).join('\n')}
+${cta()}`,
+  };
+}
+
+/** /rotating-categories, rendered by the Worker from the live feed so it changes the day issuers announce. */
+export function rotatingPage(feed: RotatingFeed, now = new Date()): string {
+  const quarter = quarterOf(now);
+  const blocks = Object.values(SOURCES).flatMap((s) =>
+    s.cards.map((id) => {
+      const card = libraryCards.find((c) => c.id === id);
+      if (!card) return '';
+      const offer: RotatingOffer | undefined = offerFor(feed, id, quarter);
+      const next = (feed.offers[id] ?? []).find((o) => o.quarter > quarter);
+      const name = cardName(card);
+      const one = (o: RotatingOffer, label: string) =>
+        `<p><b>${label} (${longDate(o.start)} to ${longDate(o.end)}):</b> ${esc(o.title)}.${o.activateBy ? ` Activate by ${longDate(o.activateBy)}.` : ' Activation required.'} Up to ${money(card.rotating?.quarterlyCap ?? 1500)} in combined purchases earns 5%.</p>`;
+      return `<section class="rot"><h2><a href="/cards/${id}">${esc(name)}</a></h2>
+${offer ? one(offer, quarterLabel(quarter)) : `<p>${esc(card.issuer)} hasn’t announced ${quarterLabel(quarter)} yet, or we haven’t read it. <a href="${esc(issuerPage(id) ?? s.page)}" rel="nofollow">Check ${esc(card.issuer)}’s page</a>.</p>`}
+${next ? one(next, `Next: ${quarterLabel(next.quarter)}`) : ''}
+</section>`;
+    }),
+  );
+  return layout({
+    path: '/rotating-categories',
+    title: `5% rotating categories for ${quarterLabel(quarter)}: Chase Freedom Flex and Discover it`,
+    description: `This quarter’s 5% cash back categories for Chase Freedom Flex and Discover it, with dates and activation deadlines, read from the issuers’ own announcements.`,
+    crumbs: [['5% categories', '/rotating-categories']],
+    body: `<h1>5% rotating categories, ${quarterLabel(quarter)}</h1>
+<p class="lede">Chase Freedom Flex and Discover it pay 5% on categories that change every quarter, up to a cap, once you activate. These are read from the issuers’ own pages and checked daily.</p>
+${blocks.join('\n')}
+<p class="note">Last checked ${longDate(feed.checkedAt.slice(0, 10))}. Only purchases the issuer codes in these categories count, and some exclusions apply.</p>
+${cta('See which card to use this quarter')}`,
+  });
+}
+
+/** Every static page as [path, html]. The rotating page is rendered by the Worker, but still listed in the sitemap. */
+export function buildPages(): { files: [string, string][]; urls: string[] } {
+  const merchants = MERCHANT_PAGES.map((n) => MERCHANTS.find((m) => m.name === n)).filter((m): m is Merchant => !!m);
+  const pages = [
+    bestHub(merchants),
+    cardsHub(),
+    ...CATEGORY_IDS.map(categoryPage),
+    ...merchants.filter((m) => !CATEGORY_IDS.some((c) => CATEGORY_SLUGS[c] === slugify(m.name))).map(merchantPage),
+    ...libraryCards.map(cardPage),
+  ];
+  const files = pages.map((p): [string, string] => [p.path.endsWith('/') ? `${p.path}index.html` : `${p.path}.html`, layout(p)]);
+  return { files, urls: ['/', ...pages.map((p) => p.path), '/rotating-categories'] };
+}
+
+export function sitemap(urls: string[], lastmod: string): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.map((u) => `  <url><loc>${SITE}${u}</loc><lastmod>${lastmod}</lastmod></url>`).join('\n')}
+</urlset>
+`;
+}
