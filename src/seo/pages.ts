@@ -155,7 +155,7 @@ const findBox = (label: string, placeholder: string) =>
 
 export function layout({ path, title, description, body, jsonLd = [], crumbs = [], filter = false }: Page): string {
   const url = `${SITE}${path}`;
-  const trail = [['Card to Use', '/'] as [string, string], ...crumbs];
+  const trail = [['TapRight', '/'] as [string, string], ...crumbs];
   const ld = [
     ...jsonLd,
     ...(crumbs.length
@@ -179,7 +179,7 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/seo/pages.css">${filter ? '\n<script src="/seo/filter.js" defer></script>' : ''}
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Card to Use">
+<meta property="og:site_name" content="TapRight">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
@@ -188,7 +188,7 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28">Card to Use</a>
+<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="28" height="28">TapRight</a>
 <nav><a href="/#use">Look up a store</a><a href="/best/">Best cards</a><a href="/rotating-categories">5% categories</a><a href="/cards/">All cards</a></nav></div></header>
 <main class="wrap">
 ${crumbs.length ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
@@ -196,7 +196,7 @@ ${body}
 </main>
 <footer class="foot"><div class="wrap">
 <p><b>Not financial advice.</b> Rates, caps, fees and point values are approximate, were checked in ${AS_OF}, and can change at any time. Check the issuer’s current terms before you decide.</p>
-<p>Card names belong to their issuers. Card to Use is not affiliated with or endorsed by any of them and earns nothing from them.</p>
+<p>Card names belong to their issuers. TapRight is not affiliated with or endorsed by any of them and earns nothing from them.</p>
 </div></footer>
 </body>
 </html>
@@ -204,7 +204,7 @@ ${body}
 }
 
 const cta = (text = 'See which of your own cards wins') =>
-  `<div class="cta"><p>Everyone’s wallet is different. Tick the cards you hold, or add a transaction export, and Card to Use shows which one to use for each purchase. Your file never leaves your browser.</p><a class="btn" href="/">${esc(text)}</a></div>`;
+  `<div class="cta"><p>Everyone’s wallet is different. Tick the cards you hold, or add a transaction export, and TapRight shows which one to use for each purchase. Your file never leaves your browser.</p><a class="btn" href="/">${esc(text)}</a></div>`;
 
 function table(rows: Ranked[]): string {
   const pts = (p: Ranked) => p.card.program !== 'cash';
@@ -319,7 +319,7 @@ function cardPage(card: Card): Page {
 <h2>What it earns</h2>
 <ul class="rates">${lines.join('')}</ul>
 ${card.notes ? `<p class="callout">${esc(card.notes)}</p>` : ''}
-${officialSite(card) ? `<p class="official"><a href="${officialSite(card)}" rel="noopener nofollow" target="_blank">Check current rates, fees and offers on ${esc(card.issuer)}’s site ↗</a><br><small>Card to Use isn’t affiliated with ${esc(card.issuer)} and earns nothing from this link.</small></p>` : ''}
+${officialSite(card) ? `<p class="official"><a href="${officialSite(card)}" rel="noopener nofollow" target="_blank">Check current rates, fees and offers on ${esc(card.issuer)}’s site ↗</a><br><small>TapRight isn’t affiliated with ${esc(card.issuer)} and earns nothing from this link.</small></p>` : ''}
 ${card.bonus ? `<p>Welcome offer seen ${monthYear(card.bonus.asOf)}: ${card.bonus.unit === 'match' ? 'cash back matched at the end of the first year' : card.bonus.unit === 'dollars' ? `${money(card.bonus.amount)}` : `${card.bonus.amount.toLocaleString('en-US')} bonus ${MILES.has(card.program) ? 'miles' : 'points'}`}${card.bonus.spend ? ` after ${money(card.bonus.spend)} in purchases in ${card.bonus.months} months` : ''}. Offers change often; check the issuer.</p>` : ''}
 ${best.length ? `<h2>Where it’s a top-3 card</h2><p class="links">${best.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>` : ''}
 ${cta('See if it fits your spending')}`,

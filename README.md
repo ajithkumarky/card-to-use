@@ -1,4 +1,6 @@
-# Card to Use
+# TapRight
+
+**Use the right card, every time.**
 
 Upload a credit card transaction export, tick the cards you hold, and see which card to use for each spending category, with estimated yearly rewards.
 
@@ -82,9 +84,9 @@ Cloudflare's own sign-in page can't take custom HTML on the Zero Trust Free plan
 
 These pages must load without signing in, so they need a Bypass rule. In the Zero Trust dashboard:
 
-1. **Access controls → Applications → Add an application → Self-hosted.** Name it "Card to Use sign-in pages", domain `cards.kidiyoor.com`, path `signin`. Add a policy with Action **Bypass**, Include **Everyone**. A more specific path wins, so only `/signin/...` is public.
-2. **Reusable components → Custom pages → Access login page → Manage.** Organization name `Card to Use`, logo URL `https://cards.kidiyoor.com/signin/logo.png`, background color `#f4f1ea`, header `Sign in with the email you were invited with`, footer `Your transactions never leave your browser`. Save.
-3. Open the main Card to Use application → **Additional settings → Custom block pages → Redirect URL** and enter `https://cards.kidiyoor.com/signin/no-access`.
+1. **Access controls → Applications → Add an application → Self-hosted.** Name it "TapRight sign-in pages", domain `cards.kidiyoor.com`, path `signin`. Add a policy with Action **Bypass**, Include **Everyone**. A more specific path wins, so only `/signin/...` is public.
+2. **Reusable components → Custom pages → Access login page → Manage.** Organization name `TapRight`, logo URL `https://cards.kidiyoor.com/signin/logo.png`, background color `#f4f1ea`, header `Sign in with the email you were invited with`, footer `Your transactions never leave your browser`. Save.
+3. Open the main TapRight application (it may still be named "Card to Use" if you set it up before the rename) → **Additional settings → Custom block pages → Redirect URL** and enter `https://cards.kidiyoor.com/signin/no-access`.
 4. Optional: if everyone you invite has a Google account, add **Google** as a login method, select only Google on the main application and turn on **Apply instant authentication**. People then go straight from `/signin/` to Google's account picker and never see Cloudflare's page.
 
 ## Usage stats and feedback

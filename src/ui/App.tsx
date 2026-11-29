@@ -249,7 +249,7 @@ export function App() {
       <div className="wrap">
         <a className="brand" href={held.length ? '#use' : '#plan'}>
           <img src="/favicon.svg" alt="" width="24" height="24" />
-          Card to Use
+          TapRight
         </a>
         <div className="navtabs">
           <a href="#use" aria-current={page === 'use' ? 'page' : undefined}>Look up a store</a>
@@ -281,10 +281,10 @@ export function App() {
     <footer className="band foot">
       <div className="wrap">
         <p>
-          <b>Not financial advice.</b> Card to Use gives estimates to help you compare, not recommendations to open, close or use any account. Rates,
+          <b>Not financial advice.</b> TapRight gives estimates to help you compare, not recommendations to open, close or use any account. Rates,
           fees, caps, APRs and point values are approximate and can change at any time. Check the issuer’s current terms before you decide.
         </p>
-        <p>Card names belong to their issuers. Card to Use is not affiliated with or endorsed by any of them.</p>
+        <p>Card names belong to their issuers. TapRight is not affiliated with or endorsed by any of them.</p>
         <nav className="foot-browse" aria-label="Best card guides">
           <p>
             <b>Best card for</b>

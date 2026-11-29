@@ -1,7 +1,7 @@
 import type { Card } from './types';
 
 /**
- * Each issuer's own credit card page, for "check the current terms" links. Plain links: Card to Use isn't
+ * Each issuer's own credit card page, for "check the current terms" links. Plain links: TapRight isn't
  * affiliated with any issuer and earns nothing from them. Checked November 2026.
  */
 export const ISSUER_SITES: Record<string, string> = {
