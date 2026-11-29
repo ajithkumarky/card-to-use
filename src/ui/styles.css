@@ -27,11 +27,11 @@ p{margin:0 0 10px}
 .drop p{font-size:15px}
 .privacy{font-size:14px;margin-top:10px;color:var(--mut)}
 .row-btns{display:flex;gap:10px;flex-wrap:wrap}
-button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
 .btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-select,input[type=text],input[type=number],input[type=search]{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+select,input[type=text],input[type=number],input[type=search],input[type=email],textarea{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
 .tab{flex:none;min-height:52px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;color:var(--mut);cursor:pointer}
@@ -224,3 +224,12 @@ details.issuer summary small{font-weight:400;color:var(--mut)}
 .seo-fallback{max-width:760px;margin:0 auto;padding:48px 16px}
 .foot-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
 .foot a{color:inherit}
+.fb{margin:14px 0 4px;max-width:560px}
+.fb summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center;width:max-content}
+.fb form{display:flex;flex-direction:column;gap:12px;margin-top:6px}
+.fb label{display:flex;flex-direction:column;gap:4px}
+.fb textarea{resize:vertical;min-height:96px;line-height:1.45}
+.fb small{font-size:13px}
+.fb form p{margin:0}
+.fb-done{color:var(--gain);font-weight:600}
+.fb-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}

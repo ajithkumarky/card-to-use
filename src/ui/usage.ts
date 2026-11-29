@@ -7,9 +7,10 @@
  * so a visit costs one or two storage writes on the free plan instead of one per click.
  */
 export type UsageEvent =
+  | { event: 'visit'; detail: 'new' | 'return' }
   | { event: 'open'; detail: 'plan' | 'use' | 'cards' }
   | { event: 'tab'; detail: 'plan' | 'suggest' | 'wallet' | 'merchants' | 'columns' }
-  | { event: 'upload' | 'sample' | 'lookup' | 'cards_saved' | 'forget' };
+  | { event: 'upload' | 'sample' | 'lookup' | 'cards_saved' | 'forget' | 'feedback' };
 
 const FLUSH_MS = 5 * 60_000;
 const MAX_PER_BATCH = 200;
@@ -51,5 +52,27 @@ export function track(e: UsageEvent) {
     timer ??= window.setTimeout(flush, FLUSH_MS);
   } catch {
     // Analytics never gets in the way of the app.
+  }
+}
+
+/** Holds only the local date this browser was last counted as a visit, e.g. "2026-11-29". No ID, never sent. */
+export const VISIT_KEY = 'card-to-use:counted';
+
+/**
+ * Counts one visit per browser per day: "new" if this browser has never been counted and has no saved cards,
+ * otherwise "return". The date marker is the only thing stored for this, and Forget me removes it.
+ */
+export function countVisit() {
+  try {
+    if (import.meta.env.DEV || optedOut()) return;
+    const d = new Date();
+    const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const last = window.localStorage.getItem(VISIT_KEY);
+    if (last === today) return;
+    const returning = !!last || !!window.localStorage.getItem('card-to-use:v1');
+    window.localStorage.setItem(VISIT_KEY, today);
+    track({ event: 'visit', detail: returning ? 'return' : 'new' });
+  } catch {
+    // Storage blocked: no visit count, and the app works as usual.
   }
 }

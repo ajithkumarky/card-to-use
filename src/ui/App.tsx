@@ -13,7 +13,8 @@ import { QuickPick } from './quick';
 import { SuggestionsView } from './suggest';
 import { ColumnGuide } from './columnGuide';
 import { readFile } from './readFile';
-import { track } from './usage';
+import { countVisit, track } from './usage';
+import { Feedback } from './feedback';
 import { SAMPLE_HELD, sampleTable } from './sample';
 import { CardPicker, ColumnsView, Mini, MerchantsView, PlanView, StackNote, ThisQuarter, WalletView } from './views';
 import { fullName } from './format';
@@ -77,6 +78,7 @@ export function App() {
   };
   // Counts which page was opened, by name only (see usage.ts).
   useEffect(() => { track({ event: 'open', detail: page }); }, [page]);
+  useEffect(() => { countVisit(); }, []);
   const [readError, setReadError] = useState('');
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -261,6 +263,7 @@ export function App() {
           fees, caps, APRs and point values are approximate and can change at any time. Check the issuer’s current terms before you decide.
         </p>
         <p>Card names belong to their issuers. Card to Use is not affiliated with or endorsed by any of them.</p>
+        <Feedback page={page} />
         <p className="foot-links">
           <a href="/legal/privacy">Privacy policy</a>
           <a href="/legal/terms">Terms of use</a>

@@ -2,7 +2,7 @@
 
 Upload a credit card transaction export, tick the cards you hold, and see which card to use for each spending category, with estimated yearly rewards.
 
-**Nothing leaves the browser, and your purchases are never stored.** Files are read in the page, and there are no cookies. The only server code is a small Worker that publishes this quarter's rotating 5% categories and counts which features get used (see **Usage stats** below); it never receives your transactions, merchants or cards. Once you pick cards, the app remembers your cards, cards you added, rotating categories, merchant fixes and the point-value setting in this browser's `localStorage` (`src/ui/memory.ts`), so a return visit skips the how-it-works page. Transactions, file contents and card-number labels are never saved. **Forget me** under the file box clears everything. Fonts are self-hosted, and the Content-Security-Policy in `public/_headers` blocks requests to any other site.
+**Nothing leaves the browser, and your purchases are never stored.** Files are read in the page, and there are no cookies. The only server code is a small Worker that publishes this quarter's rotating 5% categories, keeps anonymous visit and feature counts, and receives the feedback form (see **Usage stats and feedback** below); it never receives your transactions, merchants or cards. Once you pick cards, the app remembers your cards, cards you added, rotating categories, merchant fixes and the point-value setting in this browser's `localStorage` (`src/ui/memory.ts`), so a return visit skips the how-it-works page. Transactions, file contents and card-number labels are never saved. **Forget me** under the file box clears everything. Fonts are self-hosted, and the Content-Security-Policy in `public/_headers` blocks requests to any other site.
 
 > Not financial advice. Rates, caps, fees, APRs and point values are approximate and can change; check the issuer's terms.
 
@@ -42,7 +42,7 @@ Every push to `main` deploys, and pull requests get preview URLs.
 
 The site is set up to be found in search: a title and description, Open Graph and Twitter preview tags with `public/og-image.png`, a canonical URL, `WebApplication` structured data (JSON-LD), and plain copy inside `#root` in `index.html` that crawlers and link previews read before React replaces it. `public/robots.txt` allows everything except `/api/`, and points to `public/sitemap.xml`. The Worker also sends `X-Robots-Tag: noindex` on every `/api/*` response, so `/api/stats` stays out of results.
 
-Search engines can't index the site while Cloudflare Access (below) is in front of it: crawlers only see the sign-in page. Make the app public, or protect only `/api/stats` with Access (Application domain `cards.kidiyoor.com`, path `api/stats`), before submitting it to Google Search Console. Usage stats only count people signed in through Access, so public visitors are not counted (the Worker skips events with no Access email).
+Search engines can't index the site while Cloudflare Access (below) is in front of all of it: crawlers only see the sign-in page. Make the app public and protect only `/api/stats` with Access (Application domain `cards.kidiyoor.com`, path `api/stats`) before submitting it to Google Search Console. Usage stats are anonymous and count every visitor, signed in or not.
 
 If you change the canonical domain, update it in `index.html`, `public/robots.txt` and `public/sitemap.xml`.
 
@@ -78,16 +78,28 @@ These pages must load without signing in, so they need a Bypass rule. In the Zer
 3. Open the main Card to Use application → **Additional settings → Custom block pages → Redirect URL** and enter `https://cards.kidiyoor.com/signin/no-access`.
 4. Optional: if everyone you invite has a Google account, add **Google** as a login method, select only Google on the main application and turn on **Apply instant authentication**. People then go straight from `/signin/` to Google's account picker and never see Cloudflare's page.
 
-## Usage stats
+## Usage stats and feedback
 
-The owner can see who uses the app and which features, at **`/api/stats`** (`worker/usage.ts`, `src/ui/usage.ts`).
+The owner sees anonymous counts and the feedback messages at **`/api/stats`** (`worker/usage.ts`, `src/ui/usage.ts`, `src/ui/feedback.tsx`). Keep Cloudflare Access on that path (Application domain `cards.kidiyoor.com`, path `api/stats`); the Worker also checks the Access email against `STATS_OWNER` and answers 404 to anyone else.
 
-- **Recorded:** the day and time, the email Cloudflare Access signed the person in with, and one event name from a fixed list: a page opened (which one), a spending-analysis tab viewed (which one), a file uploaded, sample data loaded, a "Which card here?" lookup run, cards saved, or Forget me used.
-- **Never recorded:** merchants, amounts, transactions, file names or contents, which cards anyone holds or picked, what was typed into a lookup, IP addresses or cookies. The Worker rejects any event or detail not on the list.
+**Counts**
+
+- **Recorded:** for each UTC day, how many times each event from a fixed list happened: a visit (the first page load of the visitor's local day in a browser, marked new or returning), a page opened (which one), a spending-analysis tab viewed (which one), a file uploaded, sample data loaded, a "Which card here?" lookup run, cards saved, Forget me used, or feedback sent.
+- **Never recorded:** emails, IP addresses, cookies or device IDs, merchants, amounts, transactions, file names or contents, which cards anyone holds or picked, or what was typed into a lookup. The Worker rejects any event or detail not on the list.
+- To tell a new visit from a returning one without an ID, the browser keeps only the local date it was last counted (`localStorage` key `card-to-use:counted`, never sent). Forget me deletes it. A person on two devices counts as two visitors.
 - Browsers with Do Not Track or Global Privacy Control on send nothing.
-- Counts are stored in the existing `ROTATING` KV namespace, one key per person per day (`usage:<day>:<email>`), which expires after 180 days. The page batches its events and sends them at most every 5 minutes and when it's hidden, so a visit costs one or two writes. Each person is capped at 20 writes a day, which keeps everyone well under KV's 1,000 free writes a day.
+- Counts go to Workers Analytics Engine (dataset `card_to_use_usage`, binding `USAGE`). It's free up to 100,000 writes a day and never loses counts to two visitors writing at once. Cloudflare keeps the data about three months. `/api/stats` reads it with the Analytics SQL binding (`ANALYTICS_SQL`), so no API token is needed.
+- The page batches events and sends them at most every 5 minutes and when it's hidden. Posts from other sites, obvious bots, and more than 20 batches a minute from one IP (the `EVENT_LIMIT` rate limit, held in memory for that minute and never stored) are dropped.
 
-**Setup (once):** `npx wrangler secret put STATS_OWNER` and enter your email (comma-separate several). Until it's set, `/api/stats` answers 404 for everyone, and it always does for anyone not on the list.
+**Feedback**
+
+- The footer has a **Send feedback** form: a topic, a message (up to 1,000 characters) and an optional email for a reply. It also sends which page it was sent from.
+- Messages are stored in the `ROTATING` KV namespace under `feedback:` and expire after 365 days. Delete one sooner in the dashboard (Storage & Databases → KV → the namespace) or with `npx wrangler kv key delete --binding ROTATING "<key>" --remote`.
+- Spam limits: a hidden field bots fill in, a minimum time between opening the form and sending it, at most two links, same-site posts only, 3 messages a minute per IP (`FEEDBACK_LIMIT`, not stored), and at most 50 messages a day across everyone.
+
+**Setup (once):** `npx wrangler secret put STATS_OWNER` and enter your email (comma-separate several). Until it's set, `/api/stats` answers 404 for everyone, and it always does for anyone not on the list. The Analytics Engine dataset is created by the first visit after deploying, so the counts table says it can't read the dataset until then.
+
+Before stats became anonymous they were stored per person in KV (`usage:<day>:<email>`). The daily cron now deletes those keys, 400 a day.
 
 ## Updating card data
 
