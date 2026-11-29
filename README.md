@@ -57,6 +57,21 @@ No code changes are needed; Access puts a sign-in page in front of the app.
 5. Login methods: **One-time PIN** works with any email address. Add **Google** under Settings → Authentication if you prefer.
 6. Turn off preview URLs for the Worker, or protect them with the same policy, so the app isn't reachable around Access.
 
+### Make the sign-in look like the app
+
+Cloudflare's own sign-in page can't take custom HTML on the Zero Trust Free plan (HTML templates need Pay-as-you-go), but it can take a name, logo, colors and header and footer text. The app ships the pieces for that under `public/signin/`, all served as static files:
+
+- `/signin/`: a welcome page in the app's style with a **Sign in** button. Share this link with people you invite, so the first thing they see is the app, not Cloudflare.
+- `/signin/no-access`: shown instead of Cloudflare's "That account does not have access" message, with a button that signs out so the person can try another email.
+- `/signin/logo.png`: the logo for Cloudflare's sign-in page.
+
+These pages must load without signing in, so they need a Bypass rule. In the Zero Trust dashboard:
+
+1. **Access controls → Applications → Add an application → Self-hosted.** Name it "Card to Use sign-in pages", domain `cards.kidiyoor.com`, path `signin`. Add a policy with Action **Bypass**, Include **Everyone**. A more specific path wins, so only `/signin/...` is public.
+2. **Reusable components → Custom pages → Access login page → Manage.** Organization name `Card to Use`, logo URL `https://cards.kidiyoor.com/signin/logo.png`, background color `#f4f1ea`, header `Sign in with the email you were invited with`, footer `Your transactions never leave your browser`. Save.
+3. Open the main Card to Use application → **Additional settings → Custom block pages → Redirect URL** and enter `https://cards.kidiyoor.com/signin/no-access`.
+4. Optional: if everyone you invite has a Google account, add **Google** as a login method, select only Google on the main application and turn on **Apply instant authentication**. People then go straight from `/signin/` to Google's account picker and never see Cloudflare's page.
+
 ## Usage stats
 
 The owner can see who uses the app and which features, at **`/api/stats`** (`worker/usage.ts`, `src/ui/usage.ts`).
