@@ -158,6 +158,7 @@ export function checkOffer(o: RotatingOffer): string | null {
   if (!o.categories.length && !o.extras.length) return `${o.quarter} has no categories`;
   if (o.categories.length + o.extras.length > 8) return `${o.quarter} has too many categories`;
   if (o.categories.some((c) => !CATEGORY_IDS.includes(c) || c === 'other')) return `${o.quarter} has an unknown category`;
+  if (typeof o.source !== 'string' || !/^https:\/\/[^\s<>"']{1,300}$/.test(o.source)) return `${o.quarter} has an odd source link`;
   if (o.extras.some((e) => e.length > 80)) return `${o.quarter} has an odd category name`;
   if (o.activateBy && !(/^\d{4}-\d{2}-\d{2}$/.test(o.activateBy) && o.activateBy <= o.end)) return `${o.quarter} has an odd activation date`;
   return null;

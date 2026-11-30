@@ -17,6 +17,7 @@ import {
   type RotatingFeed,
 } from '../src/core/rotating';
 import worker, { crawl } from '../worker/index';
+import { accessKeypair } from './helpers';
 
 const fixture = (name: string) => readFileSync(new URL(`./fixtures/rotating/${name}`, import.meta.url), 'utf8');
 
@@ -85,6 +86,8 @@ describe('parseChase', () => {
       activateBy: '2026-12-14',
     });
     expect(checkOffer(o)).toBeNull();
+    for (const source of ['javascript:alert(1)', 'http://media.chase.com/x', 'https://a.example/ b', ''])
+      expect(checkOffer({ ...o, source })).toMatch(/source link/);
     expect(parseChase(fixture('chase-2026-q3.html'), '2026-Q3')).toMatchObject({ categories: ['gas', 'transit', 'entertainment'], activateBy: '2026-09-14' });
     expect(parseChase(fixture('chase-2026-q1.html'), '2026-Q1')).toMatchObject({
       categories: ['dining'],
@@ -174,8 +177,11 @@ describe('worker', () => {
   });
 
   it('serves /api/stats and /api/stats/ the same way, only to the owner, and never as the app page', async () => {
-    const env = { ROTATING: kv(), STATS_OWNER: 'owner@example.com', ASSETS: { fetch: async () => new Response('<html>app</html>') } };
-    const owner = { 'Cf-Access-Authenticated-User-Email': 'owner@example.com', 'Cf-Access-Jwt-Assertion': 'x' };
+    const { jwk, sign } = await accessKeypair();
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ keys: [jwk] })));
+    const env = { ROTATING: kv(), STATS_OWNER: 'owner@example.com', ACCESS_TEAM_DOMAIN: 'worker-test', ACCESS_AUD: 'aud1', ASSETS: { fetch: async () => new Response('<html>app</html>') } };
+    const token = await sign({ iss: 'https://worker-test.cloudflareaccess.com', aud: ['aud1'], exp: Date.now() / 1000 + 600, email: 'owner@example.com' });
+    const owner = { 'Cf-Access-Authenticated-User-Email': 'owner@example.com', 'Cf-Access-Jwt-Assertion': token };
     for (const path of ['/api/stats', '/api/stats/', '/api/stats//']) {
       const ok = await worker.fetch(new Request(`https://cards.example${path}`, { headers: owner }), env);
       expect(ok.status).toBe(200);
@@ -186,6 +192,13 @@ describe('worker', () => {
       expect(await other.text()).not.toContain('app');
     }
     expect((await worker.fetch(new Request('https://cards.example/api/rotating/'), env)).status).toBe(200);
+    // Right-looking headers but no signed token, and a signed token while the Worker has no Access settings: both refused.
+    const spoof = { 'Cf-Access-Authenticated-User-Email': 'owner@example.com', 'Cf-Access-Jwt-Assertion': 'x' };
+    expect((await worker.fetch(new Request('https://cards.example/api/stats', { headers: spoof }), env)).status).toBe(404);
+    const unset = { ...env, ACCESS_TEAM_DOMAIN: undefined, ACCESS_AUD: undefined };
+    expect((await worker.fetch(new Request('https://cards.example/api/stats', { headers: owner }), unset)).status).toBe(404);
+    const res = await worker.fetch(new Request('https://cards.example/api/rotating'), env);
+    expect(res.headers.get('x-content-type-options')).toBe('nosniff');
   });
 
   it('keeps earlier data and records the error when an issuer page changes', async () => {

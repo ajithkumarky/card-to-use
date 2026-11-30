@@ -165,6 +165,9 @@ describe('feedback', () => {
     expect(parseFeedback(form({ message: 'x'.repeat(1001) }), 5)).toHaveProperty('error');
     expect(parseFeedback(form({ message: 'http://a.example http://b.example www.c.example' }), 5)).toHaveProperty('error');
     expect(parseFeedback(form({ contact: 'not an email' }), 5)).toHaveProperty('error');
+    // Nothing that could add headers or text to a mailto: link.
+    for (const c of ['me@example.com?bcc=x@y.com', 'me@example.com&body=hi', 'me@exa/mple.com', '"me"@example.com'])
+      expect(parseFeedback(form({ contact: c }), 5)).toHaveProperty('error');
   });
 
   it('stores a message that expires, newest first, and caps the day', async () => {
@@ -242,6 +245,8 @@ describe('counts query', () => {
 });
 
 describe('stats page', () => {
+  // Stands in for the Access token check (tested in access.test.ts): trusts the headers the way the old code did.
+  const trust = async (r: Request) => (r.headers.get('Cf-Access-Jwt-Assertion') ? r.headers.get('Cf-Access-Authenticated-User-Email')?.trim().toLowerCase() ?? null : null);
   const get = (email: string, jwt = true) =>
     new Request('https://cards.example/api/stats', { headers: { 'Cf-Access-Authenticated-User-Email': email, ...(jwt ? { 'Cf-Access-Jwt-Assertion': 'x' } : {}) } });
 
@@ -254,7 +259,7 @@ describe('stats page', () => {
     await recordEvents(post('/api/event', { counts: { 'upload:': 1 } }), usage, undefined, new Date('2026-09-01T12:00:00Z'));
     await submitFeedback(post('/api/feedback', { kind: 'problem', message: 'The <b>Costco</b> lookup is wrong', contact: 'me@example.com', page: 'use', website: '', ms: 9000 }), kv, undefined, now);
 
-    const ok = await statsPage(get('Owner@example.com'), { sql, kv }, 'owner@example.com, other@example.com', now);
+    const ok = await statsPage(get('Owner@example.com'), { sql, kv }, 'owner@example.com, other@example.com', trust, now);
     expect(ok.status).toBe(200);
     const html = await ok.text();
     expect(html).toContain('<b>2</b>visits');
@@ -266,9 +271,9 @@ describe('stats page', () => {
     expect(html).toContain('Something’s wrong');
 
     for (const res of [
-      await statsPage(get('someone@example.com'), { sql, kv }, 'owner@example.com'),
-      await statsPage(get('owner@example.com', false), { sql, kv }, 'owner@example.com'),
-      await statsPage(get('owner@example.com'), { sql, kv }, undefined),
+      await statsPage(get('someone@example.com'), { sql, kv }, 'owner@example.com', trust),
+      await statsPage(get('owner@example.com', false), { sql, kv }, 'owner@example.com', trust),
+      await statsPage(get('owner@example.com'), { sql, kv }, undefined, trust),
     ])
       expect(res.status).toBe(404);
   });
@@ -276,7 +281,7 @@ describe('stats page', () => {
   it('still opens, with the reason, when the counts can’t be read', async () => {
     const { kv } = fakeKv();
     const broken: AnalyticsSQL = { query: async () => { throw new Error('dataset not found'); } };
-    const html = await (await statsPage(get('owner@example.com'), { sql: broken, kv }, 'owner@example.com')).text();
+    const html = await (await statsPage(get('owner@example.com'), { sql: broken, kv }, 'owner@example.com', trust)).text();
     expect(html).toContain('dataset not found');
     expect(html).toContain('No feedback yet.');
   });

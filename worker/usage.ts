@@ -12,6 +12,7 @@
  * The visitor's IP address is used only as the key of a per-minute rate limit (the EVENT_LIMIT binding), which
  * Cloudflare holds in memory for that minute and never writes anywhere this app can read.
  */
+import type { AccessVerifier } from './access';
 
 /** Every event the app may send, with the details each one may carry. Nothing outside this list is stored. */
 export const EVENTS: Record<string, readonly string[]> = {
@@ -138,7 +139,8 @@ export const FEEDBACK_DAILY = 50;
 export const FEEDBACK_RETAIN_DAYS = 365;
 const FB_PREFIX = 'feedback:';
 const FB_DAY_PREFIX = 'feedback-day:';
-const EMAIL = /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[a-z]{2,}$/i;
+// Plain addresses only (no quotes, ?, & or / that could change a mailto: link on the owner's stats page).
+const EMAIL = /^[a-z0-9._%+'-]{1,64}@(?:[a-z0-9-]{1,63}\.)+[a-z]{2,24}$/i;
 
 export interface FeedbackRecord {
   t: number;
@@ -258,7 +260,6 @@ const LABELS: Record<string, string> = {
 
 /** The owner list, from the STATS_OWNER secret (comma-separated emails). */
 export const owners = (raw: string | undefined) => (raw ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
-const accessEmail = (request: Request) => (request.headers.get('Cf-Access-Authenticated-User-Email') ?? '').trim().toLowerCase();
 
 /** The dataset name in wrangler.jsonc, as the Analytics SQL API names it. */
 export const USAGE_TABLE = 'events.analyticsEngine."card_to_use_usage"';
@@ -306,10 +307,12 @@ export async function statsPage(
   request: Request,
   sources: { sql?: AnalyticsSQL; kv?: KVStore },
   ownerList: string | undefined,
+  /** Returns the email from a verified Cloudflare Access token (worker/access.ts); the plain email header is never trusted. */
+  verify: AccessVerifier,
   now = new Date(),
 ): Promise<Response> {
-  const who = accessEmail(request);
-  if (!who || !request.headers.get('Cf-Access-Jwt-Assertion') || !owners(ownerList).includes(who)) return new Response('Not found', { status: 404 });
+  const who = await verify(request);
+  if (!who || !owners(ownerList).includes(who)) return new Response('Not found', { status: 404 });
   const sinceDate = new Date(now.getTime() - 29 * 86400_000);
   sinceDate.setUTCHours(0, 0, 0, 0);
   const since = dayOf(sinceDate);
