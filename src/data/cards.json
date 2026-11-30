@@ -1,5 +1,6 @@
 {
   "asOf": "2026-11",
+  "lastChecked": "2026-11-29",
   "programs": [
     { "id": "ur", "name": "Chase Ultimate Rewards", "bestCents": 2.05, "cashCents": 1.0 },
     { "id": "mr", "name": "Amex Membership Rewards", "bestCents": 2.0, "cashCents": 0.6 },

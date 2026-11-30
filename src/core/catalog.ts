@@ -4,3 +4,10 @@ import type { Card, Catalog, ProgramId, Program } from './types';
 export const catalog = raw as Catalog;
 export const programs = Object.fromEntries(catalog.programs.map((p) => [p.id, p])) as Record<ProgramId, Program>;
 export const libraryCards: Card[] = catalog.cards;
+
+/** "2026-11-29" → "November 29, 2026". Formatted by hand so the build, the browser and the tests never differ by time zone. */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+export const checkedOn = (() => {
+  const [y, m, d] = catalog.lastChecked.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${d}, ${y}`;
+})();

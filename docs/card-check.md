@@ -2,7 +2,7 @@
 
 A scheduled Claude task runs this checklist on the 1st of each month. It compares every card in
 `src/data/cards.json` with the issuer's own public page for that card and opens a pull request with
-any changes. **It never merges.** The owner reviews and merges the PR, and the next deploy rebuilds
+any changes, and always the new `lastChecked` date. **It never merges.** The owner reviews and merges the PR, and the next deploy rebuilds
 the `/best/` and `/cards/` pages from the new data.
 
 Rotating 5% categories (Freedom Flex, Discover it) are **not** part of this check. The Worker's daily
@@ -36,9 +36,12 @@ wholesale (warehouse clubs), utilities (bills, phone, internet), other.
 3. Change a value **only** when the issuer's own page states the new value. Third-party review sites
    (NerdWallet, The Points Guy, Bankrate) are not enough on their own. Where an issuer page renders
    only with JavaScript (often American Express), leave the card as it is and list it as unverified.
-4. If anything changed, bump the top-level `asOf` to the current `YYYY-MM`, then run `npm test` and
-   `npm run build`. Both must pass.
+4. Set `lastChecked` (today, `YYYY-MM-DD`) and `asOf` (its `YYYY-MM`) at the top of `cards.json`. The app and
+   every guide page show "Rates checked <lastChecked>", so do this on every run, even when no rate
+   changed. Then run `npm test` and `npm run build`. Both must pass.
 5. Open a PR titled "Card details check, <Month YYYY>". In the body, list each change with the card,
    the field, old value → new value, a short quote from the issuer page and its link, then list the
    cards that couldn't be verified and why. Assign the repo owner and request their review.
-6. If nothing changed, don't open a PR. Say so in the run summary, with the unverified list.
+6. If no rate changed, the PR still carries the new `lastChecked` date. Say "no rate changes" at the top of
+   the body, with the unverified list. A card that couldn't be verified keeps its old values and is listed
+   in the PR, so the date means "checked, with these exceptions".

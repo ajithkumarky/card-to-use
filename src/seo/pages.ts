@@ -8,7 +8,7 @@
  * so that page is current the day an issuer announces. Pages are plain HTML and CSS with no scripts,
  * and use the CSP-safe stylesheet at /seo/pages.css.
  */
-import { catalog, libraryCards, programs } from '../core/catalog';
+import { catalog, checkedOn, libraryCards, programs } from '../core/catalog';
 import { BRANDS, CATEGORY_LABELS, brandOf } from '../core/categories';
 import { isBusinessCard } from '../core/advisor';
 import { applyChoices } from '../core/choices';
@@ -39,6 +39,8 @@ const longDate = (iso: string) => {
   return `${MONTH_NAMES[m - 1]} ${d}, ${y}`;
 };
 const AS_OF = monthYear(catalog.asOf);
+/** Same date the app shows (src/core/catalog.ts), so the site and the pages never disagree. */
+const CHECKED = checkedOn;
 
 export const CATEGORY_SLUGS: Record<CategoryId, string> = {
   dining: 'dining',
@@ -209,10 +211,10 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(
 <div class="navtabs"><a href="/#home">Home</a><a href="/#cards">My cards</a><a href="/#plan">Statement</a><a href="/best/" aria-current="page">Guides</a></div></div></nav>
 <main class="wrap">
 ${crumbs.length > 1 ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
-${body}
+${/^\/(best|cards)(\/|$)/.test(path) ? body.replace('</h1>', `</h1>\n<p class="note checked">Rates checked ${CHECKED}</p>`) : body}
 </main>
 <footer class="foot"><div class="wrap">
-<p><b>Not financial advice.</b> Rates, caps, fees and point values are approximate, were checked in ${AS_OF}, and can change at any time. Check the issuer’s current terms before you decide.</p>
+<p><b>Not financial advice.</b> Rates, caps, fees and point values are approximate, were last checked on ${CHECKED}, and can change at any time. Check the issuer’s current terms before you decide.</p>
 <p>Card names belong to their issuers. TapRight is not affiliated with or endorsed by any of them and earns nothing from them.</p>
 </div></footer>
 </body>
@@ -382,7 +384,7 @@ function bestHub(merchants: Merchant[]): Page {
     crumbs: [['Best cards', '/best/']],
     filter: true,
     body: `<h1>Best credit card for every purchase</h1>
-<p class="lede">Rankings of about 80 US credit cards by what they earn per dollar, with caps and annual fees, checked ${AS_OF}.</p>
+<p class="lede">Rankings of about 80 US credit cards by what they earn per dollar, with caps and annual fees.</p>
 ${findBox('Find a store or category', 'Like Costco, groceries or Delta')}
 <h2>By category</h2><p class="links">${CATEGORY_IDS.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>
 <h2>By store</h2><p class="links">${merchants.map((m) => `<a href="/best/${slugify(m.name)}">${esc(m.name)}</a>`).join('')}</p>
@@ -401,7 +403,7 @@ function cardsHub(): Page {
     crumbs: [['All cards', '/cards/']],
     filter: true,
     body: `<h1>All cards</h1>
-<p class="lede">Rewards rates, caps, fees and APRs for ${libraryCards.length} US credit cards, checked ${AS_OF}.</p>
+<p class="lede">Rewards rates, caps, fees and APRs for ${libraryCards.length} US credit cards.</p>
 ${findBox('Find a card', 'Like Sapphire, Gold or Venture')}
 ${[...byIssuer].map(([issuer, cards]) => `<h2>${esc(issuer)}</h2><p class="links">${cards.map((c) => `<a href="/cards/${c.id}">${esc(c.name)}</a>`).join('')}</p>`).join('\n')}
 ${cta()}`,

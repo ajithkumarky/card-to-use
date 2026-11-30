@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { BRANDS, CATEGORY_LABELS, brandOf, categorize, merchantKey } from '../core/categories';
-import { programs } from '../core/catalog';
+import { checkedOn, programs } from '../core/catalog';
 import type { ColumnMap, ParsedFile } from '../core/parse';
 import { centsPerPoint, matchCardLabel, rateFor, rotatingBonus, type Plan } from '../core/recommend';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode, type ProgramId, type Transaction } from '../core/types';
@@ -763,10 +763,16 @@ export function ColumnsView({ files, activeId, onActive, file, cols, onCols, neg
   );
 }
 
-export function StackNote({ asOf }: { asOf: string }) {
+/** When the catalog was last compared with the issuers' pages. Every screen that shows rates carries this. */
+export function RatesChecked() {
+  return <p className="note rates-checked">Rates checked {checkedOn}</p>;
+}
+
+/** `dated` is false where the same date is already shown higher up the page. */
+export function StackNote({ dated = true }: { dated?: boolean }) {
   return (
     <p className="note" style={{ marginTop: 24 }}>
-      Card rates as of {asOf}. Benefits like travel credits, lounge access and insurance aren’t counted in the dollar figures.
+      {dated && `Rates checked ${checkedOn}. `}Benefits like travel credits, lounge access and insurance aren’t counted in the dollar figures.
     </p>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { catalog, libraryCards, programs } from '../core/catalog';
+import { checkedOn, libraryCards, programs } from '../core/catalog';
 import { combineFiles, missingColumns, monthsCovered, readTable, toTransactions, type ColumnMap, type ParsedFile } from '../core/parse';
 import { buildPlan, earnedWith, yearlySpendByGroup } from '../core/recommend';
 import { isFeed, localQuarter, offerFor, quarterLabel, staleness, type RotatingFeed } from '../core/rotating';
@@ -20,7 +20,7 @@ import { FileList } from './fileList';
 import { countVisit, track } from './usage';
 import { Feedback } from './feedback';
 import { SAMPLE_HELD, sampleTable } from './sample';
-import { CardPicker, ColumnsView, Mini, MerchantsView, PlanView, StackNote, ThisQuarter, WalletView } from './views';
+import { CardPicker, ColumnsView, Mini, MerchantsView, PlanView, RatesChecked, StackNote, ThisQuarter, WalletView } from './views';
 import { fullName } from './format';
 
 type Page = 'home' | 'plan' | 'cards';
@@ -337,7 +337,7 @@ export function App() {
       <div className="wrap">
         <p>
           <b>Not financial advice.</b> TapRight gives estimates to help you compare, not recommendations to open, close or use any account. Rates,
-          fees, caps, APRs and point values are approximate and can change at any time. Check the issuer’s current terms before you decide.
+          fees, caps, APRs and point values are approximate, were last checked on {checkedOn}, and can change at any time. Check the issuer’s current terms before you decide.
         </p>
         <p>Card names belong to their issuers. TapRight is not affiliated with or endorsed by any of them.</p>
         <nav className="foot-browse" aria-label="Best card guides">
@@ -386,7 +386,7 @@ export function App() {
             ) : (
               <CardPicker cards={allCards} held={held} doneLabel="Save my cards" onDone={(ids) => { changeHeld(ids); setChangingCards(false); }} />
             )}
-            <StackNote asOf={catalog.asOf} />
+            <StackNote />
           </div>
         </main>
         {footer}
@@ -414,6 +414,7 @@ export function App() {
                 onMerchant={setStore}
                 picker={<CardPicker cards={allCards} held={held} doneLabel="Save my cards" onDone={(ids) => { changeHeld(ids); setChangingCards(false); }} />}
               />
+              <RatesChecked />
               {heldCards.length > 0 && !changingCards && (
                 <p className="note">
                   Using your {heldCards.length} saved card{heldCards.length === 1 ? '' : 's'}.{' '}
@@ -444,6 +445,7 @@ export function App() {
             <h1>{headline}</h1>
             {showNumbers && (
               <>
+                <RatesChecked />
                 <p className="lede">
                   Based on {transactions.length} purchases totaling {usd(fileSpend)} over {months} month{months === 1 ? '' : 's'}, scaled to a year.
                   {plan.baselineKind === 'actual'
@@ -709,7 +711,7 @@ export function App() {
               onGuide={() => { setCols({ ...cols, description: -1, amount: -1, debit: -1, credit: -1, date: -1, card: -1 }); setGuiding(true); setTabState('plan'); }}
             />
           )}
-          <StackNote asOf={catalog.asOf} />
+          <StackNote dated={!showNumbers} />
         </div>
       </main>
 
