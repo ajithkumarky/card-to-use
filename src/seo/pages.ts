@@ -195,6 +195,7 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 <meta name="theme-color" content="#d9774b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/seo/nav.css">
 <link rel="stylesheet" href="/seo/pages.css">${filter ? '\n<script src="/seo/filter.js" defer></script>' : ''}${points ? '\n<script src="/seo/points.js"></script>' : ''}
 <meta property="og:type" content="article">

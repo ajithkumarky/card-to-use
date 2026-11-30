@@ -1,6 +1,6 @@
 /* Slate: cool blue-gray band, white ground, navy ink. Green only for gains, red for errors,
    amber for warnings, terracotta for decoration. Light in every system theme by request. */
-:root{color-scheme:light;--bg:#ffffff;--ink:#13203a;--mut:#4d5a6c;--band:#edf1f7;--line:#dce3ed;--soft:#f4f7fb;--acc:#d9774b;--bar:#e0956b;--gain:#0f7a4f;--bad:#b3261e;--warn:#b45309;--tint:#ffe6db;--tint-ink:#ad4520}
+:root{--soft:#f4f7fb;--bar:#e0956b;--gain:#0f7a4f;--bad:#b3261e;--warn:#b45309;--tint:#ffe6db;--tint-ink:#ad4520}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}

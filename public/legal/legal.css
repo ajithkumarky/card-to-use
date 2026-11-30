@@ -1,7 +1,6 @@
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/signin/inter-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/signin/inter-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(/signin/outfit-latin-600-normal.woff2) format("woff2")}
-:root{color-scheme:light;--bg:#ffffff;--ink:#13203a;--mut:#4d5a6c;--band:#edf1f7;--line:#dce3ed;--acc:#d9774b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
 header,footer{background:var(--band);padding:16px}
