@@ -188,8 +188,8 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/logo.svg" alt="" width="28" height="28">TapRight</a>
-<nav><a href="/#use">Look up a store</a><a href="/best/">Best cards</a><a href="/rotating-categories">5% categories</a><a href="/cards/">All cards</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/logo-on-dark.svg" alt="" width="24" height="24">TapRight</a>
+<nav aria-label="Pages"><a href="/#use">Look up a store</a><a href="/#cards">My cards</a><a href="/#plan">Analyze spending</a><a href="/best/" aria-current="page">Guides</a></nav></div></header>
 <main class="wrap">
 ${crumbs.length ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
 ${body}
