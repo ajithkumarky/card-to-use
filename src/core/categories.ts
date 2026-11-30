@@ -111,12 +111,18 @@ export function merchantKey(description: string): string {
     .join(' ');
 }
 
+/**
+ * A brand matches its own pattern, or a search that is just its name ("Delta", "united"): a store typed by hand
+ * rarely says "Delta Air Lines". Only the whole text counts, so a bank line like "DELTA DENTAL" stays unmatched.
+ */
+const isBrand = (b: { name: string; pattern: RegExp }, d: string) => b.pattern.test(d) || d.trim() === b.name.split(',')[0].toLowerCase();
+
 /** The brand a purchase belongs to, if any, for cards that pay a bonus at that brand. */
 export function brandOf(description: string, category: CategoryId): BrandId | undefined {
   const d = description.toLowerCase();
   for (const [id, b] of Object.entries(BRANDS) as [BrandId, (typeof BRANDS)[BrandId]][]) {
     // A merchant moved to another category no longer counts as the brand.
-    if (b.category === category && b.pattern.test(d)) return id;
+    if (b.category === category && isBrand(b, d)) return id;
   }
   return undefined;
 }
@@ -129,7 +135,7 @@ export function categorize(
   const key = merchantKey(description);
   if (overrides[key]) return overrides[key];
   const d = description.toLowerCase();
-  for (const b of Object.values(BRANDS)) if (b.pattern.test(d)) return b.category;
+  for (const b of Object.values(BRANDS)) if (isBrand(b, d)) return b.category;
   const known = findMerchant(d);
   if (known) return known.category;
   for (const [re, cat] of MERCHANT_RULES) if (re.test(d)) return cat;

@@ -1,7 +1,7 @@
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(/signin/inter-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(/signin/inter-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(/signin/outfit-latin-600-normal.woff2) format("woff2")}
-:root{color-scheme:light;--bg:#fffdf9;--ink:#1b1f24;--mut:#5f574d;--band:#f4f1ea;--line:#e8e0d2;--soft:#f8f3ea;--acc:#d9774b}
+:root{color-scheme:light;--bg:#ffffff;--ink:#13203a;--mut:#4d5a6c;--band:#edf1f7;--line:#dce3ed;--soft:#f4f7fb;--acc:#d9774b}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
 .wrap{max-width:900px;margin:0 auto;padding:0 16px}

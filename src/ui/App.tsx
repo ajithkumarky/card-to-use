@@ -13,6 +13,7 @@ import { QuickPick } from './quick';
 import { SuggestionsView } from './suggest';
 import { ColumnGuide } from './columnGuide';
 import { GuideTiles } from './guides';
+import { Landing } from './landing';
 import { readFile } from './readFile';
 import { countVisit, track } from './usage';
 import { Feedback } from './feedback';
@@ -364,6 +365,22 @@ export function App() {
             <StackNote asOf={catalog.asOf} />
           </div>
         </main>
+        {footer}
+      </>
+    );
+
+  // A first visit with no cards and no file: the store lookup across every card, then how it works.
+  if (!loaded && !heldCards.length && !editingCards)
+    return (
+      <>
+        {topnav}
+        <Landing
+          onPick={() => { setEditingCards(true); requestAnimationFrame(() => document.getElementById('picker')?.scrollIntoView({ block: 'start' })); }}
+          onFile={() => input.current?.click()}
+          onSample={loadSample}
+          onDropFile={load}
+        />
+        <input ref={input} type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onChange={(e) => { load(e.target.files?.[0]); e.target.value = ''; }} />
         {footer}
       </>
     );
