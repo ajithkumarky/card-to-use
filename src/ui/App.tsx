@@ -22,7 +22,7 @@ import { SAMPLE_HELD, sampleTable } from './sample';
 import { CardPicker, ColumnsView, Mini, MerchantsView, PlanView, StackNote, ThisQuarter, WalletView } from './views';
 import { fullName } from './format';
 
-type Page = 'plan' | 'use' | 'cards';
+type Page = 'home' | 'plan' | 'use' | 'cards';
 type Tab = 'plan' | 'suggest' | 'wallet' | 'merchants' | 'columns';
 const TABS: [Tab, string][] = [
   ['plan', 'Which card where'],
@@ -73,9 +73,13 @@ export function App() {
   const [cardLabels, setCardLabels] = useState<Record<string, string>>({});
   const [mode, setMode] = useState<PointMode>(SAVED?.mode ?? 'best');
   const [remembered, setRemembered] = useState(!!SAVED);
-  // Two pages share the same saved cards: the plan from a file, and "Look up a store" at #use for a single purchase.
-  // With no hash, someone who has saved cards lands on the lookup; a first visit gets the how-it-works page.
-  const pageFor = (hash: string): Page => (hash === '#use' ? 'use' : hash === '#cards' ? 'cards' : hash === '#plan' ? 'plan' : SAVED?.held.length ? 'use' : 'plan');
+  // Four pages, one job each: Home (what this is, a search that hands off), "Look up a store" at #use (the only place a
+  // store is answered; #use?q=Costco is pre-filled), My cards, and Analyze spending at #plan (statements only).
+  // With no hash, someone who has saved cards lands on the lookup; a first visit gets Home.
+  const pageFor = (hash: string): Page => {
+    const h = hash.split('?')[0];
+    return h === '#use' ? 'use' : h === '#cards' ? 'cards' : h === '#plan' ? 'plan' : h === '#home' ? 'home' : SAVED?.held.length ? 'use' : 'home';
+  };
   const [page, setPage] = useState<Page>(() => pageFor(window.location.hash));
   const [changingCards, setChangingCards] = useState(false);
   // Step-by-step column questions, shown when the header row didn't say which column is which.
@@ -273,10 +277,12 @@ export function App() {
   const fewPurchases = transactions.length > 0 && (transactions.length < 30 || (!undated && spanDays < 28));
   const looksHigh = plan.yearlySpend > 500000 || (plan.yearlySpend > 0 && plan.total / plan.yearlySpend > 0.08);
   const loaded = source !== 'none';
+  // Loading a statement from Home moves to the Analyze spending page, where the plan shows.
+  useEffect(() => { if (loaded && page === 'home') window.location.hash = '#plan'; }, [loaded, page]);
   const showNumbers = loaded && !guiding && !missing.length && !asking && heldCards.length > 0;
 
   let headline = 'Add the cards you hold to see where each one fits';
-  if (!loaded) headline = 'Find the best card for every purchase';
+  if (!loaded) headline = 'Get a yearly card plan from your statement';
   else if (guiding || missing.length) headline = 'A few questions about your file';
   else if (asking) headline = 'Which cards do you hold?';
   else if (heldCards.length)
@@ -290,7 +296,7 @@ export function App() {
   const topnav = (
     <nav className="topnav" aria-label="Pages">
       <div className="wrap">
-        <a className="brand" href={held.length ? '#use' : '#plan'}>
+        <a className="brand" href="#home">
           <img src="/logo-on-dark.svg" alt="" width="24" height="24" />
           TapRight
         </a>
@@ -387,9 +393,11 @@ export function App() {
         {topnav}
         <main className="band">
           <div className="wrap">
-            <h1>Which of my cards should I use at this store?</h1>
+            <h1>{heldCards.length ? 'Which of my cards should I use at this store?' : 'Which card should I use at this store?'}</h1>
             <QuickPick
-              held={changingCards ? [] : heldCards}
+              held={heldCards}
+              all={allCards}
+              picking={changingCards}
               mode={mode}
               onMode={setMode}
               overrides={overrides}
@@ -411,13 +419,13 @@ export function App() {
       </>
     );
 
-  // A first visit with no cards and no file: the store lookup across every card, then how it works.
-  if (!loaded && !heldCards.length && !editingCards)
+  // Home: what the app does, a search that hands off to the lookup, and how it works. Once a file is loaded, the plan shows.
+  if (page === 'home' && !loaded)
     return (
       <>
         {topnav}
         <Landing
-          onPick={() => { setEditingCards(true); requestAnimationFrame(() => document.getElementById('picker')?.scrollIntoView({ block: 'start' })); }}
+          onPick={() => { window.location.hash = '#cards'; }}
           onFile={() => input.current?.click()}
           onSample={loadSample}
           onDropFile={load}
@@ -509,8 +517,7 @@ export function App() {
             {!loaded && !heldCards.length && (
               <>
                 <p className="lede">
-                  Pick the cards you hold, then type where you’re paying to see which one earns the most there. Add a bank export too for a yearly plan by
-                  category.
+                  Drop a bank or card export to see which card to use for each category and how much more you’d earn a year. You’ll tick the cards you hold once the file is in. To check a single store, use <a href="#use">Look up a store</a>.
                 </p>
                 {!editingCards && (
                   <div className="row-btns cta">
@@ -749,16 +756,16 @@ function Start(props: {
         <h2>How it works</h2>
         <ol className="steps">
           <li>
-            <b>Pick the cards you hold.</b>
-            <span>About 80 cards from Chase, Amex, Citi, Capital One, U.S. Bank, Wells Fargo, Bank of America, Discover, Barclays, Bilt and airline and hotel brands. You can add one that isn’t listed.</span>
+            <b>Export a few months of activity.</b>
+            <span>Download a CSV or Excel file from your bank or card issuer. You can add several files to combine them.</span>
           </li>
           <li>
-            <b>Look up the store when you pay.</b>
-            <span>Type the store, like Costco, Delta or Uber Eats, and see which of your cards earns the most there and why. No file needed.</span>
+            <b>Drop it here.</b>
+            <span>It’s read inside this tab only. Nothing is uploaded.</span>
           </li>
           <li>
-            <b>For a yearly plan, add a bank export.</b>
-            <span>Export a few months of activity as CSV or Excel. See which card to use for each category and merchant, where caps run out, and how much more you’d earn a year.</span>
+            <b>Get your plan.</b>
+            <span>See which card to use for each category and merchant, where caps run out, and how much more you’d earn a year.</span>
           </li>
         </ol>
         <GuideTiles />

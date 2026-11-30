@@ -8,7 +8,7 @@
  */
 export type UsageEvent =
   | { event: 'visit'; detail: 'new' | 'return' }
-  | { event: 'open'; detail: 'plan' | 'use' | 'cards' }
+  | { event: 'open'; detail: 'home' | 'plan' | 'use' | 'cards' }
   | { event: 'tab'; detail: 'plan' | 'suggest' | 'wallet' | 'merchants' | 'columns' }
   | { event: 'upload' | 'sample' | 'lookup' | 'cards_saved' | 'forget' | 'feedback' };
 

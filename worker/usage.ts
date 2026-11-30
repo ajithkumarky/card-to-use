@@ -16,7 +16,7 @@
 /** Every event the app may send, with the details each one may carry. Nothing outside this list is stored. */
 export const EVENTS: Record<string, readonly string[]> = {
   visit: ['new', 'return'], // the first page load of the day in this browser (see src/ui/usage.ts)
-  open: ['plan', 'use', 'cards'], // the app was opened or a top page shown
+  open: ['home', 'plan', 'use', 'cards'], // the app was opened or a top page shown
   tab: ['plan', 'suggest', 'wallet', 'merchants', 'columns'], // a tab on the spending analysis
   upload: [], // a transaction file was read (its name and contents are not sent)
   sample: [], // sample data was loaded
@@ -241,6 +241,7 @@ const LABELS: Record<string, string> = {
   'visit:return': 'Visit from a returning browser',
   'open:use': 'Opened “Which card here?”',
   'open:cards': 'Opened “My cards”',
+  'open:home': 'Opened Home',
   'open:plan': 'Opened “Analyze my spending”',
   'tab:plan': 'Tab: Which card where',
   'tab:suggest': 'Tab: Cards to consider',
