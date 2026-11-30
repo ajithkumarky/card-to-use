@@ -192,6 +192,7 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 <meta name="theme-color" content="#d9774b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/seo/nav.css">
 <link rel="stylesheet" href="/seo/pages.css">${filter ? '\n<script src="/seo/filter.js" defer></script>' : ''}${points ? '\n<script src="/seo/points.js"></script>' : ''}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="TapRight">
@@ -203,8 +204,8 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="brand" href="/"><img src="/logo-on-dark.svg" alt="" width="24" height="24">TapRight</a>
-<nav aria-label="Pages"><a href="/#home">Home</a><a href="/#cards">My cards</a><a href="/#plan">Statement</a><a href="/best/" aria-current="page">Guides</a></nav></div></header>
+<nav class="topnav" aria-label="Pages"><div class="wrap"><a class="brand" href="/#home"><img src="/logo-on-dark.svg" alt="" width="24" height="24">TapRight</a>
+<div class="navtabs"><a href="/#home">Home</a><a href="/#cards">My cards</a><a href="/#plan">Statement</a><a href="/best/" aria-current="page">Guides</a></div></div></nav>
 <main class="wrap">
 ${crumbs.length ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
 ${body}
