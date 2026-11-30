@@ -52,6 +52,7 @@ nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .val .note{display:block;font-size:13px}
 .val small{color:var(--gain);font-weight:600;font-size:14px}
 .note{font-size:14px;color:var(--mut)}
+.rates-checked{margin:8px 0}
 .flag{background:#fdf0e4;border-left:4px solid var(--warn);padding:12px 14px;border-radius:0 10px 10px 0;margin:16px 0;font-size:15px}
 .flag b{color:#92400e}
 .flag a{color:inherit;text-decoration:underline}

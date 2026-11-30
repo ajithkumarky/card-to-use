@@ -122,7 +122,10 @@ export interface Card {
 }
 
 export interface Catalog {
+  /** Month the rates were last reviewed, "2026-11". The monthly check keeps it equal to the month of `lastChecked`. */
   asOf: string;
+  /** The day the monthly check last compared the catalog with the issuers' pages, "2026-11-29". Shown on every page that gives rates. */
+  lastChecked: string;
   programs: Program[];
   cards: Card[];
 }

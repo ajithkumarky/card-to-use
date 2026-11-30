@@ -15,7 +15,7 @@ Upload a credit card transaction export, tick the cards you hold, and see which 
 - `src/core/parse.ts` finds the header row, guesses the date, description, amount (or debit/credit), category and card columns, and drops payments.
 - `src/core/categories.ts` sorts merchants into categories: brand names first (Hampton Inn is a Hilton hotel), then merchant-name rules (Costco is a warehouse club, Uber Eats is dining), then the bank's own category. Merchant fixes made in the app override all of them.
 - `src/core/recommend.ts` ranks your cards per category (and per brand within a category) by cents earned per dollar, fills yearly caps before moving to the next card, and compares the result against the cards you actually used (if the file has a card column) or your single best card.
-- `src/data/cards.json` is the card catalog: rates, caps, fees, APR ranges, rewards program and point values (best realistic value and cash-out value), with an `asOf` date.
+- `src/data/cards.json` is the card catalog: rates, caps, fees, APR ranges, rewards program and point values (best realistic value and cash-out value), with `asOf` (month) and `lastChecked` (day) dates. `lastChecked` is the date the app and every guide page show as "Rates checked".
 
 Supported files: CSV/TSV exports (tested with Chase, Amex, Citi, Capital One and Discover layouts) and `.xlsx`. Several files can be added at once or one after another (for example a card and a bank account); each gets its own column questions, and a purchase that appears in more than one file (same day, amount and merchant) is counted once. Months covered span all files.
 
@@ -114,7 +114,7 @@ Before stats became anonymous they were stored per person in KV (`usage:<day>:<e
 
 ## Updating card data
 
-Edit `src/data/cards.json` and bump `asOf`. Each card's `issuerUrl` is the issuer's own page for it. A scheduled task checks every card against that page on the 1st of each month and opens a PR with any changes for review; it never merges. The steps and rules are in `docs/card-check.md`. Rates are per dollar (points) or percent (cash back); `cap` is a yearly dollar limit for that rate. Rotating 5% cards (Freedom Flex, Discover it) get this quarter's categories from the crawler below; the person can still change the ticks, which are saved per quarter.
+Edit `src/data/cards.json` and set `lastChecked` (and `asOf`, its month) when you review rates. Each card's `issuerUrl` is the issuer's own page for it. A scheduled task checks every card against that page on the 1st of each month and opens a PR with any changes for review; it never merges. The steps and rules are in `docs/card-check.md`. Rates are per dollar (points) or percent (cash back); `cap` is a yearly dollar limit for that rate. Rotating 5% cards (Freedom Flex, Discover it) get this quarter's categories from the crawler below; the person can still change the ticks, which are saved per quarter.
 
 ## Rotating 5% categories crawler
 

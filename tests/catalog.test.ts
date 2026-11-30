@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalog, libraryCards, programs } from '../src/core/catalog';
+import { catalog, checkedOn, libraryCards, programs } from '../src/core/catalog';
 import { matchCardLabel } from '../src/core/recommend';
 import { CATEGORY_IDS, PROGRAM_IDS } from '../src/core/types';
 
@@ -8,6 +8,9 @@ const card = (id: string) => libraryCards.find((c) => c.id === id)!;
 describe('catalog', () => {
   it('has a dated catalog and a program entry for every program id', () => {
     expect(catalog.asOf).toMatch(/^\d{4}-\d{2}$/);
+    expect(catalog.lastChecked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(catalog.lastChecked.slice(0, 7)).toBe(catalog.asOf);
+    expect(checkedOn).toMatch(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/);
     expect(Object.keys(programs).sort()).toEqual([...PROGRAM_IDS].sort());
     for (const p of catalog.programs) {
       expect(p.bestCents).toBeGreaterThan(0);
