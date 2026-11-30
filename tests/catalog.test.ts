@@ -10,7 +10,7 @@ describe('catalog', () => {
     expect(catalog.asOf).toMatch(/^\d{4}-\d{2}$/);
     expect(catalog.lastChecked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(catalog.lastChecked.slice(0, 7)).toBe(catalog.asOf);
-    expect(checkedOn).toMatch(/^[A-Z][a-z]+ \d{1,2}, \d{4}$/);
+    expect(checkedOn).toMatch(/^[A-Z][a-z]+ \d{4}$/);
     expect(Object.keys(programs).sort()).toEqual([...PROGRAM_IDS].sort());
     for (const p of catalog.programs) {
       expect(p.bestCents).toBeGreaterThan(0);

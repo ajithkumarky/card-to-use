@@ -337,7 +337,7 @@ export function App() {
       <div className="wrap">
         <p>
           <b>Not financial advice.</b> TapRight gives estimates to help you compare, not recommendations to open, close or use any account. Rates,
-          fees, caps, APRs and point values are approximate, were last checked on {checkedOn}, and can change at any time. Check the issuer’s current terms before you decide.
+          fees, caps, APRs and point values are approximate, were last checked in {checkedOn}, and can change at any time. Check the issuer’s current terms before you decide.
         </p>
         <p>Card names belong to their issuers. TapRight is not affiliated with or endorsed by any of them.</p>
         <nav className="foot-browse" aria-label="Best card guides">
