@@ -1,13 +1,12 @@
 import { useState, type DragEvent, type ReactNode } from 'react';
-import { BRANDS, CATEGORY_LABELS, brandOf, categorize } from '../core/categories';
-import { findMerchant, MERCHANTS, type Merchant } from '../core/merchants';
+import { CATEGORY_LABELS, brandOf, categorize } from '../core/categories';
+import { findMerchant, type Merchant } from '../core/merchants';
 import type { CategoryId } from '../core/types';
 import { rank, type Ranked } from '../seo/pages';
 import { CardArt } from './views';
 import { GuideTiles } from './guides';
 
 /** Store suggestions for the hero box: the merchant directory plus the brands that carry a card bonus. */
-const IDEAS = [...new Set([...MERCHANTS.map((m) => m.name), ...Object.values(BRANDS).map((b) => b.name.split(',')[0])])].sort((a, b) => a.localeCompare(b));
 const EXAMPLES = ['Costco', 'Starbucks', 'Uber', 'Amazon', 'Whole Foods'];
 
 const pct = (cents: number) => `${(Math.round(cents * 10) / 10).toString()}%`;
@@ -82,50 +81,18 @@ const STEP_ICONS = {
 
 /* ---------- Shared pieces ---------- */
 
-/** Hands a store off to "Look up a store", the one place a store is answered. */
-const goLookup = (store: string) => {
-  const t = store.trim();
-  window.location.hash = t ? `#use?q=${encodeURIComponent(t)}` : '#use';
-};
-
-function SearchBox() {
-  const [q, setQ] = useState('');
-  return (
-    <form className="hero-search" onSubmit={(e) => { e.preventDefault(); goLookup(q); }}>
-      <label htmlFor="hero-q">Where are you paying?</label>
-      <div className="hero-input">
-        {svg(<><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>, 22)}
-        <input
-          id="hero-q"
-          type="search"
-          list="hero-ideas"
-          autoComplete="off"
-          enterKeyHint="search"
-          placeholder="Type a store, like Costco"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
-        <button className="btn" type="submit">Find my card</button>
-      </div>
-      <datalist id="hero-ideas">{IDEAS.map((s) => <option key={s} value={s} />)}</datalist>
-      <div className="hero-try" role="group" aria-label="Examples">
-        <span>Try</span>
-        {EXAMPLES.map((s) => (
-          <button key={s} type="button" className="pill" onClick={() => goLookup(s)}>{s}</button>
-        ))}
-      </div>
-    </form>
-  );
-}
-
 interface LandingProps {
+  /** The store lookup itself, answered in place. */
+  search: ReactNode;
+  typed: boolean;
+  onExample: (store: string) => void;
   onPick: () => void;
   onFile: () => void;
   onSample: () => void;
   onDropFile: (f: FileList | null | undefined) => void;
 }
 
-function Steps({ onPick, onFile, onSample, onDropFile }: LandingProps) {
+function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onPick' | 'onFile' | 'onSample' | 'onDropFile'>) {
   const [over, setOver] = useState(false);
   const drop = {
     onDragOver: (e: DragEvent) => { e.preventDefault(); setOver(true); },
@@ -152,7 +119,7 @@ function Steps({ onPick, onFile, onSample, onDropFile }: LandingProps) {
           <b>Get a yearly plan from a statement</b>
           <span>Drop a CSV or Excel export here for the right card by category and how much more you’d earn a year. Read in this tab only, never uploaded.</span>
           <span className="row-btns">
-            <button className="btn ghost" onClick={onFile}>Analyze my statement</button>
+            <button className="btn ghost" onClick={onFile}>Check my statement</button>
             <button className="linkish" onClick={onSample}>Try sample data</button>
           </span>
         </li>
@@ -163,23 +130,23 @@ function Steps({ onPick, onFile, onSample, onDropFile }: LandingProps) {
 
 /* ---------- Hero: centered search over a strip of example answers ---------- */
 
-function ProofTile({ l }: { l: Lookup }) {
+function ProofTile({ l, onExample }: { l: Lookup; onExample: (s: string) => void }) {
   const best = l.top[0];
   return (
-    <a className="proof" href={`#use?q=${encodeURIComponent(l.name)}`}>
+    <button type="button" className="proof" onClick={() => onExample(l.name)}>
       <div className="proof-store">
         <span className="store-ic"><StoreIcon cat={l.cat} size={20} /></span>
         <span><b>{l.name}</b><small>{CATEGORY_LABELS[l.cat]}</small></span>
       </div>
       <div className="proof-card"><CardArt card={best.card} /></div>
       <p className="proof-rate"><b>{pct(best.cents)} back</b><span>{best.card.name}</span></p>
-    </a>
+    </button>
   );
 }
 
 const STRIP = ['Costco', 'Starbucks', 'Uber'].map((s) => lookupAnywhere(s)!).filter(Boolean);
 
-/** Home: a store search that hands off to Look up a store, examples of the answers, how it works and the guides. */
+/** Home: the store lookup answering in place, example tiles, how it works and the guides. */
 export function Landing(props: LandingProps) {
   return (
     <>
@@ -189,14 +156,19 @@ export function Landing(props: LandingProps) {
             <img className="lb-logo" src="/logo.svg" alt="" width="56" height="56" />
             <h1>Use the right card, every time</h1>
             <p className="lede">Type where you’re paying and see which credit card earns the most there. Free, no sign-up, and nothing leaves your browser.</p>
-            <SearchBox />
           </div>
-          <div className="lb-strip">
-            {STRIP.map((l) => <ProofTile key={l.name} l={l} />)}
-          </div>
-          <p className="note lb-caption">
-            Top card out of about 80 at each place. <button className="linkish" onClick={props.onPick}>Pick your cards</button> to rank just the ones you hold.
-          </p>
+          <div className="lb-search">{props.search}</div>
+          {!props.typed && (
+            <>
+              <div className="hero-try" role="group" aria-label="Examples">
+                <span>Try</span>
+                {EXAMPLES.map((s) => <button key={s} type="button" className="pill" onClick={() => props.onExample(s)}>{s}</button>)}
+              </div>
+              <div className="lb-strip">
+                {STRIP.map((l) => <ProofTile key={l.name} l={l} onExample={props.onExample} />)}
+              </div>
+            </>
+          )}
         </div>
       </header>
       <main className="band">

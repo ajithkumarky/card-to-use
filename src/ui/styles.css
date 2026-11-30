@@ -347,3 +347,14 @@ td select:hover,td select:focus-visible{border-color:var(--line);background:var(
 @media(max-width:860px){.lsteps ol{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.lb-strip{grid-template-columns:minmax(0,1fr);max-width:340px}.proof:nth-child(n){transform:none}.lb-strip .proof:not(.big):nth-child(n+2) .proof-card{display:none}}
 @media(max-width:520px){.lhero h1{font-size:38px}.lhero .lede{font-size:17px}}
+
+.lb-search{max-width:720px;margin:0 auto;text-align:left}
+.lb .hero-try{justify-content:center}
+button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;width:100%}
+
+/* Menu items: short labels as pills, the current page filled in. */
+.topnav .navtabs{gap:4px}
+.topnav .navtabs a{padding:0 12px;border:0;border-radius:999px;min-height:36px;opacity:.85}
+.topnav .navtabs a:hover{background:rgba(255,255,255,.1)}
+.topnav .navtabs a[aria-current=page]{background:rgba(255,255,255,.18);color:#fff}
+@media (max-width:520px){.topnav .navtabs a{padding:0 9px}}

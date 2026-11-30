@@ -65,3 +65,10 @@ td:first-child{min-width:170px}
 .pts button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 td.both small.c{color:var(--ink);font-weight:600}
 .pts button[aria-pressed="true"]:focus-visible{outline-color:#fff}
+
+/* Menu items: short labels as pills, the current page filled in (matches the app nav). */
+.top nav{gap:4px}
+.top nav a{padding:0 12px;min-height:36px;border:0;border-radius:999px;opacity:.85}
+.top nav a:hover{background:rgba(255,255,255,.1)}
+.top nav a[aria-current=page]{background:rgba(255,255,255,.18);color:#fff}
+@media (max-width:520px){.top nav a{padding:0 9px}}

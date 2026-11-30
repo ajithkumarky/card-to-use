@@ -47,12 +47,13 @@ interface QuickProps {
   onMode: (m: PointMode) => void;
   overrides: Record<string, CategoryId>;
   picker: ReactNode;
+  /** The typed store, kept by the page so Home's example buttons can fill it in. */
+  merchant: string;
+  onMerchant: (v: string) => void;
 }
 
-/** "Look up a store": type where you're about to pay and see which of your cards earns most there. No file needed. */
-export function QuickPick({ held, all, picking, mode, onMode, overrides, picker }: QuickProps) {
-  // The home page search hands off here as #use?q=Costco.
-  const [merchant, setMerchant] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q') ?? '');
+/** The store lookup on Home: type where you're about to pay and see which of your cards earns most there. No file needed. */
+export function QuickPick({ held, all, picking, mode, onMode, overrides, picker, merchant, onMerchant }: QuickProps) {
   const saved = held.length > 0;
   const pool = saved ? held : all;
   const [chosen, setChosen] = useState<CategoryId | null>(null);
@@ -95,7 +96,7 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker 
           placeholder="Like Costco, Delta or Starbucks"
           value={merchant}
           onChange={(e) => {
-            setMerchant(e.target.value);
+            onMerchant(e.target.value);
             setChosen(null);
             setChanging(false);
           }}
@@ -116,7 +117,7 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker 
             <div className="matched-actions">
               <button className="linkish" aria-expanded={changing} onClick={() => setChanging((v) => !v)}>Change category</button>
               {(typed || chosen) && (
-                <button className="linkish" onClick={() => { setMerchant(''); setChosen(null); setChanging(false); }}>Clear</button>
+                <button className="linkish" onClick={() => { onMerchant(''); setChosen(null); setChanging(false); }}>Clear</button>
               )}
             </div>
           </div>

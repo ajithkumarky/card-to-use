@@ -204,7 +204,7 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(
 </head>
 <body>
 <header class="top"><div class="wrap"><a class="brand" href="/"><img src="/logo-on-dark.svg" alt="" width="24" height="24">TapRight</a>
-<nav aria-label="Pages"><a href="/#use">Look up a store</a><a href="/#cards">My cards</a><a href="/#plan">Analyze spending</a><a href="/best/" aria-current="page">Guides</a></nav></div></header>
+<nav aria-label="Pages"><a href="/#home">Home</a><a href="/#cards">My cards</a><a href="/#plan">Statement</a><a href="/best/" aria-current="page">Guides</a></nav></div></header>
 <main class="wrap">
 ${crumbs.length ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
 ${body}
