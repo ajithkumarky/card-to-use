@@ -8,6 +8,7 @@
  * so that page is current the day an issuer announces. Pages are plain HTML and CSS with no scripts,
  * and use the CSP-safe stylesheet at /seo/pages.css.
  */
+import { esc } from '../core/html';
 import { catalog, checkedOn, libraryCards, programs } from '../core/catalog';
 import { BRANDS, CATEGORY_LABELS, brandOf } from '../core/categories';
 import { isBusinessCard } from '../core/advisor';
@@ -24,7 +25,6 @@ const TOP = 10;
 
 // ---- Small helpers ----
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 export const slugify = (s: string) =>
   s.toLowerCase().replace(/&/g, ' and ').replace(/\+/g, ' plus ').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
