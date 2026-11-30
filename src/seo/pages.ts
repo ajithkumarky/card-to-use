@@ -207,7 +207,7 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(
 <nav class="topnav" aria-label="Pages"><div class="wrap"><a class="brand" href="/#home"><img src="/logo-on-dark.svg" alt="" width="24" height="24">TapRight</a>
 <div class="navtabs"><a href="/#home">Home</a><a href="/#cards">My cards</a><a href="/#plan">Statement</a><a href="/best/" aria-current="page">Guides</a></div></div></nav>
 <main class="wrap">
-${crumbs.length ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
+${crumbs.length > 1 ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
 ${body}
 </main>
 <footer class="foot"><div class="wrap">
