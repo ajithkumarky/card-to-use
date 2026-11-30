@@ -266,14 +266,15 @@ export const USAGE_TABLE = 'events.analyticsEngine."card_to_use_usage"';
 /**
  * The counts query. Analytics Engine datasets only have the fixed columns timestamp, index1, blob1..blobN and
  * double1..doubleN (our fields are mapped in recordEvents: blob1 event, blob2 detail, blob3 UTC day, double1 count),
- * so GROUP BY and ORDER BY use those columns directly rather than the "day" alias, which the SQL API doesn't resolve.
+ * so GROUP BY and ORDER BY use those columns directly, never an alias. The aliases (d, ev, dt, n) are short and don't match any
+ * column or function name, because the live API once reported "column `day` not found" for the alias "day".
  */
-export const COUNTS_QUERY = `SELECT blob3 AS day, blob1 AS event, blob2 AS detail, SUM(double1) AS n FROM ${USAGE_TABLE} WHERE timestamp >= $since GROUP BY blob3, blob1, blob2 ORDER BY blob3 DESC LIMIT 5000`;
+export const COUNTS_QUERY = `SELECT blob3 AS d, blob1 AS ev, blob2 AS dt, SUM(double1) AS n FROM ${USAGE_TABLE} WHERE timestamp >= $since GROUP BY blob3, blob1, blob2 ORDER BY blob3 DESC LIMIT 5000`;
 
 interface CountRow {
-  day: string;
-  event: string;
-  detail: string;
+  d: string;
+  ev: string;
+  dt: string;
   n: number | string;
 }
 
@@ -284,8 +285,8 @@ export async function readCounts(sql: AnalyticsSQL, since: Date): Promise<{ day:
     params: { since: since.toISOString() },
   });
   return data
-    .filter((r) => typeof r.day === 'string' && Object.hasOwn(EVENTS, r.event))
-    .map((r) => ({ day: r.day, key: `${r.event}:${r.detail ?? ''}`, n: Math.round(Number(r.n) || 0) }));
+    .filter((r) => typeof r.d === 'string' && Object.hasOwn(EVENTS, r.ev))
+    .map((r) => ({ day: r.d, key: `${r.ev}:${r.dt ?? ''}`, n: Math.round(Number(r.n) || 0) }));
 }
 
 /** GET /api/stats: a plain HTML report for the owner. Anyone else gets a 404, as if the page didn't exist. */
