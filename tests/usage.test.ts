@@ -73,11 +73,11 @@ function fakeAnalytics() {
     async query<T>({ query }: { query: string }) {
       queries.push(query);
       checkQueryShape(query);
-      const sums = new Map<string, { day: string; event: string; detail: string; n: number }>();
+      const sums = new Map<string, { d: string; ev: string; dt: string; n: number }>();
       for (const p of points) {
         const [event, detail, day] = p.blobs!;
         const k = `${day}|${event}|${detail}`;
-        const row = sums.get(k) ?? { day, event, detail, n: 0 };
+        const row = sums.get(k) ?? { d: day, ev: event, dt: detail, n: 0 };
         row.n += p.doubles![0];
         sums.set(k, row);
       }
@@ -201,9 +201,9 @@ describe('counts query', () => {
   it('only uses columns an Analytics Engine dataset has', () => {
     expect(() => checkQueryShape(COUNTS_QUERY)).not.toThrow();
     // The query that failed live, and a few other shapes the API refuses.
-    expect(() => checkQueryShape(COUNTS_QUERY.replace('ORDER BY blob3', 'ORDER BY day'))).toThrow(/column `day` not found/);
-    expect(() => checkQueryShape(COUNTS_QUERY.replace('GROUP BY blob3', 'GROUP BY day'))).toThrow(/column `day` not found/);
-    expect(() => checkQueryShape(COUNTS_QUERY.replace('blob1 AS event', 'event'))).toThrow(/column `event` not found/);
+    expect(() => checkQueryShape(COUNTS_QUERY.replace('ORDER BY blob3', 'ORDER BY d'))).toThrow(/column `d` not found/);
+    expect(() => checkQueryShape(COUNTS_QUERY.replace('GROUP BY blob3', 'GROUP BY d'))).toThrow(/column `d` not found/);
+    expect(() => checkQueryShape(COUNTS_QUERY.replace('blob1 AS ev', 'event'))).toThrow(/column `event` not found/);
     expect(() => checkQueryShape(COUNTS_QUERY.replace('timestamp >= $since', 'accountTag = 1'))).toThrow(/tenancy/);
   });
 
@@ -212,7 +212,7 @@ describe('counts query', () => {
     await recordEvents(post('/api/event', { counts: { 'tab:plan': 2 } }), usage, undefined, new Date('2026-11-27T12:00:00Z'));
     expect(points[0].blobs).toEqual(['tab', 'plan', '2026-11-27']); // blob1 event, blob2 detail, blob3 day
     expect(points[0].doubles).toEqual([2]); // double1 count
-    for (const col of ['blob3 AS day', 'blob1 AS event', 'blob2 AS detail', 'SUM(double1) AS n']) expect(COUNTS_QUERY).toContain(col);
+    for (const col of ['blob3 AS d', 'blob1 AS ev', 'blob2 AS dt', 'SUM(double1) AS n']) expect(COUNTS_QUERY).toContain(col);
     expect(COUNTS_QUERY).toContain('FROM events.analyticsEngine."card_to_use_usage"');
     expect(await readCounts(sql, new Date('2026-11-01T00:00:00Z'))).toEqual([{ day: '2026-11-27', key: 'tab:plan', n: 2 }]);
   });
