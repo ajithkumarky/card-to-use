@@ -22,7 +22,7 @@ import { SAMPLE_HELD, sampleTable } from './sample';
 import { CardPicker, ColumnsView, Mini, MerchantsView, PlanView, StackNote, ThisQuarter, WalletView } from './views';
 import { fullName } from './format';
 
-type Page = 'home' | 'plan' | 'use' | 'cards';
+type Page = 'home' | 'plan' | 'cards';
 type Tab = 'plan' | 'suggest' | 'wallet' | 'merchants' | 'columns';
 const TABS: [Tab, string][] = [
   ['plan', 'Which card where'],
@@ -77,13 +77,14 @@ export function App() {
     rememberPoints(m);
   };
   const [remembered, setRemembered] = useState(!!SAVED);
-  // Four pages, one job each: Home (what this is, a search that hands off), "Look up a store" at #use (the only place a
-  // store is answered; #use?q=Costco is pre-filled), My cards, and Analyze spending at #plan (statements only).
-  // With no hash, someone who has saved cards lands on the lookup; a first visit gets Home.
+  // Three pages, one job each: Home (the store lookup, answered in place), My cards at #cards, and Check my statement at
+  // #plan (statements only). Old #use links open Home.
   const pageFor = (hash: string): Page => {
     const h = hash.split('?')[0];
-    return h === '#use' ? 'use' : h === '#cards' ? 'cards' : h === '#plan' ? 'plan' : h === '#home' ? 'home' : SAVED?.held.length ? 'use' : 'home';
+    return h === '#cards' ? 'cards' : h === '#plan' ? 'plan' : 'home';
   };
+  // The store typed into Home's search; #home?q=Costco or #use?q=Costco opens it filled in.
+  const [store, setStore] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q') ?? '');
   const [page, setPage] = useState<Page>(() => pageFor(window.location.hash));
   const [changingCards, setChangingCards] = useState(false);
   // Step-by-step column questions, shown when the header row didn't say which column is which.
@@ -281,7 +282,7 @@ export function App() {
   const fewPurchases = transactions.length > 0 && (transactions.length < 30 || (!undated && spanDays < 28));
   const looksHigh = plan.yearlySpend > 500000 || (plan.yearlySpend > 0 && plan.total / plan.yearlySpend > 0.08);
   const loaded = source !== 'none';
-  // Loading a statement from Home moves to the Analyze spending page, where the plan shows.
+  // Loading a statement from Home moves to the Check my statement page, where the plan shows.
   useEffect(() => { if (loaded && page === 'home') window.location.hash = '#plan'; }, [loaded, page]);
   const showNumbers = loaded && !guiding && !missing.length && !asking && heldCards.length > 0;
 
@@ -305,9 +306,9 @@ export function App() {
           TapRight
         </a>
         <div className="navtabs">
-          <a href="#use" aria-current={page === 'use' ? 'page' : undefined}>Look up a store</a>
+          <a href="#home" aria-current={page === 'home' ? 'page' : undefined}>Home</a>
           <a href="#cards" aria-current={page === 'cards' ? 'page' : undefined}>My cards</a>
-          <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Analyze spending</a>
+          <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Statement</a>
           <a href="/best/">Guides</a>
         </div>
       </div>
@@ -391,44 +392,37 @@ export function App() {
       </>
     );
 
-  if (page === 'use')
-    return (
-      <>
-        {topnav}
-        <main className="band">
-          <div className="wrap">
-            <h1>{heldCards.length ? 'Which of my cards should I use at this store?' : 'Which card should I use at this store?'}</h1>
-            <QuickPick
-              held={heldCards}
-              all={allCards}
-              picking={changingCards}
-              mode={mode}
-              onMode={setMode}
-              overrides={overrides}
-              picker={<CardPicker cards={allCards} held={held} doneLabel="Save my cards" onDone={(ids) => { changeHeld(ids); setChangingCards(false); }} />}
-            />
-            {heldCards.length > 0 && !changingCards && (
-              <p className="note">
-                Using your {heldCards.length} saved card{heldCards.length === 1 ? '' : 's'}.{' '}
-                <button className="linkish" onClick={() => setChangingCards(true)}>Change my cards</button>
-                {remembered && ' · '}
-                {remembered && <button className="linkish" onClick={forgetMe}>Forget me</button>}
-              </p>
-            )}
-            <GuideTiles />
-            <StackNote asOf={catalog.asOf} />
-          </div>
-        </main>
-        {footer}
-      </>
-    );
-
-  // Home: what the app does, a search that hands off to the lookup, and how it works. Once a file is loaded, the plan shows.
+  // Home: the store lookup (saved cards if any, else all cards), examples, how it works. Once a file is loaded, the plan shows.
   if (page === 'home' && !loaded)
     return (
       <>
         {topnav}
         <Landing
+          typed={!!store.trim()}
+          onExample={setStore}
+          search={
+            <>
+              <QuickPick
+                held={heldCards}
+                all={allCards}
+                picking={changingCards}
+                mode={mode}
+                onMode={setMode}
+                overrides={overrides}
+                merchant={store}
+                onMerchant={setStore}
+                picker={<CardPicker cards={allCards} held={held} doneLabel="Save my cards" onDone={(ids) => { changeHeld(ids); setChangingCards(false); }} />}
+              />
+              {heldCards.length > 0 && !changingCards && (
+                <p className="note">
+                  Using your {heldCards.length} saved card{heldCards.length === 1 ? '' : 's'}.{' '}
+                  <button className="linkish" onClick={() => setChangingCards(true)}>Change my cards</button>
+                  {remembered && ' · '}
+                  {remembered && <button className="linkish" onClick={forgetMe}>Forget me</button>}
+                </p>
+              )}
+            </>
+          }
           onPick={() => { window.location.hash = '#cards'; }}
           onFile={() => input.current?.click()}
           onSample={loadSample}
@@ -524,7 +518,7 @@ export function App() {
             {!loaded && !heldCards.length && (
               <>
                 <p className="lede">
-                  Drop a bank or card export to see which card to use for each category and how much more you’d earn a year. You’ll tick the cards you hold once the file is in. To check a single store, use <a href="#use">Look up a store</a>.
+                  Drop a bank or card export to see which card to use for each category and how much more you’d earn a year. You’ll tick the cards you hold once the file is in. To check a single store, <a href="#home">search it on the home page</a>.
                 </p>
                 {!editingCards && (
                   <div className="row-btns cta">
@@ -670,7 +664,7 @@ export function App() {
                 changeHeld(ids);
                 setEditingCards(false);
                 // A first visit with no file goes straight to the lookup, which needs nothing more.
-                if (first && ids.length) window.location.hash = '#use';
+                if (first && ids.length) window.location.hash = '#home';
               }}
             />
           )}
@@ -793,7 +787,7 @@ function Start(props: {
       <div className="row-btns">
         <button className="btn" onClick={onFile}>Choose a file</button>
         <button className="btn ghost" onClick={onEdit}>Change my cards</button>
-        <a className="btn ghost" href="#use">Look up a store</a>
+        <a className="btn ghost" href="#home">Look up a store</a>
       </div>
     </section>
   );
