@@ -375,7 +375,6 @@ export function App() {
       <>
         {topnav}
         <Landing
-          look={new URLSearchParams(window.location.search).get('look') === 'b' ? 'b' : 'a'}
           onPick={() => { setEditingCards(true); requestAnimationFrame(() => document.getElementById('picker')?.scrollIntoView({ block: 'start' })); }}
           onFile={() => input.current?.click()}
           onSample={loadSample}

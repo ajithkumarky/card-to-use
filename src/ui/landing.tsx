@@ -17,6 +17,8 @@ export interface Lookup {
   name: string;
   cat: CategoryId;
   top: Ranked[];
+  /** Neither a known store nor a brand, so it's ranked as everyday spending. */
+  unsure: boolean;
 }
 
 /**
@@ -31,7 +33,7 @@ export function lookupAnywhere(typed: string): Lookup | null {
   const cat = known?.category ?? categorize(t, '');
   const merchant: Merchant | undefined = known ?? (brandOf(t.toLowerCase(), cat) ? { name: t, pattern: /$^/, category: cat } : undefined);
   const top = rank(cat, merchant).slice(0, 3);
-  return top.length ? { name: known?.name ?? t, cat, top } : null;
+  return top.length ? { name: known?.name ?? t, cat, top, unsure: !known && !merchant && cat === 'other' } : null;
 }
 
 /* ---------- Original line icons (24px grid, drawn for TapRight) ---------- */
@@ -127,10 +129,9 @@ interface LandingProps {
   onFile: () => void;
   onSample: () => void;
   onDropFile: (f: File | undefined) => void;
-  look: 'a' | 'b';
 }
 
-function Steps({ onPick, onFile, onSample, onDropFile }: Omit<LandingProps, 'look'>) {
+function Steps({ onPick, onFile, onSample, onDropFile }: LandingProps) {
   const [over, setOver] = useState(false);
   const drop = {
     onDragOver: (e: DragEvent) => { e.preventDefault(); setOver(true); },
@@ -166,87 +167,35 @@ function Steps({ onPick, onFile, onSample, onDropFile }: Omit<LandingProps, 'loo
   );
 }
 
-/* ---------- Look A: search beside a phone showing the answer ---------- */
-
-function Phone({ shown }: { shown: Lookup }) {
-  const [best, ...rest] = shown.top;
-  return (
-    <div className="phone" aria-live="polite">
-      <div className="phone-screen">
-        <div className="phone-bar"><img src="/logo.svg" alt="" width="18" height="18" /> TapRight</div>
-        <div className="phone-store">
-          <span className="phone-ic"><StoreIcon cat={shown.cat} size={20} /></span>
-          <span><b>{shown.name}</b><small>{CATEGORY_LABELS[shown.cat]}</small></span>
-        </div>
-        <p className="eyebrow">Use</p>
-        <div className="phone-card"><CardArt card={best.card} /></div>
-        <p className="phone-rate"><b>{pct(best.cents)} back</b> with {best.card.name}</p>
-        <ol className="phone-also">
-          {rest.map((p) => (
-            <li key={p.card.id}><Mini card={p.card} /><span>{p.card.name}</span><em>{pct(p.cents)}</em></li>
-          ))}
-        </ol>
-      </div>
-    </div>
-  );
-}
-
-function LookA(props: LandingProps) {
-  const { q, setQ, shown, typed } = useLookup('Costco');
-  return (
-    <>
-      <header className="band top lhero la">
-        <div className="wrap la-grid">
-          <div>
-            <p className="kicker">Free · no sign-up · nothing uploaded</p>
-            <h1>Use the right card, every time</h1>
-            <p className="lede">Type where you’re paying and see which credit card earns the most there. Pick the cards you hold and it ranks just yours.</p>
-            <SearchBox q={q} setQ={setQ} />
-            <p className="note la-caption">
-              {typed ? 'Top cards out of about 80.' : 'Example: the top card at Costco out of about 80.'}{' '}
-              <button className="linkish" onClick={props.onPick}>Pick your cards</button> to see which of yours wins.{' '}
-              <a href={`/best/${CATEGORY_SLUGS[shown.cat]}`}>Full ranking</a>
-            </p>
-          </div>
-          <Phone shown={shown} />
-        </div>
-      </header>
-      <main className="band">
-        <div className="wrap">
-          <Steps {...props} />
-          <GuideTiles />
-        </div>
-      </main>
-    </>
-  );
-}
-
-/* ---------- Look B: centered search over a strip of example answers ---------- */
+/* ---------- Hero: centered search over a strip of example answers ---------- */
 
 function ProofTile({ l, big }: { l: Lookup; big?: boolean }) {
   const best = l.top[0];
   return (
     <div className={`proof${big ? ' big' : ''}`}>
       <div className="proof-store">
-        <span className="phone-ic"><StoreIcon cat={l.cat} size={big ? 24 : 20} /></span>
+        <span className="store-ic"><StoreIcon cat={l.cat} size={big ? 24 : 20} /></span>
         <span><b>{l.name}</b><small>{CATEGORY_LABELS[l.cat]}</small></span>
       </div>
       <div className="proof-card"><CardArt card={best.card} /></div>
       <p className="proof-rate"><b>{pct(best.cents)} back</b><span>{best.card.name}</span></p>
+      {big && l.unsure && <p className="note">Not sure what kind of place this is, so this is the best card for everyday spending.</p>}
       {big && l.top.length > 1 && (
-        <ol className="phone-also">
+        <ol className="proof-also">
           {l.top.slice(1).map((p) => (
             <li key={p.card.id}><Mini card={p.card} /><span>{p.card.name}</span><em>{pct(p.cents)}</em></li>
           ))}
         </ol>
       )}
+      {big && <a className="proof-more" href={`/best/${CATEGORY_SLUGS[l.cat]}`}>Full ranking for {CATEGORY_LABELS[l.cat].toLowerCase()}</a>}
     </div>
   );
 }
 
 const STRIP = ['Costco', 'Starbucks', 'Uber'].map((s) => lookupAnywhere(s)!).filter(Boolean);
 
-function LookB(props: LandingProps) {
+/** The first-visit home page: a live store lookup across all cards, then how it works and the guides. */
+export function Landing(props: LandingProps) {
   const { q, setQ, shown, typed } = useLookup('Costco');
   return (
     <>
@@ -262,7 +211,7 @@ function LookB(props: LandingProps) {
             {typed ? <ProofTile l={shown} big /> : STRIP.map((l) => <ProofTile key={l.name} l={l} />)}
           </div>
           <p className="note lb-caption">
-            Top card out of about 80 at each place. <button className="linkish" onClick={props.onPick}>Pick your cards</button> to rank just the ones you hold.
+            {typed ? 'Top cards out of about 80, whether you hold them or not.' : 'Top card out of about 80 at each place.'} <button className="linkish" onClick={props.onPick}>Pick your cards</button> to rank just the ones you hold.
           </p>
         </div>
       </header>
@@ -274,9 +223,4 @@ function LookB(props: LandingProps) {
       </main>
     </>
   );
-}
-
-/** The first-visit home page: a live store lookup across all cards, then how it works and the guides. */
-export function Landing(props: LandingProps) {
-  return props.look === 'b' ? <LookB {...props} /> : <LookA {...props} />;
 }
