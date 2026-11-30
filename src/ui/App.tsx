@@ -14,7 +14,7 @@ import { QuickPick } from './quick';
 import { SuggestionsView } from './suggest';
 import { ColumnGuide } from './columnGuide';
 import { GuideTiles } from './guides';
-import { Landing } from './landing';
+import { Landing, PrivacyBadge } from './landing';
 import { readFile } from './readFile';
 import { FileList } from './fileList';
 import { countVisit, track } from './usage';
@@ -561,7 +561,7 @@ export function App() {
                   )}
                 </p>
                 <p className="privacy">
-                  Read in this tab only, never uploaded or saved.
+                  <PrivacyBadge text="Read on your device, never uploaded or saved." />
                   {remembered && (
                     <>
                       {' '}Your cards and fixes are remembered in this browser. <button className="linkish" onClick={forgetMe}>Forget me</button>.
@@ -596,7 +596,7 @@ export function App() {
                   <button className="btn ghost" onClick={loadSample}>{source === 'sample' ? 'Reload sample data' : 'Try sample data'}</button>
                 </div>
                 <p className="privacy">
-                  Your file is read inside this tab only. Nothing is uploaded, and your purchases are never saved.
+                  <PrivacyBadge text="Your file is read on your device. Nothing is uploaded, and your purchases are never saved." />
                   {remembered ? (
                     <>
                       {' '}Your cards, merchant fixes and settings are remembered in this browser.{' '}
@@ -754,7 +754,7 @@ function Start(props: {
           </li>
           <li>
             <b>Drop it here.</b>
-            <span>It’s read inside this tab only. Nothing is uploaded.</span>
+            <span>It’s read on your device, in this tab. Nothing is uploaded.</span>
           </li>
           <li>
             <b>Get your plan.</b>

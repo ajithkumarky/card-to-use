@@ -79,6 +79,63 @@ const STEP_ICONS = {
   ),
 };
 
+const SHIELD = (
+  <>
+    <path d="M12 3l7.5 3v5.5c0 4.6-3.1 8.2-7.5 9.5-4.4-1.3-7.5-4.9-7.5-9.5V6z" />
+    <path d="M9 12l2.2 2.2L15.2 10" />
+  </>
+);
+const DATA_ICONS = {
+  device: (
+    <>
+      <rect x="3" y="4.5" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16.5V20" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="2.8" />
+      <path d="M4 4l16 16" />
+    </>
+  ),
+  chat: (
+    <>
+      <path d="M4 5h16v11H9l-5 4z" />
+      <path d="M8 9.5h8M8 12.5h5" />
+    </>
+  ),
+};
+
+/** The one-line promise: used under the hero headline and beside the statement upload. */
+export const PrivacyBadge = ({ text }: { text: string }) => (
+  <span className="trust">{svg(SHIELD, 18)}<span>{text}</span></span>
+);
+
+/** Plain-words summary of what happens to data; the privacy policy has the full detail. */
+function DataSection() {
+  const items: [ReactNode, string, string][] = [
+    [DATA_ICONS.device, 'Stays on your device', 'Your statement is read in this tab and never uploaded or saved. The cards you pick are kept only in this browser, and Forget me clears them.'],
+    [DATA_ICONS.eye, 'Nothing about you is tracked', 'No account, no cookies, no ads. We count anonymous daily visits and feature use, with no merchants, amounts or cards, and honor Do Not Track.'],
+    [DATA_ICONS.chat, 'Only what you choose to send', 'The one thing we receive is feedback you type and send, and an email address only if you add one.'],
+  ];
+  return (
+    <section className="ldata" aria-labelledby="data-h">
+      <h2 id="data-h">How we handle your data</h2>
+      <ul>
+        {items.map(([ic, h, t]) => (
+          <li key={h}>
+            <span className="lstep-ic">{svg(ic, 26)}</span>
+            <b>{h}</b>
+            <span>{t}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="ldata-more"><a href="/legal/privacy">Read the full privacy policy</a></p>
+    </section>
+  );
+}
+
 /* ---------- Shared pieces ---------- */
 
 interface LandingProps {
@@ -106,7 +163,7 @@ function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onP
         <li>
           <span className="lstep-ic">{svg(STEP_ICONS.cards, 30)}</span>
           <b>Pick the cards you hold</b>
-          <span>About 80 cards from every big issuer, plus airline and hotel cards. Add one that isn’t listed. Remembered in this browser only.</span>
+          <span>About 80 cards from every big issuer, plus airline and hotel cards. Add one that isn’t listed.</span>
           <button className="btn" onClick={onPick}>Pick my cards</button>
         </li>
         <li>
@@ -117,7 +174,7 @@ function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onP
         <li className={`lstep-drop${over ? ' on' : ''}`} {...drop}>
           <span className="lstep-ic">{svg(STEP_ICONS.plan, 30)}</span>
           <b>Get a yearly plan from a statement</b>
-          <span>Drop a CSV or Excel export here for the right card by category and how much more you’d earn a year. Read in this tab only, never uploaded.</span>
+          <span>Drop a CSV or Excel export here for the right card by category and how much more you’d earn a year. Your file stays on your device.</span>
           <span className="row-btns">
             <button className="btn ghost" onClick={onFile}>Check my statement</button>
             <button className="linkish" onClick={onSample}>Try sample data</button>
@@ -155,7 +212,8 @@ export function Landing(props: LandingProps) {
           <div className="lb-head">
             <img className="lb-logo" src="/logo.svg" alt="" width="56" height="56" />
             <h1>Use the right card, every time</h1>
-            <p className="lede">Type where you’re paying and see which credit card earns the most there. Free, no sign-up, and nothing leaves your browser.</p>
+            <p className="lede">Type where you’re paying and see which credit card earns the most there. Free, no sign-up.</p>
+            <PrivacyBadge text="Your statements and cards never leave your device" />
           </div>
           <div className="lb-search">{props.search}</div>
           {!props.typed && (
@@ -174,6 +232,7 @@ export function Landing(props: LandingProps) {
       <main className="band">
         <div className="wrap">
           <Steps {...props} />
+          <DataSection />
           <GuideTiles />
         </div>
       </main>
