@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  COUNTS_QUERY,
+  COUNTS_QUERIES,
   FEEDBACK_DAILY,
   FEEDBACK_RETAIN_DAYS,
   parseBatch,
@@ -56,6 +56,8 @@ function checkQueryShape(query: string) {
     const [, expr, alias] = /^(.+) AS (\w+)$/.exec(item) ?? [, item, item];
     const raw = /^\w+\(/.test(expr) ? null : expr;
     if (raw && !column.test(raw)) throw new Error(`Input was invalid: column \`${raw}\` not found in dataset \`events.analyticsEngine\``);
+    // Live, the API refused the alias of a plain column ("column `d` not found"), so no plain column may be renamed.
+    if (raw && alias !== raw) throw new Error(`Input was invalid: column \`${alias}\` not found in dataset \`events.analyticsEngine\``);
     if (!raw) aggregates.add(alias);
   }
   for (const list of [groupBy, orderBy]) {
@@ -73,11 +75,11 @@ function fakeAnalytics() {
     async query<T>({ query }: { query: string }) {
       queries.push(query);
       checkQueryShape(query);
-      const sums = new Map<string, { d: string; ev: string; dt: string; n: number }>();
+      const sums = new Map<string, { blob1: string; blob2: string; blob3: string; n: number }>();
       for (const p of points) {
         const [event, detail, day] = p.blobs!;
         const k = `${day}|${event}|${detail}`;
-        const row = sums.get(k) ?? { d: day, ev: event, dt: detail, n: 0 };
+        const row = sums.get(k) ?? { blob1: event, blob2: detail, blob3: day, n: 0 };
         row.n += p.doubles![0];
         sums.set(k, row);
       }
@@ -198,13 +200,16 @@ describe('feedback', () => {
 });
 
 describe('counts query', () => {
-  it('only uses columns an Analytics Engine dataset has', () => {
-    expect(() => checkQueryShape(COUNTS_QUERY)).not.toThrow();
-    // The query that failed live, and a few other shapes the API refuses.
-    expect(() => checkQueryShape(COUNTS_QUERY.replace('ORDER BY blob3', 'ORDER BY d'))).toThrow(/column `d` not found/);
-    expect(() => checkQueryShape(COUNTS_QUERY.replace('GROUP BY blob3', 'GROUP BY d'))).toThrow(/column `d` not found/);
-    expect(() => checkQueryShape(COUNTS_QUERY.replace('blob1 AS ev', 'event'))).toThrow(/column `event` not found/);
-    expect(() => checkQueryShape(COUNTS_QUERY.replace('timestamp >= $since', 'accountTag = 1'))).toThrow(/tenancy/);
+  it('only uses columns an Analytics Engine dataset has, and renames none of them', () => {
+    for (const q of COUNTS_QUERIES) expect(() => checkQueryShape(q)).not.toThrow();
+    const q = COUNTS_QUERIES[1];
+    // The two queries that failed live, and a few other shapes the API refuses.
+    expect(() => checkQueryShape(q.replace('SELECT blob1, blob2, blob3', 'SELECT blob3 AS day, blob1, blob2'))).toThrow(/column `day` not found/);
+    expect(() => checkQueryShape(q.replace('SELECT blob1, blob2, blob3', 'SELECT blob3 AS d, blob1, blob2'))).toThrow(/column `d` not found/);
+    expect(() => checkQueryShape(q.replace('ORDER BY blob3', 'ORDER BY d'))).toThrow(/column `d` not found/);
+    expect(() => checkQueryShape(q.replace('GROUP BY blob1', 'GROUP BY day, blob1'))).toThrow(/column `day` not found/);
+    expect(() => checkQueryShape(q.replace('timestamp >= $since', 'accountTag = 1'))).toThrow(/tenancy/);
+    expect(() => checkQueryShape(q.replace(' WHERE timestamp >= $since', ' WHERE blob1 = 1'))).toThrow(/time bound/);
   });
 
   it('is built from the same blobs and double that recordEvents writes', async () => {
@@ -212,9 +217,27 @@ describe('counts query', () => {
     await recordEvents(post('/api/event', { counts: { 'tab:plan': 2 } }), usage, undefined, new Date('2026-11-27T12:00:00Z'));
     expect(points[0].blobs).toEqual(['tab', 'plan', '2026-11-27']); // blob1 event, blob2 detail, blob3 day
     expect(points[0].doubles).toEqual([2]); // double1 count
-    for (const col of ['blob3 AS d', 'blob1 AS ev', 'blob2 AS dt', 'SUM(double1) AS n']) expect(COUNTS_QUERY).toContain(col);
-    expect(COUNTS_QUERY).toContain('FROM events.analyticsEngine."card_to_use_usage"');
+    for (const q of COUNTS_QUERIES) {
+      expect(q).toContain('SELECT blob1, blob2, blob3, SUM(double1) AS n');
+      expect(q).toContain('FROM events.analyticsEngine."card_to_use_usage"');
+    }
     expect(await readCounts(sql, new Date('2026-11-01T00:00:00Z'))).toEqual([{ day: '2026-11-27', key: 'tab:plan', n: 2 }]);
+  });
+
+  it('falls back to the next query when the API refuses one, and reports every error if all fail', async () => {
+    const rows = [{ blob1: 'upload', blob2: '', blob3: '2026-11-27', n: '3' }];
+    const asked: string[] = [];
+    const picky: AnalyticsSQL = {
+      async query<T>({ query }: { query: string }) {
+        asked.push(query);
+        if (!query.includes('ORDER BY')) throw new Error('first shape refused');
+        return { data: rows as T[] };
+      },
+    };
+    expect(await readCounts(picky, new Date('2026-11-01T00:00:00Z'))).toEqual([{ day: '2026-11-27', key: 'upload:', n: 3 }]);
+    expect(asked).toEqual([...COUNTS_QUERIES]);
+    const refusing: AnalyticsSQL = { query: async () => { throw new Error('nope'); } };
+    await expect(readCounts(refusing, new Date())).rejects.toThrow('nope | nope');
   });
 });
 
