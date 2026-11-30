@@ -1,12 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { checkedOn, libraryCards, programs } from '../core/catalog';
-import { combineFiles, missingColumns, monthsCovered, readTable, toTransactions, type ColumnMap, type ParsedFile } from '../core/parse';
-import { buildPlan, earnedWith, yearlySpendByGroup } from '../core/recommend';
-import { isFeed, localQuarter, offerFor, quarterLabel, staleness, type RotatingFeed } from '../core/rotating';
-import bundledRotating from '../data/rotating.json';
+import { useEffect, useRef, useState } from 'react';
+import { checkedOn } from '../core/catalog';
+import { missingColumns, readTable, type ColumnMap } from '../core/parse';
 import type { Card, CategoryId, PointMode } from '../core/types';
-import { BRANDS, CATEGORY_LABELS, categorize, withoutMerchants } from '../core/categories';
-import { applyChoices, type Choices } from '../core/choices';
+import { BRANDS, CATEGORY_LABELS } from '../core/categories';
+import { type Choices } from '../core/choices';
 import { MODE_TEXT, usd } from './format';
 import { PointsToggle } from './pointsToggle';
 import { forget, recall, recallPoints, remember, rememberPoints } from './memory';
@@ -22,6 +19,9 @@ import { Feedback } from './feedback';
 import { SAMPLE_HELD, sampleTable } from './sample';
 import { CardPicker, ColumnsView, Mini, MerchantsView, PlanView, RatesChecked, StackNote, ThisQuarter, WalletView } from './views';
 import { fullName } from './format';
+import { useAnalysis, tickKey } from './useAnalysis';
+import { useRotatingFeed } from './useRotatingFeed';
+import { statementFrom, type Statement } from './statements';
 
 type Page = 'home' | 'plan' | 'cards';
 type Tab = 'plan' | 'suggest' | 'wallet' | 'merchants' | 'columns';
@@ -36,23 +36,8 @@ const TABS: [Tab, string][] = [
 const SAMPLE = readTable(sampleTable());
 const EMPTY = readTable([['Date', 'Description', 'Amount']]);
 const SAVED = recall();
-const QUARTER = localQuarter();
-/** Saved ticks are kept per quarter ("discover-it@2026-Q4") so last quarter's choices don't carry over. */
-const tickKey = (id: string) => `${id}@${QUARTER}`;
 
 type Source = 'none' | 'sample' | 'file';
-
-/** One statement the person added: its rows, and the column choices made for it. */
-interface Statement {
-  id: string;
-  name: string;
-  file: ParsedFile;
-  cols: ColumnMap;
-  negative: boolean;
-}
-let nextId = 0;
-const statementFrom = (name: string, file: ParsedFile): Statement => ({ id: `f${nextId++}`, name, file, cols: file.columns, negative: file.purchasesNegative });
-
 
 export function App() {
   // Transactions live in memory only and are never sent anywhere. Card choices, merchant fixes and settings
@@ -106,31 +91,8 @@ export function App() {
   const [readError, setReadError] = useState('');
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
-  const [feed, setFeed] = useState<RotatingFeed>(bundledRotating as RotatingFeed);
+  const feed = useRotatingFeed();
 
-  // This quarter's rotating categories, crawled from the issuers' sites by the Worker's daily job.
-  // Nothing is sent; if the request fails (or in `npm run dev`) the copy bundled with the app is used.
-  useEffect(() => {
-    let live = true;
-    fetch('/api/rotating', { headers: { Accept: 'application/json' } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((f: unknown) => { if (live && isFeed(f)) setFeed(f); })
-      .catch(() => {});
-    return () => { live = false; };
-  }, []);
-
-  const allCards = useMemo(
-    () =>
-      [...libraryCards, ...custom].map((c) => {
-        if (!c.rotating) return c;
-        const offer = offerFor(feed, c.id, QUARTER);
-        // Your own ticks for this quarter win, then the issuer's list, then older ticks saved before quarters were tracked.
-        const categories = rotating[tickKey(c.id)] ?? offer?.categories ?? rotating[c.id] ?? c.rotating.categories;
-        const stale = rotating[tickKey(c.id)] ? undefined : staleness(feed, c.id, QUARTER);
-        return { ...c, rotating: { ...c.rotating, categories, offer, stale, quarter: quarterLabel(QUARTER) } };
-      }),
-    [custom, rotating, feed],
-  );
   // The statement shown on File columns and in the column questions: the first one still missing a column, else the picked one.
   const current = statements.find((s) => missingColumns(s.cols).length) ?? statements.find((s) => s.id === activeId) ?? statements[0];
   const file = current?.file ?? EMPTY;
@@ -141,46 +103,9 @@ export function App() {
   const setCols = (c: ColumnMap) => editCurrent({ cols: c });
   const setNegative = (v: boolean) => editCurrent({ negative: v });
   const missing = missingColumns(cols);
-  const perFile = useMemo(() => statements.map((s) => toTransactions(s.file, s.cols, s.negative)), [statements]);
-  const combined = useMemo(() => combineFiles(perFile), [perFile]);
-  const allTransactions = combined.transactions;
-  const fileRows = statements.map((s, i) => ({ id: s.id, name: s.name, purchases: perFile[i] ?? [], needsColumns: missingColumns(s.cols).length > 0 }));
-  // Merchants removed in the merchant table are left out of every total. The period still counts all of the file.
-  const transactions = useMemo(() => withoutMerchants(allTransactions, removed), [allTransactions, removed]);
-  // Spend by category, so a card that picks your top category itself (Citi Custom Cash) can be modeled.
-  const spendByCat = useMemo(() => {
-    const out: Partial<Record<CategoryId, number>> = {};
-    for (const t of transactions) {
-      const c = categorize(t.description, t.bankCategory, overrides);
-      out[c] = (out[c] ?? 0) + t.amount;
-    }
-    return out;
-  }, [transactions, overrides]);
-  const heldCards = useMemo(
-    () =>
-      held
-        .map((id) => allCards.find((c) => c.id === id))
-        .filter((c): c is Card => !!c)
-        .map((c) => applyChoices(c, choices[c.id], spendByCat)),
-    [held, allCards, choices, spendByCat],
-  );
-  const months = monthsOverride ?? monthsCovered(allTransactions);
-  const yearlySpend = useMemo(() => yearlySpendByGroup(transactions, months, overrides), [transactions, months, overrides]);
-  const plan = useMemo(
-    () => buildPlan({ transactions, months, held: heldCards, programs, mode, overrides, cardLabels }),
-    [transactions, months, heldCards, mode, overrides, cardLabels],
-  );
-  // The same plan at the other point value, so the headline can say what it would be either way.
-  const otherMode: PointMode = mode === 'cash' ? 'best' : 'cash';
-  const otherPlan = useMemo(
-    () => buildPlan({ transactions, months, held: heldCards, programs, mode: otherMode, overrides, cardLabels }),
-    [transactions, months, heldCards, otherMode, overrides, cardLabels],
-  );
-  // What each held card adds over the rest of the wallet. My cards and the annual-fee check both judge fees by this.
-  const adds = useMemo(() => {
-    const all = earnedWith(yearlySpend, heldCards, programs, mode).total;
-    return new Map(heldCards.map((c) => [c.id, all - earnedWith(yearlySpend, heldCards.filter((h) => h.id !== c.id), programs, mode).total]));
-  }, [yearlySpend, heldCards, mode]);
+  const { allCards, combined, allTransactions, fileRows, transactions, heldCards, months, yearlySpend, plan, otherMode, otherPlan, adds } = useAnalysis({
+    statements, held, custom, rotating, choices, overrides, removed, cardLabels, mode, monthsOverride, feed,
+  });
 
   // Remember choices once the person has made one. The sample's cards are never saved.
   useEffect(() => {
