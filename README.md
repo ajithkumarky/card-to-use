@@ -40,6 +40,19 @@ Every push to `main` deploys, and pull requests get preview URLs.
 
 **Option B: from your machine.** `npx wrangler login`, then `npm run deploy`.
 
+## End-to-end tests against the live site
+
+`e2e/` holds a [Playwright](https://playwright.dev) suite that drives a *deployed* copy of the site in a real browser (desktop Chrome, plus a phone-sized run of one test). It covers Home and the store lookup, the "Show rewards as" toggle, My cards, uploading a `.csv` and `.xlsx` statement, the Guides menu and SEO pages, the feedback form, the security headers and CSP, and that `/api/stats` refuses unauthenticated requests.
+
+```sh
+npm run e2e:install                                  # once: downloads Chromium
+npm run e2e                                          # tests https://cards.kidiyoor.com
+E2E_BASE_URL=http://localhost:8787 npm run e2e       # any other deployment, e.g. a local `wrangler dev`
+npx playwright test --ui                             # step through tests interactively
+```
+
+The tests never write real data: the page's `/api/event` usage counts are blocked and `/api/feedback` is answered by a mock (`e2e/fixtures.ts`), and statements are read in the browser from the sample files in `e2e/fixtures/`. Nothing is sent to production except ordinary GET requests. The `E2E (live site)` GitHub Action (`.github/workflows/e2e.yml`) runs the suite daily and on demand; Cloudflare deploys from Git, so run it by hand after a deploy.
+
 ## Search engines (SEO)
 
 The site is set up to be found in search: a title and description, Open Graph and Twitter preview tags with `public/og-image.png`, a canonical URL, `WebApplication` structured data (JSON-LD), and plain copy inside `#root` in `index.html` that crawlers and link previews read before React replaces it. `public/robots.txt` allows everything except `/api/`, and points to the generated `sitemap.xml`. The Worker also sends `X-Robots-Tag: noindex` on every `/api/*` response, so `/api/stats` stays out of results.

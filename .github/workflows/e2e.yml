@@ -1,0 +1,41 @@
+name: E2E (live site)
+
+# Runs the Playwright suite in e2e/ against the deployed site. The site deploys through Cloudflare's Git
+# integration, so there is no deploy job here to wait for: run it by hand after a deploy (Actions → E2E → Run
+# workflow, optionally with another base URL) or let the daily check catch regressions.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Site to test (blank = https://cards.kidiyoor.com)
+        required: false
+        default: ''
+  schedule:
+    - cron: '30 14 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run e2e:install
+      - run: npm run e2e
+        env:
+          E2E_BASE_URL: ${{ inputs.base_url }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
