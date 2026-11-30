@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  COUNTS_QUERY,
   FEEDBACK_DAILY,
   FEEDBACK_RETAIN_DAYS,
   parseBatch,
   parseFeedback,
   purgeOldUsage,
+  readCounts,
   recordEvents,
   statsPage,
   submitFeedback,
@@ -35,6 +37,33 @@ function fakeKv() {
   return { kv, data };
 }
 
+/**
+ * Rejects what the Analytics SQL API rejects for an Analytics Engine dataset: only timestamp, index1, blobN, doubleN
+ * and _sample_interval are columns, so GROUP BY / ORDER BY can't name a SELECT alias of a plain column (the live
+ * error was "column `day` not found in dataset `events.analyticsEngine`"). It also needs a schema-qualified dataset,
+ * a lower time bound, no tenancy predicate, and a LIMIT with ORDER BY.
+ */
+function checkQueryShape(query: string) {
+  const column = /^(timestamp|index1|_sample_interval|blob([1-9]|1\d|20)|double([1-9]|1\d|20))$/;
+  const m = /^SELECT (.+) FROM (\S+) WHERE (.+?)( GROUP BY (.+?))?( ORDER BY (.+?))? LIMIT \d+$/s.exec(query.trim());
+  if (!m) throw new Error('Input was invalid: unsupported statement');
+  const [, select, table, where, , groupBy, , orderBy] = m;
+  if (!/^events\.analyticsEngine\.("[^"]+"|\w+)$/.test(table)) throw new Error(`Input was invalid: dataset ${table}`);
+  if (/accountTag|zoneTag/.test(where)) throw new Error('Input was invalid: tenancy in a binding query');
+  if (!/timestamp >= \$since/.test(where)) throw new Error('Input was invalid: no lower time bound');
+  const aggregates = new Set<string>();
+  for (const item of select.split(/,(?![^()]*\))/).map((x) => x.trim())) {
+    const [, expr, alias] = /^(.+) AS (\w+)$/.exec(item) ?? [, item, item];
+    const raw = /^\w+\(/.test(expr) ? null : expr;
+    if (raw && !column.test(raw)) throw new Error(`Input was invalid: column \`${raw}\` not found in dataset \`events.analyticsEngine\``);
+    if (!raw) aggregates.add(alias);
+  }
+  for (const list of [groupBy, orderBy]) {
+    for (const part of (list ?? '').split(',').map((x) => x.trim().replace(/ (ASC|DESC)$/, '')).filter(Boolean))
+      if (!column.test(part) && !aggregates.has(part)) throw new Error(`Input was invalid: column \`${part}\` not found in dataset \`events.analyticsEngine\``);
+  }
+}
+
 /** Records data points, and answers SQL by summing them the way the stats query asks. */
 function fakeAnalytics() {
   const points: { indexes?: string[]; blobs?: string[]; doubles?: number[] }[] = [];
@@ -43,6 +72,7 @@ function fakeAnalytics() {
   const sql: AnalyticsSQL = {
     async query<T>({ query }: { query: string }) {
       queries.push(query);
+      checkQueryShape(query);
       const sums = new Map<string, { day: string; event: string; detail: string; n: number }>();
       for (const p of points) {
         const [event, detail, day] = p.blobs!;
@@ -164,6 +194,27 @@ describe('feedback', () => {
     const codes = [];
     for (let i = 0; i < 5; i++) codes.push((await submitFeedback(post('/api/feedback', form()), kv, rl)).status);
     expect(codes).toEqual([200, 200, 200, 429, 429]);
+  });
+});
+
+describe('counts query', () => {
+  it('only uses columns an Analytics Engine dataset has', () => {
+    expect(() => checkQueryShape(COUNTS_QUERY)).not.toThrow();
+    // The query that failed live, and a few other shapes the API refuses.
+    expect(() => checkQueryShape(COUNTS_QUERY.replace('ORDER BY blob3', 'ORDER BY day'))).toThrow(/column `day` not found/);
+    expect(() => checkQueryShape(COUNTS_QUERY.replace('GROUP BY blob3', 'GROUP BY day'))).toThrow(/column `day` not found/);
+    expect(() => checkQueryShape(COUNTS_QUERY.replace('blob1 AS event', 'event'))).toThrow(/column `event` not found/);
+    expect(() => checkQueryShape(COUNTS_QUERY.replace('timestamp >= $since', 'accountTag = 1'))).toThrow(/tenancy/);
+  });
+
+  it('is built from the same blobs and double that recordEvents writes', async () => {
+    const { usage, sql, points } = fakeAnalytics();
+    await recordEvents(post('/api/event', { counts: { 'tab:plan': 2 } }), usage, undefined, new Date('2026-11-27T12:00:00Z'));
+    expect(points[0].blobs).toEqual(['tab', 'plan', '2026-11-27']); // blob1 event, blob2 detail, blob3 day
+    expect(points[0].doubles).toEqual([2]); // double1 count
+    for (const col of ['blob3 AS day', 'blob1 AS event', 'blob2 AS detail', 'SUM(double1) AS n']) expect(COUNTS_QUERY).toContain(col);
+    expect(COUNTS_QUERY).toContain('FROM events.analyticsEngine."card_to_use_usage"');
+    expect(await readCounts(sql, new Date('2026-11-01T00:00:00Z'))).toEqual([{ day: '2026-11-27', key: 'tab:plan', n: 2 }]);
   });
 });
 
