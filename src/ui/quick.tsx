@@ -39,6 +39,10 @@ function why(p: PurchasePick, cat: CategoryId, brand?: BrandId): string {
 
 interface QuickProps {
   held: Card[];
+  /** Every card in the catalog: ranked when no cards are saved yet. */
+  all: Card[];
+  /** Show the card picker in place of the lookup. */
+  picking: boolean;
   mode: PointMode;
   onMode: (m: PointMode) => void;
   overrides: Record<string, CategoryId>;
@@ -46,8 +50,11 @@ interface QuickProps {
 }
 
 /** "Look up a store": type where you're about to pay and see which of your cards earns most there. No file needed. */
-export function QuickPick({ held, mode, onMode, overrides, picker }: QuickProps) {
-  const [merchant, setMerchant] = useState('');
+export function QuickPick({ held, all, picking, mode, onMode, overrides, picker }: QuickProps) {
+  // The home page search hands off here as #use?q=Costco.
+  const [merchant, setMerchant] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q') ?? '');
+  const saved = held.length > 0;
+  const pool = saved ? held : all;
   const [chosen, setChosen] = useState<CategoryId | null>(null);
   const [changing, setChanging] = useState(false);
   const typed = merchant.trim();
@@ -55,8 +62,9 @@ export function QuickPick({ held, mode, onMode, overrides, picker }: QuickProps)
   const cat = chosen ?? guessed;
   const brand = typed && cat ? brandOf(typed, cat) : undefined;
   const known = typed ? findMerchant(typed) : undefined;
-  const ranked = cat && held.length ? rankForPurchase(held, cat, brand, programs, mode, known?.accepts) : [];
-  const [best, ...rest] = ranked;
+  const ranked = cat ? rankForPurchase(pool, cat, brand, programs, mode, known?.accepts) : [];
+  const [best, ...restAll] = ranked;
+  const rest = saved ? restAll : restAll.slice(0, 3);
   const unsure = !!typed && !chosen && guessed === 'other' && !known;
   // Counts a lookup once an answer has stayed on screen for a moment, so typing doesn't count every letter.
   // Only the fact that a lookup ran is sent, never what was typed or which card won.
@@ -67,7 +75,7 @@ export function QuickPick({ held, mode, onMode, overrides, picker }: QuickProps)
     return () => window.clearTimeout(t);
   }, [answerKey]);
 
-  if (!held.length)
+  if (picking)
     return (
       <section>
         <p className="sub">Pick your cards once. They’re remembered in this browser, so next time this page opens straight to the answer.</p>
@@ -135,13 +143,13 @@ export function QuickPick({ held, mode, onMode, overrides, picker }: QuickProps)
           </div>
         </>
       )}
-      {best && held.filter((c) => c.rotating?.stale).map((c) => <StaleNotice key={c.id} card={c} />)}
+      {best && saved && held.filter((c) => c.rotating?.stale).map((c) => <StaleNotice key={c.id} card={c} />)}
       {best && (
         <div className="answer" aria-live="polite">
           <div className="answer-card">
             <CardArt card={best.card} />
             <div>
-              <p className="eyebrow">Use</p>
+              <p className="eyebrow">{saved ? 'Use' : 'Best card'}</p>
               <h2>{best.card.name}</h2>
               <p className="answer-rate">{rateText(best.card, best.rate, programs, mode)}</p>
               <p className="note">{best.accepted === false ? `${known!.name} doesn’t take any of your cards’ networks.` : why(best, cat!, brand)}</p>
@@ -160,6 +168,11 @@ export function QuickPick({ held, mode, onMode, overrides, picker }: QuickProps)
                 </li>
               ))}
             </ol>
+          )}
+          {!saved && (
+            <p className="note">
+              This is the best of about {all.length} cards, whether you hold them or not. <a href="#cards">Pick your cards</a> to see which of yours is best.
+            </p>
           )}
           <p className="note guide-link">
             Thinking of a new card? See the <a href={`/best/${CATEGORY_SLUGS[cat!]}`}>best cards for {CATEGORY_LABELS[cat!].toLowerCase()}</a> across every

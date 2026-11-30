@@ -1,11 +1,10 @@
-import { useEffect, useState, type DragEvent, type ReactNode } from 'react';
+import { useState, type DragEvent, type ReactNode } from 'react';
 import { BRANDS, CATEGORY_LABELS, brandOf, categorize } from '../core/categories';
 import { findMerchant, MERCHANTS, type Merchant } from '../core/merchants';
 import type { CategoryId } from '../core/types';
-import { CATEGORY_SLUGS, rank, type Ranked } from '../seo/pages';
-import { CardArt, Mini } from './views';
+import { rank, type Ranked } from '../seo/pages';
+import { CardArt } from './views';
 import { GuideTiles } from './guides';
-import { track } from './usage';
 
 /** Store suggestions for the hero box: the merchant directory plus the brands that carry a card bonus. */
 const IDEAS = [...new Set([...MERCHANTS.map((m) => m.name), ...Object.values(BRANDS).map((b) => b.name.split(',')[0])])].sort((a, b) => a.localeCompare(b));
@@ -83,22 +82,16 @@ const STEP_ICONS = {
 
 /* ---------- Shared pieces ---------- */
 
-function useLookup(initial: string) {
-  const [q, setQ] = useState('');
-  const shown = lookupAnywhere(q) ?? lookupAnywhere(initial)!;
-  // Counts that a hero lookup ran, after the answer has stayed up a moment. Never what was typed.
-  const key = q.trim() ? `${shown.name}|${shown.cat}` : '';
-  useEffect(() => {
-    if (!key) return;
-    const t = window.setTimeout(() => track({ event: 'lookup' }), 1500);
-    return () => window.clearTimeout(t);
-  }, [key]);
-  return { q, setQ, shown, typed: !!q.trim() };
-}
+/** Hands a store off to "Look up a store", the one place a store is answered. */
+const goLookup = (store: string) => {
+  const t = store.trim();
+  window.location.hash = t ? `#use?q=${encodeURIComponent(t)}` : '#use';
+};
 
-function SearchBox({ q, setQ }: { q: string; setQ: (v: string) => void }) {
+function SearchBox() {
+  const [q, setQ] = useState('');
   return (
-    <div className="hero-search">
+    <form className="hero-search" onSubmit={(e) => { e.preventDefault(); goLookup(q); }}>
       <label htmlFor="hero-q">Where are you paying?</label>
       <div className="hero-input">
         {svg(<><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>, 22)}
@@ -112,15 +105,16 @@ function SearchBox({ q, setQ }: { q: string; setQ: (v: string) => void }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
+        <button className="btn" type="submit">Find my card</button>
       </div>
       <datalist id="hero-ideas">{IDEAS.map((s) => <option key={s} value={s} />)}</datalist>
       <div className="hero-try" role="group" aria-label="Examples">
         <span>Try</span>
         {EXAMPLES.map((s) => (
-          <button key={s} type="button" className="pill" aria-pressed={q === s} onClick={() => setQ(s)}>{s}</button>
+          <button key={s} type="button" className="pill" onClick={() => goLookup(s)}>{s}</button>
         ))}
       </div>
-    </div>
+    </form>
   );
 }
 
@@ -169,34 +163,24 @@ function Steps({ onPick, onFile, onSample, onDropFile }: LandingProps) {
 
 /* ---------- Hero: centered search over a strip of example answers ---------- */
 
-function ProofTile({ l, big }: { l: Lookup; big?: boolean }) {
+function ProofTile({ l }: { l: Lookup }) {
   const best = l.top[0];
   return (
-    <div className={`proof${big ? ' big' : ''}`}>
+    <a className="proof" href={`#use?q=${encodeURIComponent(l.name)}`}>
       <div className="proof-store">
-        <span className="store-ic"><StoreIcon cat={l.cat} size={big ? 24 : 20} /></span>
+        <span className="store-ic"><StoreIcon cat={l.cat} size={20} /></span>
         <span><b>{l.name}</b><small>{CATEGORY_LABELS[l.cat]}</small></span>
       </div>
       <div className="proof-card"><CardArt card={best.card} /></div>
       <p className="proof-rate"><b>{pct(best.cents)} back</b><span>{best.card.name}</span></p>
-      {big && l.unsure && <p className="note">Not sure what kind of place this is, so this is the best card for everyday spending.</p>}
-      {big && l.top.length > 1 && (
-        <ol className="proof-also">
-          {l.top.slice(1).map((p) => (
-            <li key={p.card.id}><Mini card={p.card} /><span>{p.card.name}</span><em>{pct(p.cents)}</em></li>
-          ))}
-        </ol>
-      )}
-      {big && <a className="proof-more" href={`/best/${CATEGORY_SLUGS[l.cat]}`}>Full ranking for {CATEGORY_LABELS[l.cat].toLowerCase()}</a>}
-    </div>
+    </a>
   );
 }
 
 const STRIP = ['Costco', 'Starbucks', 'Uber'].map((s) => lookupAnywhere(s)!).filter(Boolean);
 
-/** The first-visit home page: a live store lookup across all cards, then how it works and the guides. */
+/** Home: a store search that hands off to Look up a store, examples of the answers, how it works and the guides. */
 export function Landing(props: LandingProps) {
-  const { q, setQ, shown, typed } = useLookup('Costco');
   return (
     <>
       <header className="band top lhero lb">
@@ -205,13 +189,13 @@ export function Landing(props: LandingProps) {
             <img className="lb-logo" src="/logo.svg" alt="" width="56" height="56" />
             <h1>Use the right card, every time</h1>
             <p className="lede">Type where you’re paying and see which credit card earns the most there. Free, no sign-up, and nothing leaves your browser.</p>
-            <SearchBox q={q} setQ={setQ} />
+            <SearchBox />
           </div>
-          <div className="lb-strip" aria-live="polite">
-            {typed ? <ProofTile l={shown} big /> : STRIP.map((l) => <ProofTile key={l.name} l={l} />)}
+          <div className="lb-strip">
+            {STRIP.map((l) => <ProofTile key={l.name} l={l} />)}
           </div>
           <p className="note lb-caption">
-            {typed ? 'Top cards out of about 80, whether you hold them or not.' : 'Top card out of about 80 at each place.'} <button className="linkish" onClick={props.onPick}>Pick your cards</button> to rank just the ones you hold.
+            Top card out of about 80 at each place. <button className="linkish" onClick={props.onPick}>Pick your cards</button> to rank just the ones you hold.
           </p>
         </div>
       </header>
