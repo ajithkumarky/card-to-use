@@ -1,5 +1,5 @@
 import type { Choices } from '../core/choices';
-import { CATEGORY_IDS, type Card, type CategoryId, type PointMode } from '../core/types';
+import { CATEGORY_IDS, PROGRAM_IDS, type Card, type CategoryId, type PointMode, type ProgramId } from '../core/types';
 
 /**
  * What the app remembers in this browser between visits: the cards you hold, cards you added yourself,
@@ -26,6 +26,33 @@ const asMode = (v: unknown): PointMode => (v === 'cash' || v === 'both' ? v : 'b
 const isCategory = (c: unknown): c is CategoryId => CATEGORY_IDS.includes(c as CategoryId);
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
+const num = (v: unknown, max = 1e6): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max;
+const str = (v: unknown, max = 200): v is string => typeof v === 'string' && v.length > 0 && v.length <= max;
+
+/**
+ * Rebuilds a custom card from what was saved, keeping only the fields the "Add a card" form makes and checking each one,
+ * so a damaged or hand-edited entry can't put odd values (a non-numeric rate, a long string) on screen. Null when unusable.
+ */
+function asCustomCard(c: unknown): Card | null {
+  if (!isObject(c) || c.custom !== true || !str(c.id, 60) || !str(c.name) || !num(c.annualFee) || !num(c.base, 100)) return null;
+  if (!PROGRAM_IDS.includes(c.program as ProgramId) || !isObject(c.rates)) return null;
+  const rates: Card['rates'] = {};
+  for (const [k, v] of Object.entries(c.rates)) if (isCategory(k) && isObject(v) && num(v.rate, 100)) rates[k] = { rate: v.rate };
+  return {
+    id: c.id,
+    name: c.name,
+    issuer: str(c.issuer) ? c.issuer : 'Custom card',
+    annualFee: c.annualFee,
+    apr: str(c.apr) ? c.apr : 'Not entered',
+    program: c.program as ProgramId,
+    base: c.base,
+    rates,
+    color: typeof c.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(c.color) ? c.color : '#5b6b7f',
+    aliases: Array.isArray(c.aliases) ? c.aliases.filter((a): a is string => str(a)) : [],
+    custom: true,
+  };
+}
+
 /** Reads saved choices, or null if there are none or storage is blocked. Anything malformed is dropped. */
 export function recall(): Memory | null {
   try {
@@ -34,7 +61,7 @@ export function recall(): Memory | null {
     const m: unknown = JSON.parse(raw);
     if (!isObject(m)) return null;
     const held = Array.isArray(m.held) ? m.held.filter((x): x is string => typeof x === 'string') : [];
-    const custom = Array.isArray(m.custom) ? (m.custom.filter((c) => isObject(c) && typeof c.id === 'string' && c.custom === true) as unknown as Card[]) : [];
+    const custom = Array.isArray(m.custom) ? m.custom.map(asCustomCard).filter((c): c is Card => !!c) : [];
     const rotating: Record<string, CategoryId[]> = {};
     if (isObject(m.rotating))
       for (const [k, v] of Object.entries(m.rotating)) if (Array.isArray(v)) rotating[k] = v.filter(isCategory);

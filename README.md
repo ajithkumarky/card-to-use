@@ -93,6 +93,13 @@ These pages must load without signing in, so they need a Bypass rule. In the Zer
 
 The owner sees anonymous counts and the feedback messages at **`/api/stats`** (`worker/usage.ts`, `src/ui/usage.ts`, `src/ui/feedback.tsx`). Keep Cloudflare Access on that path (Application domain `cards.kidiyoor.com`, path `api/stats`; `/api/stats/` with a trailing slash is served the same way, and the Worker answers 404 unless Access signed the owner in); the Worker also checks the Access email against `STATS_OWNER` and answers 404 to anyone else.
 
+**Verifying the Access login token (required).** The Worker no longer trusts the `Cf-Access-Authenticated-User-Email` header on its own: it verifies the signed `Cf-Access-Jwt-Assertion` token, so a request with made-up headers is refused even if the Access application on `api/stats` is ever removed or mis-pathed. It needs two secrets, and until both are set `/api/stats` answers 404 for everyone:
+
+1. **Team domain:** Zero Trust dashboard → Settings → Custom pages → *Team domain*, like `myteam.cloudflareaccess.com`. Run `npx wrangler secret put ACCESS_TEAM_DOMAIN` and paste it.
+2. **AUD tag:** Zero Trust → Access controls → Applications → open the TapRight application (the one covering `api/stats`) → Edit → Overview → *Application Audience (AUD) Tag*. Run `npx wrangler secret put ACCESS_AUD` and paste it. (If you have separate applications for the site and for `api/stats`, use the one that covers `api/stats`.)
+
+Secrets stay set across deploys. Set them before the deploy that contains this change, or the stats page is unavailable until you do.
+
 **Counts**
 
 - **Recorded:** for each UTC day, how many times each event from a fixed list happened: a visit (the first page load of the visitor's local day in a browser, marked new or returning), a page opened (which one), a spending-analysis tab viewed (which one), a file uploaded, sample data loaded, a store lookup run, cards saved, Forget me used, or feedback sent.

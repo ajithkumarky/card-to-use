@@ -18,6 +18,18 @@ afterEach(() => {
 });
 
 describe('memory', () => {
+  it('rebuilds saved custom cards and drops ones with odd values', () => {
+    const data = fakeStorage();
+    const good = { id: 'custom-1', name: 'My card', issuer: 'Custom card', annualFee: 95, apr: 'Not entered', program: 'cash', base: 1.5, rates: { dining: { rate: 3 } }, color: '#0b7a75', aliases: ['my card'], custom: true };
+    data.set('card-to-use:v1', JSON.stringify({ custom: [good, { ...good, id: 'custom-2', rates: { dining: { rate: 'lots' }, bogus: { rate: 2 } }, extra: '<img onerror=x>' }, { ...good, id: 'custom-3', program: 'nope' }, { ...good, id: 'custom-4', color: 'url(x)' }, { id: 'z', custom: true }] }));
+    const got = recall()!.custom;
+    expect(got.map((c) => c.id)).toEqual(['custom-1', 'custom-2', 'custom-4']);
+    expect(got[0]).toEqual(good);
+    expect(got[1].rates).toEqual({});
+    expect(got[1]).not.toHaveProperty('extra');
+    expect(got[2].color).toBe('#5b6b7f');
+  });
+
   it('returns nothing when storage is unavailable', () => {
     expect(recall()).toBeNull();
     expect(() => remember({ held: [], custom: [], rotating: {}, choices: {}, overrides: {}, removed: [], mode: 'best' })).not.toThrow();

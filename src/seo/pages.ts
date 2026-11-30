@@ -8,6 +8,7 @@
  * so that page is current the day an issuer announces. Pages are plain HTML and CSS with no scripts,
  * and use the CSP-safe stylesheet at /seo/pages.css.
  */
+import { esc } from '../core/html';
 import { catalog, checkedOn, libraryCards, programs } from '../core/catalog';
 import { BRANDS, CATEGORY_LABELS, brandOf } from '../core/categories';
 import { isBusinessCard } from '../core/advisor';
@@ -24,7 +25,6 @@ const TOP = 10;
 
 // ---- Small helpers ----
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 export const slugify = (s: string) =>
   s.toLowerCase().replace(/&/g, ' and ').replace(/\+/g, ' plus ').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -195,6 +195,7 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 <meta name="theme-color" content="#d9774b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/seo/nav.css">
 <link rel="stylesheet" href="/seo/pages.css">${filter ? '\n<script src="/seo/filter.js" defer></script>' : ''}${points ? '\n<script src="/seo/points.js"></script>' : ''}
 <meta property="og:type" content="article">

@@ -3,7 +3,6 @@
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(outfit-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(inter-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(inter-latin-600-normal.woff2) format("woff2")}
-:root{color-scheme:light;--bg:#ffffff;--ink:#13203a;--mut:#4d5a6c;--band:#edf1f7;--line:#dce3ed;--acc:#d9774b}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--band);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
 header{padding:18px max(5vw,16px)}

@@ -1,0 +1,2 @@
+/* The palette every page shares (Slate: cool blue-gray band, white ground, navy ink, terracotta accent). Linked before each page's own stylesheet. */
+:root{color-scheme:light;--bg:#ffffff;--ink:#13203a;--mut:#4d5a6c;--band:#edf1f7;--line:#dce3ed;--acc:#d9774b}

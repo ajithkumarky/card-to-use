@@ -24,6 +24,7 @@ import {
   type SourceStatus,
 } from '../src/core/rotating';
 import { purgeOldUsage, recordEvents, statsPage, submitFeedback, type AnalyticsSQL, type KVStore, type RateLimiter, type UsageDataset } from './usage';
+import { accessVerifier } from './access';
 import { rotatingPage } from '../src/seo/pages';
 
 interface Env {
@@ -38,6 +39,9 @@ interface Env {
   FEEDBACK_LIMIT?: RateLimiter;
   /** Comma-separated emails allowed to open /api/stats. Set with `npx wrangler secret put STATS_OWNER`. */
   STATS_OWNER?: string;
+  /** Cloudflare Access team domain and the application's AUD tag, used to verify the login token on /api/stats (worker/access.ts). */
+  ACCESS_TEAM_DOMAIN?: string;
+  ACCESS_AUD?: string;
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
 interface Ctx {
@@ -122,6 +126,9 @@ export default {
       const res = await api(request, env, url);
       const out = new Response(res.body, res);
       out.headers.set('X-Robots-Tag', 'noindex, nofollow');
+      // public/_headers doesn't cover Worker responses, so the API sends these itself.
+      out.headers.set('X-Content-Type-Options', 'nosniff');
+      out.headers.set('Strict-Transport-Security', 'max-age=31536000');
       return out;
     }
     if (url.pathname === '/rotating-categories' && request.method === 'GET') {
@@ -134,6 +141,7 @@ export default {
           'Content-Security-Policy': "default-src 'self'; script-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'",
           'Referrer-Policy': 'no-referrer',
           'X-Content-Type-Options': 'nosniff',
+          'Strict-Transport-Security': 'max-age=31536000',
         },
       });
     }
@@ -158,6 +166,6 @@ async function api(request: Request, env: Env, url: URL): Promise<Response> {
   }
   if (path === '/api/event' && request.method === 'POST') return recordEvents(request, env.USAGE, env.EVENT_LIMIT);
   if (path === '/api/feedback' && request.method === 'POST') return submitFeedback(request, env.ROTATING, env.FEEDBACK_LIMIT);
-  if (path === '/api/stats' && request.method === 'GET') return statsPage(request, { sql: env.ANALYTICS_SQL, kv: env.ROTATING }, env.STATS_OWNER);
+  if (path === '/api/stats' && request.method === 'GET') return statsPage(request, { sql: env.ANALYTICS_SQL, kv: env.ROTATING }, env.STATS_OWNER, accessVerifier({ teamDomain: env.ACCESS_TEAM_DOMAIN, aud: env.ACCESS_AUD }));
   return env.ASSETS.fetch(request);
 }
