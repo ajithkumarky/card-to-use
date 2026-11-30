@@ -91,7 +91,7 @@ These pages must load without signing in, so they need a Bypass rule. In the Zer
 
 ## Usage stats and feedback
 
-The owner sees anonymous counts and the feedback messages at **`/api/stats`** (`worker/usage.ts`, `src/ui/usage.ts`, `src/ui/feedback.tsx`). Keep Cloudflare Access on that path (Application domain `cards.kidiyoor.com`, path `api/stats`); the Worker also checks the Access email against `STATS_OWNER` and answers 404 to anyone else.
+The owner sees anonymous counts and the feedback messages at **`/api/stats`** (`worker/usage.ts`, `src/ui/usage.ts`, `src/ui/feedback.tsx`). Keep Cloudflare Access on that path (Application domain `cards.kidiyoor.com`, path `api/stats`; `/api/stats/` with a trailing slash is served the same way, and the Worker answers 404 unless Access signed the owner in); the Worker also checks the Access email against `STATS_OWNER` and answers 404 to anyone else.
 
 **Counts**
 

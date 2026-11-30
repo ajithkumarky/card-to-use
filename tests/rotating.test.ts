@@ -173,6 +173,21 @@ describe('worker', () => {
     expect(await (await worker.fetch(new Request('https://cards.example/'), env)).text()).toBe('asset');
   });
 
+  it('serves /api/stats and /api/stats/ the same way, only to the owner, and never as the app page', async () => {
+    const env = { ROTATING: kv(), STATS_OWNER: 'owner@example.com', ASSETS: { fetch: async () => new Response('<html>app</html>') } };
+    const owner = { 'Cf-Access-Authenticated-User-Email': 'owner@example.com', 'Cf-Access-Jwt-Assertion': 'x' };
+    for (const path of ['/api/stats', '/api/stats/', '/api/stats//']) {
+      const ok = await worker.fetch(new Request(`https://cards.example${path}`, { headers: owner }), env);
+      expect(ok.status).toBe(200);
+      expect(await ok.text()).toContain('Usage, last 30 days');
+      expect(ok.headers.get('x-robots-tag')).toMatch(/noindex/);
+      const other = await worker.fetch(new Request(`https://cards.example${path}`), env);
+      expect(other.status).toBe(404);
+      expect(await other.text()).not.toContain('app');
+    }
+    expect((await worker.fetch(new Request('https://cards.example/api/rotating/'), env)).status).toBe(200);
+  });
+
   it('keeps earlier data and records the error when an issuer page changes', async () => {
     vi.stubGlobal('fetch', async (url: string) =>
       url.includes('discover.com') ? new Response('<html>Oops</html>', { status: 200 }) : new Response('', { status: 503 }),

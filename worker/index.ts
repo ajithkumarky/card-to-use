@@ -152,13 +152,15 @@ export default {
 
 /** Every /api/* route. Anything else under /api/ falls through to the static files. */
 async function api(request: Request, env: Env, url: URL): Promise<Response> {
-  if (url.pathname === '/api/rotating' && request.method === 'GET') {
+  // "/api/stats/" must behave like "/api/stats": a trailing slash is the first thing people type or paste.
+  const path = url.pathname.replace(/\/+$/, '');
+  if (path === '/api/rotating' && request.method === 'GET') {
     return new Response(JSON.stringify(await readFeed(env)), {
       headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, max-age=3600' },
     });
   }
-  if (url.pathname === '/api/event' && request.method === 'POST') return recordEvents(request, env.USAGE, env.EVENT_LIMIT);
-  if (url.pathname === '/api/feedback' && request.method === 'POST') return submitFeedback(request, env.ROTATING, env.FEEDBACK_LIMIT);
-  if (url.pathname === '/api/stats' && request.method === 'GET') return statsPage(request, { sql: env.ANALYTICS_SQL, kv: env.ROTATING }, env.STATS_OWNER);
+  if (path === '/api/event' && request.method === 'POST') return recordEvents(request, env.USAGE, env.EVENT_LIMIT);
+  if (path === '/api/feedback' && request.method === 'POST') return submitFeedback(request, env.ROTATING, env.FEEDBACK_LIMIT);
+  if (path === '/api/stats' && request.method === 'GET') return statsPage(request, { sql: env.ANALYTICS_SQL, kv: env.ROTATING }, env.STATS_OWNER);
   return env.ASSETS.fetch(request);
 }
