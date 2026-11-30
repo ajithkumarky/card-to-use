@@ -14,6 +14,7 @@ import { isBusinessCard } from '../core/advisor';
 import { applyChoices } from '../core/choices';
 import { MERCHANTS, type Merchant } from '../core/merchants';
 import { officialSite } from '../core/issuers';
+import { POINT_HELP, POINT_LABEL } from '../ui/format';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { SOURCES, issuerPage, offerFor, quarterLabel, quarterOf, type RotatingFeed, type RotatingOffer } from '../core/rotating';
 import { CATEGORY_IDS, type Card, type CategoryId, type Network } from '../core/types';
@@ -225,7 +226,7 @@ const cta = (text = 'See which of your own cards wins') =>
  * The point-value choice: best value (the default), cash-out value or both. Hidden until public/seo/points.js runs,
  * since without the script there is nothing to switch.
  */
-const POINTS_TOGGLE = `<div class="pts" data-pts-toggle hidden><span id="pts-label">Value points at</span><div role="group" aria-labelledby="pts-label"><button type="button" data-pts="best" aria-pressed="true" title="Transfer partners and award bookings, about 2¢ a point">Best value</button><button type="button" data-pts="cash" aria-pressed="false" title="Statement credit or cash out, 1¢ a point or less">Cash value</button><button type="button" data-pts="both" aria-pressed="false" title="Ranked by best value, with the cash value beside it">Both</button></div></div>`;
+const POINTS_TOGGLE = `<div class="pts" data-pts-toggle hidden><span id="pts-label">Show rewards as</span><div role="group" aria-labelledby="pts-label"><button type="button" data-pts="best" aria-pressed="true">${POINT_LABEL.best}</button><button type="button" data-pts="cash" aria-pressed="false">${POINT_LABEL.cash}</button><button type="button" data-pts="both" aria-pressed="false">${POINT_LABEL.both}</button></div><button type="button" class="help" aria-expanded="false" aria-label="What’s the difference?" title="${esc(POINT_HELP)}">?</button><p class="note tip" hidden>${esc(POINT_HELP)}</p></div>`;
 
 /** Whether two rankings list different cards in a different order. */
 const differs = (a: Ranked[], b: Ranked[]) => a.map((p) => p.card.id).join() !== b.map((p) => p.card.id).join();

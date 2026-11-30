@@ -7,7 +7,8 @@ import bundledRotating from '../data/rotating.json';
 import type { Card, CategoryId, PointMode } from '../core/types';
 import { BRANDS, CATEGORY_LABELS, categorize, withoutMerchants } from '../core/categories';
 import { applyChoices, type Choices } from '../core/choices';
-import { MODE_OPTION, MODE_TEXT, POINT_MODES, usd } from './format';
+import { MODE_TEXT, usd } from './format';
+import { PointsToggle } from './pointsToggle';
 import { forget, recall, recallPoints, remember, rememberPoints } from './memory';
 import { QuickPick } from './quick';
 import { SuggestionsView } from './suggest';
@@ -481,16 +482,7 @@ export function App() {
                   These figures value points at {MODE_TEXT[mode]}. At {MODE_TEXT[otherMode]} they’d be {usd(otherPlan.total)} ({pct(otherPlan.total)} back)
                   {otherPlan.total - otherPlan.baseline >= 1 ? `, +${usd(otherPlan.total - otherPlan.baseline)} a year` : ''}.
                 </p>
-                <div className="modebar">
-                  <label htmlFor="mode">Value points at</label>
-                  <select id="mode" value={mode} onChange={(e) => setMode(e.target.value as PointMode)}>
-                    {POINT_MODES.map((m) => (
-                      <option key={m} value={m}>
-                        {MODE_OPTION[m]}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <PointsToggle mode={mode} onMode={setMode} />
                 {undated && (
                   <p className="flag" role="alert">
                     <b>⚠ Couldn’t read dates</b> for most purchases, so the app assumed the file covers {months} month{months === 1 ? '' : 's'}. If it covers
