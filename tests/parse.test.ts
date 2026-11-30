@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { brandOf, categorize, merchantKey, withoutMerchants } from '../src/core/categories';
 import { findMerchant, MERCHANTS } from '../src/core/merchants';
-import { missingColumns, monthsCovered, parseAmount, parseDate, readTable, toTransactions } from '../src/core/parse';
+import { combineFiles, missingColumns, monthsCovered, parseAmount, parseDate, readTable, toTransactions } from '../src/core/parse';
 import { loadFixture } from './helpers';
 
 describe('bank exports', () => {
@@ -177,5 +177,33 @@ describe('removed merchants', () => {
     expect(withoutMerchants(t, [key]).map((x) => x.description)).toEqual(t.filter((x) => merchantKey(x.description) !== key).map((x) => x.description));
     expect(withoutMerchants(t, [key]).some((x) => x.description.startsWith('STARBUCKS'))).toBe(true);
     expect(withoutMerchants(t, [])).toBe(t);
+  });
+});
+
+describe('combining several files', () => {
+  const t = (date: string, description: string, amount: number) => ({ date: new Date(`${date}T00:00:00Z`), description, amount, bankCategory: '', cardLabel: '' });
+
+  it('counts a purchase found in two exports once', () => {
+    const a = [t('2026-11-02', 'STARBUCKS #123', 5.4), t('2026-11-03', 'Shell', 40)];
+    const b = [t('2026-11-02', 'Starbucks 123', 5.4), t('2026-11-09', 'Target', 20)];
+    const { transactions, duplicates } = combineFiles([a, b]);
+    expect(duplicates).toBe(1);
+    expect(transactions.map((x) => x.amount)).toEqual([5.4, 40, 20]);
+  });
+
+  it('keeps two identical purchases that are both in one file', () => {
+    const a = [t('2026-11-02', 'Coffee', 4), t('2026-11-02', 'Coffee', 4)];
+    expect(combineFiles([a, [t('2026-11-02', 'Coffee', 4)]]).transactions).toHaveLength(2);
+    expect(combineFiles([a, a]).duplicates).toBe(2);
+  });
+
+  it('never merges purchases without dates', () => {
+    const u = { date: null, description: 'Shell', amount: 10, bankCategory: '', cardLabel: '' };
+    expect(combineFiles([[u], [u]]).transactions).toHaveLength(2);
+  });
+
+  it('spans the dates of every file when counting months', () => {
+    const { transactions } = combineFiles([[t('2026-09-01', 'A', 1)], [t('2026-11-30', 'B', 1)]]);
+    expect(monthsCovered(transactions)).toBe(3);
   });
 });

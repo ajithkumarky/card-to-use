@@ -640,6 +640,10 @@ export function MerchantsView({ transactions, held, mode, overrides, onOverride,
 }
 
 interface ColumnsProps {
+  /** Set when more than one file was added: lets the person pick which file's columns to edit. */
+  files?: { id: string; name: string }[];
+  activeId?: string;
+  onActive?: (id: string) => void;
   file: ParsedFile;
   cols: ColumnMap;
   onCols: (c: ColumnMap) => void;
@@ -665,12 +669,20 @@ const FIELDS: [keyof ColumnMap, string][] = [
   ['card', 'Card used'],
 ];
 
-export function ColumnsView({ file, cols, onCols, negative, onNegative, months, onMonths, transactions, held, cardLabels, onCardLabel, onGuide }: ColumnsProps) {
+export function ColumnsView({ files, activeId, onActive, file, cols, onCols, negative, onNegative, months, onMonths, transactions, held, cardLabels, onCardLabel, onGuide }: ColumnsProps) {
   const labels = [...new Set(transactions.map((t) => t.cardLabel).filter(Boolean))];
   const separate = cols.debit >= 0 || cols.credit >= 0;
   return (
     <section>
       <h2>Columns found in your file</h2>
+      {files && (
+        <label className="map">
+          Which file
+          <select value={activeId} onChange={(e) => onActive?.(e.target.value)}>
+            {files.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
+          </select>
+        </label>
+      )}
       <p className="sub">
         The app read your file’s header row and matched these columns. Each line says what the column is used for and shows a few values from it. Change
         any that look wrong.
