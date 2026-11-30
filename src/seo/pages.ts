@@ -216,6 +216,7 @@ ${/^\/(best|cards)(\/|$)/.test(path) ? body.replace('</h1>', `</h1>\n<p class="n
 <footer class="foot"><div class="wrap">
 <p><b>Not financial advice.</b> Rates, caps, fees and point values are approximate, were last checked in ${CHECKED}, and can change at any time. Check the issuer’s current terms before you decide.</p>
 <p>Card names belong to their issuers. TapRight is not affiliated with or endorsed by any of them and earns nothing from them.</p>
+<p>© 2026 TapRight. All rights reserved.</p>
 </div></footer>
 </body>
 </html>
