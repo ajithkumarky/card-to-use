@@ -261,7 +261,14 @@ export const owners = (raw: string | undefined) => (raw ?? '').split(',').map((s
 const accessEmail = (request: Request) => (request.headers.get('Cf-Access-Authenticated-User-Email') ?? '').trim().toLowerCase();
 
 /** The dataset name in wrangler.jsonc, as the Analytics SQL API names it. */
-export const USAGE_TABLE = 'events.analyticsEngine.card_to_use_usage';
+export const USAGE_TABLE = 'events.analyticsEngine."card_to_use_usage"';
+
+/**
+ * The counts query. Analytics Engine datasets only have the fixed columns timestamp, index1, blob1..blobN and
+ * double1..doubleN (our fields are mapped in recordEvents: blob1 event, blob2 detail, blob3 UTC day, double1 count),
+ * so GROUP BY and ORDER BY use those columns directly rather than the "day" alias, which the SQL API doesn't resolve.
+ */
+export const COUNTS_QUERY = `SELECT blob3 AS day, blob1 AS event, blob2 AS detail, SUM(double1) AS n FROM ${USAGE_TABLE} WHERE timestamp >= $since GROUP BY blob3, blob1, blob2 ORDER BY blob3 DESC LIMIT 5000`;
 
 interface CountRow {
   day: string;
@@ -273,7 +280,7 @@ interface CountRow {
 /** Daily counts per event since `since`, summed with Analytics Engine's sample weights. */
 export async function readCounts(sql: AnalyticsSQL, since: Date): Promise<{ day: string; key: string; n: number }[]> {
   const { data } = await sql.query<CountRow>({
-    query: `SELECT blob3 AS day, blob1 AS event, blob2 AS detail, SUM(double1) AS n FROM ${USAGE_TABLE} WHERE timestamp >= $since GROUP BY blob3, blob1, blob2 ORDER BY day DESC LIMIT 5000`,
+    query: COUNTS_QUERY,
     params: { since: since.toISOString() },
   });
   return data
