@@ -183,3 +183,38 @@ export function monthsCovered(txns: Transaction[]): number {
   const days = (Math.max(...times) - Math.min(...times)) / 864e5 + 1;
   return Math.max(1, Math.round((days / 30.44) * 10) / 10);
 }
+
+/** The same purchase as written in two exports: same day, same amount, same merchant once case and punctuation are ignored. */
+function sameKey(t: Transaction): string | null {
+  if (!t.date) return null;
+  return `${t.date.toISOString().slice(0, 10)}|${Math.round(t.amount * 100)}|${t.description.toLowerCase().replace(/[^a-z0-9]+/g, '')}`;
+}
+
+/**
+ * Joins the purchases of several files, counting a purchase found in more than one file once.
+ * Repeats within one file are real (two coffees on the same day), so each purchase is kept as many
+ * times as the file with the most copies of it has. Undated purchases are never merged.
+ */
+export function combineFiles(lists: Transaction[][]): { transactions: Transaction[]; duplicates: number } {
+  if (lists.length < 2) return { transactions: lists[0] ?? [], duplicates: 0 };
+  const kept = new Map<string, number>();
+  const out: Transaction[] = [];
+  let duplicates = 0;
+  for (const list of lists) {
+    const seen = new Map<string, number>();
+    for (const t of list) {
+      const k = sameKey(t);
+      if (k === null) {
+        out.push(t);
+        continue;
+      }
+      const n = (seen.get(k) ?? 0) + 1;
+      seen.set(k, n);
+      if (n > (kept.get(k) ?? 0)) {
+        kept.set(k, n);
+        out.push(t);
+      } else duplicates++;
+    }
+  }
+  return { transactions: out, duplicates };
+}

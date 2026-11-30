@@ -17,7 +17,7 @@ Upload a credit card transaction export, tick the cards you hold, and see which 
 - `src/core/recommend.ts` ranks your cards per category (and per brand within a category) by cents earned per dollar, fills yearly caps before moving to the next card, and compares the result against the cards you actually used (if the file has a card column) or your single best card.
 - `src/data/cards.json` is the card catalog: rates, caps, fees, APR ranges, rewards program and point values (best realistic value and cash-out value), with an `asOf` date.
 
-Supported files: CSV/TSV exports (tested with Chase, Amex, Citi, Capital One and Discover layouts) and `.xlsx`.
+Supported files: CSV/TSV exports (tested with Chase, Amex, Citi, Capital One and Discover layouts) and `.xlsx`. Several files can be added at once or one after another (for example a card and a bank account); each gets its own column questions, and a purchase that appears in more than one file (same day, amount and merchant) is counted once. Months covered span all files.
 
 ## Develop
 

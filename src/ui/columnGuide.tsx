@@ -66,13 +66,15 @@ interface GuideProps {
   onCols: (c: ColumnMap) => void;
   onNegative: (v: boolean) => void;
   onDone: () => void;
+  /** Shown when several files were added, so it's clear which one the questions are about. */
+  fileName?: string;
 }
 
 /**
  * Asks one question at a time when the header row didn't say which column is which:
  * the merchant, the amount, whether purchases are negative, then the optional date and card columns.
  */
-export function ColumnGuide({ file, cols, onCols, onNegative, onDone }: GuideProps) {
+export function ColumnGuide({ file, cols, onCols, onNegative, onDone, fileName }: GuideProps) {
   const [steps] = useState<Step[]>(() => {
     const s: Step[] = [];
     if (cols.description < 0) s.push('description');
@@ -94,7 +96,7 @@ export function ColumnGuide({ file, cols, onCols, onNegative, onDone }: GuidePro
     const rows = file.rows.filter((r) => cellText(r[cols.amount])).slice(0, 4);
     return (
       <section className="form guide">
-        <p className="eyebrow">Step {at + 1} of {steps.length}</p>
+        <p className="eyebrow">{fileName ? `${fileName} · ` : ''}Step {at + 1} of {steps.length}</p>
         <h3>In your file, are purchases positive or negative numbers?</h3>
         <p className="note">Look at a purchase you recognize below. Refunds and payments usually have the opposite sign.</p>
         <table className="guide-rows">
@@ -121,7 +123,7 @@ export function ColumnGuide({ file, cols, onCols, onNegative, onDone }: GuidePro
   const order = file.headers.map((_, i) => i).sort((a, b) => (b === likely ? 1 : 0) - (a === likely ? 1 : 0));
   return (
     <section className="form guide">
-      <p className="eyebrow">Step {at + 1} of {steps.length}</p>
+      <p className="eyebrow">{fileName ? `${fileName} · ` : ''}Step {at + 1} of {steps.length}</p>
       <h3>{help.ask}</h3>
       <p className="note">{help.why} Tap the column that matches.</p>
       <div className="guide-cols">

@@ -286,6 +286,12 @@ td select:hover,td select:focus-visible{border-color:var(--line);background:var(
 .guide-tile span span{display:flex;flex-direction:column;align-items:flex-start;gap:0;color:var(--mut)}
 .guide-tile em{font-style:normal;font-weight:600;color:var(--gain);font-size:14px}
 .guides .row-links a:not(.btn){color:var(--ink)}
+/* Statements added on Analyze spending, when there is more than one. */
+.file-list{list-style:none;margin:8px 0;padding:0;border-top:1px solid var(--line)}
+.file-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.file-list b{display:block;overflow-wrap:anywhere}
+.file-list small{display:block;color:var(--mut);font-size:13px}
+.file-list .linkish{flex:none;min-height:36px;font-size:14px}
 
 /* ---------- Landing (first visit) ---------- */
 .lhero{position:relative;overflow:hidden}

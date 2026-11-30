@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { catalog, libraryCards, programs } from '../core/catalog';
-import { missingColumns, monthsCovered, readTable, toTransactions, type ColumnMap, type ParsedFile } from '../core/parse';
+import { combineFiles, missingColumns, monthsCovered, readTable, toTransactions, type ColumnMap, type ParsedFile } from '../core/parse';
 import { buildPlan, earnedWith, yearlySpendByGroup } from '../core/recommend';
 import { isFeed, localQuarter, offerFor, quarterLabel, staleness, type RotatingFeed } from '../core/rotating';
 import bundledRotating from '../data/rotating.json';
@@ -15,6 +15,7 @@ import { ColumnGuide } from './columnGuide';
 import { GuideTiles } from './guides';
 import { Landing } from './landing';
 import { readFile } from './readFile';
+import { FileList } from './fileList';
 import { countVisit, track } from './usage';
 import { Feedback } from './feedback';
 import { SAMPLE_HELD, sampleTable } from './sample';
@@ -40,15 +41,25 @@ const tickKey = (id: string) => `${id}@${QUARTER}`;
 
 type Source = 'none' | 'sample' | 'file';
 
+/** One statement the person added: its rows, and the column choices made for it. */
+interface Statement {
+  id: string;
+  name: string;
+  file: ParsedFile;
+  cols: ColumnMap;
+  negative: boolean;
+}
+let nextId = 0;
+const statementFrom = (name: string, file: ParsedFile): Statement => ({ id: `f${nextId++}`, name, file, cols: file.columns, negative: file.purchasesNegative });
+
 
 export function App() {
   // Transactions live in memory only and are never sent anywhere. Card choices, merchant fixes and settings
   // are remembered in this browser (see memory.ts) once the person makes one, and "Forget me" clears them.
   const [source, setSource] = useState<Source>('none');
-  const [file, setFile] = useState<ParsedFile>(EMPTY);
-  const [fileName, setFileName] = useState<string | null>(null);
-  const [cols, setCols] = useState<ColumnMap>(EMPTY.columns);
-  const [negative, setNegative] = useState(EMPTY.purchasesNegative);
+  // Several statements can be combined (two cards, or a card and a bank account). Each keeps its own column choices.
+  const [statements, setStatements] = useState<Statement[]>([]);
+  const [activeId, setActiveId] = useState('');
   const [monthsOverride, setMonthsOverride] = useState<number | null>(null);
   const [held, setHeld] = useState<string[]>(SAVED?.held ?? []);
   const [touched, setTouched] = useState(!!SAVED?.held.length);
@@ -110,8 +121,20 @@ export function App() {
       }),
     [custom, rotating, feed],
   );
+  // The statement shown on File columns and in the column questions: the first one still missing a column, else the picked one.
+  const current = statements.find((s) => missingColumns(s.cols).length) ?? statements.find((s) => s.id === activeId) ?? statements[0];
+  const file = current?.file ?? EMPTY;
+  const cols = current?.cols ?? EMPTY.columns;
+  const negative = current?.negative ?? EMPTY.purchasesNegative;
+  const editCurrent = (patch: Partial<Pick<Statement, 'cols' | 'negative'>>) =>
+    setStatements((all) => all.map((s) => (s.id === current?.id ? { ...s, ...patch } : s)));
+  const setCols = (c: ColumnMap) => editCurrent({ cols: c });
+  const setNegative = (v: boolean) => editCurrent({ negative: v });
   const missing = missingColumns(cols);
-  const allTransactions = useMemo(() => toTransactions(file, cols, negative), [file, cols, negative]);
+  const perFile = useMemo(() => statements.map((s) => toTransactions(s.file, s.cols, s.negative)), [statements]);
+  const combined = useMemo(() => combineFiles(perFile), [perFile]);
+  const allTransactions = combined.transactions;
+  const fileRows = statements.map((s, i) => ({ id: s.id, name: s.name, purchases: perFile[i] ?? [], needsColumns: missingColumns(s.cols).length > 0 }));
   // Merchants removed in the merchant table are left out of every total. The period still counts all of the file.
   const transactions = useMemo(() => withoutMerchants(allTransactions, removed), [allTransactions, removed]);
   // Spend by category, so a card that picks your top category itself (Citi Custom Cash) can be modeled.
@@ -172,37 +195,56 @@ export function App() {
     setMode('best');
   }
 
-  async function load(f: File | undefined) {
-    if (!f) return;
+  async function load(picked: FileList | File[] | null | undefined) {
+    const list = Array.from(picked ?? []);
+    if (!list.length) return;
     setReadError('');
-    try {
-      const parsed = readTable(await readFile(f));
-      setSource('file');
-      setFile(parsed);
-      setFileName(f.name);
-      setCols(parsed.columns);
-      setNegative(parsed.purchasesNegative);
-      setMonthsOverride(null);
+    const added: Statement[] = [];
+    const failed: string[] = [];
+    for (const f of list) {
+      try {
+        added.push(statementFrom(f.name, readTable(await readFile(f))));
+      } catch (e) {
+        failed.push(list.length > 1 ? `${f.name}: ${e instanceof Error ? e.message : 'Couldn’t read this file.'}` : e instanceof Error ? e.message : 'Couldn’t read this file.');
+      }
+    }
+    if (failed.length) setReadError(failed.join(' '));
+    if (!added.length) return;
+    // Adding to the sample replaces it; adding to your own files keeps them and their card matches.
+    const fresh = source !== 'file';
+    setSource('file');
+    setStatements((all) => [...(fresh ? [] : all), ...added]);
+    setActiveId(added[0].id);
+    setMonthsOverride(null);
+    if (fresh) {
       setCardLabels({});
       if (!touched) setHeld([]);
       // Saved cards skip the picker; they can be changed on My cards.
       setAsking(!touched);
       setEditingCards(false);
-      setGuiding(missingColumns(parsed.columns).length > 0);
-      setTabState('plan');
-      track({ event: 'upload' });
-    } catch (e) {
-      setReadError(e instanceof Error ? e.message : 'Couldn’t read this file.');
+    }
+    setGuiding(added.some((s) => missingColumns(s.cols).length > 0));
+    setTabState('plan');
+    track({ event: 'upload' });
+  }
+
+  function removeStatement(id: string) {
+    const rest = statements.filter((s) => s.id !== id);
+    setStatements(rest);
+    setMonthsOverride(null);
+    setGuiding((g) => g && rest.some((x) => missingColumns(x.cols).length > 0));
+    if (!rest.length) {
+      setSource('none');
+      setGuiding(false);
+      setAsking(false);
+      setCardLabels({});
     }
   }
 
   function loadSample() {
     track({ event: 'sample' });
     setSource('sample');
-    setFile(SAMPLE);
-    setFileName(null);
-    setCols(SAMPLE.columns);
-    setNegative(SAMPLE.purchasesNegative);
+    setStatements([statementFrom('Sample data', SAMPLE)]);
     setMonthsOverride(null);
     setCardLabels({});
     setEditingCards(false);
@@ -380,7 +422,7 @@ export function App() {
           onSample={loadSample}
           onDropFile={load}
         />
-        <input ref={input} type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onChange={(e) => { load(e.target.files?.[0]); e.target.value = ''; }} />
+        <input ref={input} type="file" multiple accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onChange={(e) => { load(e.target.files); e.target.value = ''; }} />
         {footer}
       </>
     );
@@ -492,16 +534,25 @@ export function App() {
             onDrop={(e) => {
               e.preventDefault();
               setDragging(false);
-              load(e.dataTransfer.files[0]);
+              load(e.dataTransfer.files);
             }}
           >
             {showNumbers ? (
               <>
-                <p>
-                  <b>{source === 'sample' ? 'Sample data' : fileName}</b>: {transactions.length} purchases over {months === 1 ? 'about 1 month' : `${months} months`}.
-                </p>
+                {statements.length > 1 || source === 'file' ? (
+                  <>
+                    <p>
+                      <b>{transactions.length} purchases</b> over {months === 1 ? 'about 1 month' : `${months} months`}.
+                    </p>
+                    <FileList files={fileRows} duplicates={combined.duplicates} onRemove={removeStatement} />
+                  </>
+                ) : (
+                  <p>
+                    <b>Sample data</b>: {transactions.length} purchases over {months === 1 ? 'about 1 month' : `${months} months`}.
+                  </p>
+                )}
                 <p className="row-links">
-                  <button className="linkish" onClick={() => input.current?.click()}>Use another file</button>
+                  <button className="linkish" onClick={() => input.current?.click()}>{source === 'file' ? 'Add more files' : 'Use your own file'}</button>
                   {source === 'sample' && (
                     <>
                       {' · '}
@@ -525,22 +576,23 @@ export function App() {
                   <p className="err" role="alert">{readError}</p>
                 ) : guiding || missing.length ? (
                   <p className="info" role="status">
-                    {fileName}: the header row didn’t say which column is the {missing.length ? missing.join(' or ') : 'merchant or amount'}. Answer a few quick
+                    {current?.name}: the header row didn’t say which column is the {missing.length ? missing.join(' or ') : 'merchant or amount'}. Answer a few quick
                     questions below.
                   </p>
                 ) : (
                   <p>
                     {source === 'file'
-                      ? `${fileName}: ${transactions.length} purchases over about ${months} month${months === 1 ? '' : 's'}.`
+                      ? `${transactions.length} purchases over about ${months} month${months === 1 ? '' : 's'}.`
                       : source === 'sample'
-                        ? `Showing ${transactions.length} sample purchases over 3 months. Drop a CSV or Excel export here to use your own.`
+                        ? `Showing ${transactions.length} sample purchases over 3 months. Drop one or more CSV or Excel exports here to use your own.`
                         : !heldCards.length
-                          ? 'Drop a CSV or Excel export from your bank or card here for a yearly plan by category.'
-                          : 'Drop a CSV or Excel export from your bank or card here, or choose a file.'}
+                          ? 'Drop CSV or Excel exports from your bank or cards here for a yearly plan by category. Add several to combine them.'
+                          : 'Drop CSV or Excel exports from your bank or cards here, or choose files.'}
                   </p>
                 )}
+                {source === 'file' && !readError && <FileList files={fileRows} duplicates={combined.duplicates} onRemove={removeStatement} />}
                 <div className="row-btns">
-                  <button className={`btn${!loaded && !heldCards.length ? ' ghost' : ''}`} onClick={() => input.current?.click()}>Choose a file</button>
+                  <button className={`btn${!loaded && !heldCards.length ? ' ghost' : ''}`} onClick={() => input.current?.click()}>{source === 'file' ? 'Add more files' : 'Choose files'}</button>
                   <button className="btn ghost" onClick={loadSample}>{source === 'sample' ? 'Reload sample data' : 'Try sample data'}</button>
                 </div>
                 <p className="privacy">
@@ -556,7 +608,7 @@ export function App() {
                 </p>
               </>
             )}
-            <input ref={input} type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onChange={(e) => { load(e.target.files?.[0]); e.target.value = ''; }} />
+            <input ref={input} type="file" multiple accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onChange={(e) => { load(e.target.files); e.target.value = ''; }} />
           </div>
         </div>
       </header>
@@ -610,7 +662,7 @@ export function App() {
           )}
           {loaded && tab === 'plan' &&
             (guiding ? (
-              <ColumnGuide file={file} cols={cols} onCols={setCols} onNegative={setNegative} onDone={() => setGuiding(false)} />
+              <ColumnGuide key={current?.id} file={file} cols={cols} onCols={setCols} onNegative={setNegative} onDone={() => setGuiding(statements.some((s) => s.id !== current?.id && missingColumns(s.cols).length > 0))} fileName={statements.length > 1 ? current?.name : undefined} />
             ) : asking && !missing.length ? (
               <CardPicker cards={allCards} held={held} onDone={(ids) => { changeHeld(ids); setAsking(false); }} />
             ) : missing.length ? (
@@ -647,6 +699,9 @@ export function App() {
               onNegative={setNegative}
               months={months}
               onMonths={setMonthsOverride}
+              files={statements.length > 1 ? statements.map((s) => ({ id: s.id, name: s.name })) : undefined}
+              activeId={current?.id}
+              onActive={setActiveId}
               transactions={transactions}
               held={heldCards}
               cardLabels={cardLabels}
