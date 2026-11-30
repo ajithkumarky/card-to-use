@@ -115,13 +115,6 @@ td select{min-height:36px;font-size:15px}
 .steps b{display:block;font-size:17px}
 .steps span{color:var(--mut);font-size:15px}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
-.topnav{background:var(--ink);color:var(--band)}
-.topnav{padding:0 max(5vw,16px)}
-.topnav .wrap{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap;padding:6px 0}
-.topnav .brand{font-family:Outfit,Inter,sans-serif;font-weight:600;font-size:19px;letter-spacing:-.01em;margin-right:auto;gap:8px;color:#fff}
-.topnav :focus-visible{outline-color:var(--band)}
-.topnav a{color:var(--band);text-decoration:none;font-weight:600;font-size:15px;min-height:40px;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
-.topnav a[aria-current=page]{border-color:var(--acc)}
 .quick{max-width:720px}
 label.find.big{font-size:16px;color:var(--ink);font-weight:600;max-width:none}
 label.find.big input{min-height:52px;font-size:18px}
@@ -158,16 +151,10 @@ details.issuer{border-top:1px solid var(--line);padding:2px 0}
 details.issuer summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
 details.issuer summary small{font-weight:400;color:var(--mut)}
 .picker-done{position:sticky;bottom:0;padding:12px 0 4px;background:linear-gradient(transparent,var(--soft) 30%)}
-.topnav a.brand{border:0}
 .quarter ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px}
 .quarter li{display:flex;gap:12px;align-items:flex-start}
 .quarter li .mini{margin-top:3px}
 .quarter small{display:block;color:var(--mut);font-size:14px}
-.navtabs{display:flex;gap:4px 22px}
-.topnav .navtabs a{white-space:nowrap;opacity:.78}
-.topnav .navtabs a:hover{opacity:1}
-.topnav .navtabs a[aria-current=page]{opacity:1}
-@media (max-width:520px){.navtabs{width:100%;justify-content:space-between;gap:12px}.topnav .navtabs a{font-size:14px}}
 .matched{border:2px solid var(--ink);border-radius:12px;padding:10px 14px;margin:10px 0 14px;background:var(--bg)}
 .matched-main{display:flex;align-items:center;gap:12px}
 .matched-main>div:nth-child(2){flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
@@ -266,12 +253,10 @@ details.issuer summary::after{content:"";margin-left:auto;width:8px;height:8px;b
 details.issuer[open] summary::after{transform:rotate(45deg)}
 td select{border-color:transparent;background:transparent;padding-left:4px}
 td select:hover,td select:focus-visible{border-color:var(--line);background:var(--bg)}
-@media (max-width:520px){.answer-card .cc .is{display:none}.navtabs{flex-wrap:wrap;justify-content:flex-start;gap:0 14px}}
+@media (max-width:520px){.answer-card .cc .is{display:none}}
 .guide-col.likely{border:2px solid var(--ink)}
 .likely-tag{font-style:normal;font-size:12px;font-weight:600;color:var(--gain);text-transform:uppercase;letter-spacing:.06em}
 /* Phone top bar: the brand on its own line, then the four pages in one row that never wraps. */
-@media (max-width:520px){.topnav .wrap{padding:8px 0 0;gap:0}.topnav .brand{min-height:36px}.navtabs{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:0 6px;overflow-x:auto;scrollbar-width:none}.topnav .navtabs a{font-size:13.5px;min-height:44px;flex:none}}
-@media (max-width:380px){.topnav .navtabs a{font-size:12.5px}}
 .guides{margin-top:36px;border-top:1px solid var(--line);padding-top:24px}
 .guide-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:14px 0 16px}
 .guide-tile{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;box-shadow:0 1px 3px rgba(19,32,58,.06)}
@@ -352,12 +337,6 @@ td select:hover,td select:focus-visible{border-color:var(--line);background:var(
 .lb .hero-try{justify-content:center}
 button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;width:100%}
 
-/* Menu items: short labels as pills, the current page filled in. */
-.topnav .navtabs{gap:4px}
-.topnav .navtabs a{padding:0 12px;border:0;border-radius:999px;min-height:36px;opacity:.85}
-.topnav .navtabs a:hover{background:rgba(255,255,255,.1)}
-.topnav .navtabs a[aria-current=page]{background:rgba(255,255,255,.18);color:#fff}
-@media (max-width:520px){.topnav .navtabs a{padding:0 9px}}
 .seg{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--bg)}
 .seg button{border:0;background:none;font-size:15px;padding:6px 14px;min-height:40px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
