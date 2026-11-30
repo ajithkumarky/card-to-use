@@ -151,7 +151,7 @@ function Steps({ onPick, onFile, onSample, onDropFile }: LandingProps) {
         <li>
           <span className="lstep-ic">{svg(STEP_ICONS.tap, 30)}</span>
           <b>Look up the store when you pay</b>
-          <span>Type Costco, Shell or Uber Eats and see which of your cards earns the most there, and why. No file needed.</span>
+          <span>Type Costco, Delta or Uber Eats and see which of your cards earns the most there, and why. No file needed.</span>
         </li>
         <li className={`lstep-drop${over ? ' on' : ''}`} {...drop}>
           <span className="lstep-ic">{svg(STEP_ICONS.plan, 30)}</span>

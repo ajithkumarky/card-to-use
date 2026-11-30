@@ -1,6 +1,6 @@
 /* Warm paper: sand band, cream ground, charcoal ink. Green only for gains, red for errors,
    amber for warnings, terracotta for decoration. Light in every system theme by request. */
-:root{color-scheme:light;--bg:#fffdf9;--ink:#1b1f24;--mut:#5f574d;--band:#f4f1ea;--line:#e8e0d2;--soft:#f8f3ea;--acc:#d9774b;--bar:#e0956b;--gain:#127a4f;--bad:#b3261e;--warn:#b45309}
+:root{color-scheme:light;--bg:#fffdf9;--ink:#1b1f24;--mut:#5f574d;--band:#f4f1ea;--line:#e8e0d2;--soft:#f8f3ea;--acc:#d9774b;--bar:#e0956b;--gain:#127a4f;--bad:#b3261e;--warn:#b45309;--tint:#fbe6da;--tint-ink:#a4502a}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -300,7 +300,7 @@ td select:hover,td select:focus-visible{border-color:var(--line);background:var(
 .hero-input:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 .hero-try{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:14px;color:var(--mut)}
 .hero-try .pill{min-height:36px;padding:4px 12px;font-size:14px}
-.store-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#fbe6da;color:#a4502a}
+.store-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--tint-ink)}
 .proof-store{display:flex;align-items:center;gap:10px}
 .proof-store b{display:block;font-size:17px;line-height:1.2}
 .proof-store small{display:block;font-size:13px;color:var(--mut)}
@@ -333,7 +333,7 @@ td select:hover,td select:focus-visible{border-color:var(--line);background:var(
 .lsteps li::before{content:counter(s);position:absolute;top:16px;right:18px;font-family:Outfit,sans-serif;font-weight:600;font-size:40px;line-height:1;color:var(--line)}
 .lsteps li>b{font-size:18px;font-family:Outfit,sans-serif}
 .lsteps li>span:not(.lstep-ic):not(.row-btns){color:var(--mut);font-size:15px;flex:1}
-.lstep-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#fbe6da;color:#a4502a}
+.lstep-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--tint);color:var(--tint-ink)}
 .lstep-drop{border-style:dashed !important;border-width:2px !important;border-color:color-mix(in srgb,var(--ink) 25%,transparent) !important}
 .lstep-drop.on{background:var(--soft)}
 .lsteps .row-btns{align-items:center;gap:14px}

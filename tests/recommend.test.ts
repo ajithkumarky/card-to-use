@@ -236,3 +236,13 @@ describe('pick-your-category cards', () => {
     expect(applyChoices(cc, [['gas']], { groceries: 900 }).picked).toEqual(['gas']);
   });
 });
+
+describe('typed store names', () => {
+  it('reads a bare brand name as that brand, but not a longer bank line', async () => {
+    const { brandOf, categorize } = await import('../src/core/categories');
+    expect(categorize('Delta', '')).toBe('airfare');
+    expect(brandOf('Delta', 'airfare')).toBe('delta');
+    expect(brandOf(' united ', 'airfare')).toBe('united');
+    expect(categorize('DELTA DENTAL INS', '')).not.toBe('airfare');
+  });
+});
