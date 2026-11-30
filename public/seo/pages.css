@@ -55,3 +55,5 @@ td:first-child{min-width:170px}
 td.both small.c{color:var(--ink);font-weight:600}
 .pts button[aria-pressed="true"]:focus-visible{outline-color:#fff}
 
+.pts .help{width:28px;height:28px;border-radius:50%;border:1px solid var(--mut);background:#fff;color:var(--mut);font-size:14px;font-weight:600;padding:0;min-height:0;cursor:pointer}
+.pts .tip{flex-basis:100%;margin:0;max-width:60ch}
