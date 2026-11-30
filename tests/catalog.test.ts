@@ -44,6 +44,16 @@ describe('catalog', () => {
     expect(libraryCards.filter((c) => c.issuerUrl).length).toBeGreaterThanOrEqual(libraryCards.length - 4);
   });
 
+  it('cites only the issuer for welcome offers', () => {
+    const host = (u: string) => new URL(u).hostname;
+    for (const c of libraryCards) {
+      if (!c.bonus) continue;
+      expect(c.bonus.source, c.id).toMatch(/^https:\/\//);
+      if (c.issuerUrl) expect(host(c.bonus.source), c.id).toBe(host(c.issuerUrl));
+      expect(c.bonus.source, c.id).not.toMatch(/doctorofcredit|uscreditcardguide|nerdwallet|bankrate|thepointsguy/);
+    }
+  });
+
   it('covers the major issuers', () => {
     const issuers = new Set(libraryCards.map((c) => c.issuer));
     for (const i of ['Chase', 'American Express', 'Citi', 'Capital One', 'U.S. Bank', 'Wells Fargo', 'Bank of America', 'Discover', 'Barclays']) {

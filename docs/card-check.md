@@ -33,8 +33,8 @@ wholesale (warehouse clubs), utilities (bills, phone, internet), other.
 1. Branch from the latest `main` as `card-check/YYYY-MM`.
 2. Read each card's `issuerUrl`. The cloud container's network blocks issuer sites, so use web fetch
    (and web search to find a page that moved), not `curl`. Fetch several issuers in parallel.
-3. Change a value **only** when the issuer's own page states the new value. Third-party review sites
-   (NerdWallet, The Points Guy, Bankrate) are not enough on their own. Where an issuer page renders
+3. Change a value **only** when the issuer's own page states the new value. Pages from anyone other than
+   the issuer are never a source, and neither are search-result snippets. Where an issuer page renders
    only with JavaScript (often American Express), leave the card as it is and list it as unverified.
 4. Set `lastChecked` (today, `YYYY-MM-DD`) and `asOf` (its `YYYY-MM`) at the top of `cards.json`. The app and
    every guide page show "Rates checked <lastChecked>", so do this on every run, even when no rate

@@ -371,7 +371,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                 <dd>{program.name}</dd>
                 {c.program !== 'cash' && (
                   <>
-                    <dt>Point value</dt>
+                    <dt>Point value (our estimate)</dt>
                     <dd>{program.bestCents}¢ best, {program.cashCents}¢ cash</dd>
                   </>
                 )}
