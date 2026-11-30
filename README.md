@@ -136,4 +136,4 @@ What the catalog leaves out on purpose:
 - Credits, free nights, lounge access, status and welcome offers.
 - Combined caps shared by several categories are applied to each category separately, and each card's note says so.
 
-Point values (`programs`) come in two numbers. `bestCents` is TapRight's own estimate of a realistic best value, an assumption for comparing cards and not a published figure or a quote from anyone else (Wells Fargo at 1.5¢ is the roughest). Change it here when you decide a program is worth more or less. `cashCents` is the cash-out or statement-credit value, or, for airline and hotel programs that can't be cashed out, a typical low-effort redemption such as Delta's Pay with Miles at 1¢.
+Point values (`programs`) come in two numbers. `bestCents` is TapRight's own estimate of a realistic best value, an assumption for comparing cards (Wells Fargo at 1.5¢ is the roughest). Change it here when you decide a program is worth more or less. `cashCents` is the cash-out or statement-credit value, or, for airline and hotel programs that can't be cashed out, a typical low-effort redemption such as Delta's Pay with Miles at 1¢.

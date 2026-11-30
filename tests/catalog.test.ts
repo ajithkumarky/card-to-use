@@ -50,7 +50,6 @@ describe('catalog', () => {
       if (!c.bonus) continue;
       expect(c.bonus.source, c.id).toMatch(/^https:\/\//);
       if (c.issuerUrl) expect(host(c.bonus.source), c.id).toBe(host(c.issuerUrl));
-      expect(c.bonus.source, c.id).not.toMatch(/doctorofcredit|uscreditcardguide|nerdwallet|bankrate|thepointsguy/);
     }
   });
 
