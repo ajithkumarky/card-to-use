@@ -9,7 +9,6 @@
  */
 import bundled from '../src/data/rotating.json';
 import {
-  DISCOVER_PAGE,
   DISCOVER_URL,
   SOURCES,
   chaseUrl,
@@ -50,10 +49,8 @@ interface Ctx {
 }
 
 const FEED_KEY = 'feed';
-const BROWSER_HEADERS = {
-  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36',
-  'Accept-Language': 'en-US,en;q=0.9',
-};
+/** The crawl says plainly who it is: no browser disguise, no borrowed referrer. A site that refuses it is simply not crawled. */
+const CRAWL_HEADERS = { 'User-Agent': 'TapRight-rate-check/1.0 (+https://cards.kidiyoor.com)' };
 
 async function readFeed(env: Env): Promise<RotatingFeed> {
   try {
@@ -70,7 +67,7 @@ async function readFeed(env: Env): Promise<RotatingFeed> {
 
 async function crawlDiscover(): Promise<RotatingOffer[]> {
   const r = await fetch(DISCOVER_URL, {
-    headers: { ...BROWSER_HEADERS, Accept: 'application/json', Referer: DISCOVER_PAGE, Origin: 'https://www.discover.com' },
+    headers: { ...CRAWL_HEADERS, Accept: 'application/json' },
   });
   if (!r.ok) throw new Error(`Discover answered ${r.status}`);
   return parseDiscover(await r.json());
@@ -80,7 +77,7 @@ async function crawlChase(now: Date): Promise<RotatingOffer[]> {
   // Chase announces each quarter about two weeks before it starts, so check this quarter and the next.
   const out: RotatingOffer[] = [];
   for (const q of [quarterOf(now), nextQuarter(quarterOf(now))]) {
-    const r = await fetch(chaseUrl(q), { headers: { ...BROWSER_HEADERS, Accept: 'text/html' }, redirect: 'follow' });
+    const r = await fetch(chaseUrl(q), { headers: { ...CRAWL_HEADERS, Accept: 'text/html' }, redirect: 'follow' });
     if (r.status === 404) continue;
     if (!r.ok) throw new Error(`Chase ${q} answered ${r.status}`);
     const offer = parseChase(await r.text(), q);

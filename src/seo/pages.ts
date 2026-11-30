@@ -217,6 +217,7 @@ ${/^\/(best|cards)(\/|$)/.test(path) ? body.replace('</h1>', `</h1>\n<p class="n
 <footer class="foot"><div class="wrap">
 <p><b>Not financial advice.</b> Rates, caps, fees and point values are approximate, were last checked in ${CHECKED}, and can change at any time. Check the issuer’s current terms before you decide.</p>
 <p>Card names belong to their issuers. TapRight is not affiliated with or endorsed by any of them and earns nothing from them.</p>
+<p>© 2026 TapRight. All rights reserved.</p>
 </div></footer>
 </body>
 </html>
@@ -366,7 +367,7 @@ function cardPage(card: Card): Page {
     jsonLd: [{ '@context': 'https://schema.org', '@type': 'FinancialProduct', name, provider: { '@type': 'Organization', name: card.issuer }, feesAndCommissionsSpecification: card.annualFee ? `${money(card.annualFee)} annual fee` : 'No annual fee', url: `${SITE}/cards/${card.id}` }],
     body: `<h1>${esc(name)}</h1>
 <p class="kicker">${esc(card.issuer)}${card.network ? ` · ${card.network === 'amex' ? 'American Express' : card.network[0].toUpperCase() + card.network.slice(1)}` : ''} · ${esc(prog.name)}</p>
-<div class="facts"><div><span>Annual fee</span><b>${card.annualFee ? money(card.annualFee) : 'None'}</b></div><div><span>APR</span><b>${esc(card.apr)}</b></div>${isCash ? '' : `<div><span>Point value</span><b>${prog.cashCents}¢ to ${prog.bestCents}¢</b></div>`}</div>
+<div class="facts"><div><span>Annual fee</span><b>${card.annualFee ? money(card.annualFee) : 'None'}</b></div><div><span>APR</span><b>${esc(card.apr)}</b></div>${isCash ? '' : `<div><span>Point value (our estimate)</span><b>${prog.cashCents}¢ to ${prog.bestCents}¢</b></div>`}</div>
 <h2>What it earns</h2>
 <ul class="rates">${lines.join('')}</ul>
 ${card.notes ? `<p class="callout">${esc(card.notes)}</p>` : ''}
