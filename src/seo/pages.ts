@@ -100,18 +100,31 @@ function cardsFor(cat: CategoryId): Card[] {
 
 export interface Ranked extends PurchasePick {
   cashCents: number;
+  /** Position when points are valued as cash instead of at their best value (0 is first). The array itself is in best-value order. */
+  cashRank: number;
   why: string;
 }
 
+/** Every card that takes this purchase, best value first. Each row also carries its cash-out value and where it ranks at that value. */
 export function rank(cat: CategoryId, merchant?: Merchant): Ranked[] {
   const brand = merchant ? brandOf(merchant.name.toLowerCase(), cat) : undefined;
   const cards = cardsFor(cat);
-  const best = rankForPurchase(cards, cat, brand, programs, 'best', merchant?.accepts as Network[] | undefined);
-  const cashOf = new Map(rankForPurchase(cards, cat, brand, programs, 'cash').map((p) => [p.card.id, p.cents]));
-  return best
-    .filter((p) => p.accepted !== false)
-    .map((p) => ({ ...p, cashCents: cashOf.get(p.card.id) ?? p.cents, why: whyText(p, cat) }));
+  const accepts = merchant?.accepts as Network[] | undefined;
+  const best = rankForPurchase(cards, cat, brand, programs, 'best', accepts).filter((p) => p.accepted !== false);
+  const cash = rankForPurchase(cards, cat, brand, programs, 'cash', accepts).filter((p) => p.accepted !== false);
+  const cashAt = new Map(cash.map((p, i) => [p.card.id, { cents: p.cents, rank: i }]));
+  return best.map((p) => ({ ...p, cashCents: cashAt.get(p.card.id)?.cents ?? p.cents, cashRank: cashAt.get(p.card.id)?.rank ?? best.length, why: whyText(p, cat) }));
 }
+
+/** The same rows in cash-out order, with `cents` set to the cash-out value, so the best-value helpers work on them unchanged. */
+const asCash = (rows: Ranked[]): Ranked[] => [...rows].sort((a, b) => a.cashRank - b.cashRank).map((p) => ({ ...p, cents: p.cashCents }));
+
+const rankCache = new Map<CategoryId, Ranked[]>();
+const rankCategory = (cat: CategoryId) => {
+  let r = rankCache.get(cat);
+  if (!r) rankCache.set(cat, (r = rank(cat)));
+  return r;
+};
 
 /** A flat-rate card earns the same everywhere; others fall back to a base rate outside their bonus categories. */
 const isFlat = (c: Card) => !Object.keys(c.rates).length && !c.brands && !c.choice && !c.rotating;
@@ -147,13 +160,15 @@ interface Page {
   crumbs?: [string, string][];
   /** Adds the find-as-you-type box script (public/seo/filter.js) for a hub page. */
   filter?: boolean;
+  /** Adds the point-value choice script (public/seo/points.js) for a page with a points toggle. */
+  points?: boolean;
 }
 
 /** A search box that narrows a hub's links as you type; the script lives in public/seo/filter.js (no inline scripts under the CSP). */
 const findBox = (label: string, placeholder: string) =>
   `<form class="find" role="search" action="#" data-filter><label for="hub-find">${esc(label)}</label><input id="hub-find" type="search" autocomplete="off" placeholder="${esc(placeholder)}"><p class="no-match" hidden>No guide matches that yet. <a href="/#use">Look up any store</a> to see which of your cards wins there.</p></form>`;
 
-export function layout({ path, title, description, body, jsonLd = [], crumbs = [], filter = false }: Page): string {
+export function layout({ path, title, description, body, jsonLd = [], crumbs = [], filter = false, points = false }: Page): string {
   const url = `${SITE}${path}`;
   const trail = [['TapRight', '/'] as [string, string], ...crumbs];
   const ld = [
@@ -177,7 +192,7 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 <meta name="theme-color" content="#d9774b">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/seo/pages.css">${filter ? '\n<script src="/seo/filter.js" defer></script>' : ''}
+<link rel="stylesheet" href="/seo/pages.css">${filter ? '\n<script src="/seo/filter.js" defer></script>' : ''}${points ? '\n<script src="/seo/points.js"></script>' : ''}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="TapRight">
 <meta property="og:url" content="${url}">
@@ -206,19 +221,36 @@ ${body}
 const cta = (text = 'See which of your own cards wins') =>
   `<div class="cta"><p>Everyone’s wallet is different. Tick the cards you hold, or add a transaction export, and TapRight shows which one to use for each purchase. Your file never leaves your browser.</p><a class="btn" href="/">${esc(text)}</a></div>`;
 
-function table(rows: Ranked[]): string {
+/**
+ * The point-value choice: best value (the default), cash-out value or both. Hidden until public/seo/points.js runs,
+ * since without the script there is nothing to switch.
+ */
+const POINTS_TOGGLE = `<div class="pts" data-pts-toggle hidden><span id="pts-label">Value points at</span><div role="group" aria-labelledby="pts-label"><button type="button" data-pts="best" aria-pressed="true" title="Transfer partners and award bookings, about 2¢ a point">Best value</button><button type="button" data-pts="cash" aria-pressed="false" title="Statement credit or cash out, 1¢ a point or less">Cash value</button><button type="button" data-pts="both" aria-pressed="false" title="Ranked by best value, with the cash value beside it">Both</button></div></div>`;
+
+/** Whether two rankings list different cards in a different order. */
+const differs = (a: Ranked[], b: Ranked[]) => a.map((p) => p.card.id).join() !== b.map((p) => p.card.id).join();
+
+/**
+ * The ranking table. Rows are in best-value order, which is what the page shows and what search engines read. Each row carries its
+ * position at cash-out value, so public/seo/points.js can re-rank it without a new request. Cards that make the top 10 only at
+ * cash-out value are included but hidden until then.
+ */
+function table(all: Ranked[]): string {
   const pts = (p: Ranked) => p.card.program !== 'cash';
   const fee = (c: Card) => (c.annualFee ? `${money(c.annualFee)} annual fee` : 'No annual fee');
-  return `<div class="scroll"><table>
+  const rows = all.filter((p, i) => i < TOP || p.cashRank < TOP);
+  const worthToggle = differs(all.slice(0, TOP), asCash(all).slice(0, TOP)) || all.slice(0, TOP).some((p) => pts(p) && Math.abs(p.cashCents - p.cents) > 0.005);
+  return `${worthToggle ? POINTS_TOGGLE : ''}<div class="scroll"><table data-top="${TOP}">
 <thead><tr><th>Card</th><th>Earns</th><th>Per $100</th></tr></thead>
 <tbody>
 ${rows
   .map(
-    (p, i) => `<tr><td><span class="n">${i + 1}.</span> <a href="/cards/${p.card.id}">${esc(cardName(p.card))}</a><small>${[fee(p.card), p.why].filter(Boolean).map(esc).join(' · ')}</small></td><td>${rateText(p)}</td><td>$${p.cents.toFixed(2)}${pts(p) && Math.abs(p.cashCents - p.cents) > 0.005 ? `<small>$${p.cashCents.toFixed(2)} as cash</small>` : ''}</td></tr>`,
+    (p, i) => `<tr data-best="${i}" data-cash="${p.cashRank}"${i < TOP ? '' : ' hidden'}><td><span class="n">${i + 1}.</span> <a href="/cards/${p.card.id}">${esc(cardName(p.card))}</a><small>${[fee(p.card), p.why].filter(Boolean).map(esc).join(' · ')}</small></td><td>${rateText(p)}</td><td data-vb="$${p.cents.toFixed(2)}" data-vc="$${p.cashCents.toFixed(2)}"><span class="v">$${p.cents.toFixed(2)}</span>${pts(p) && Math.abs(p.cashCents - p.cents) > 0.005 ? `<small class="c">$${p.cashCents.toFixed(2)} as cash</small>` : ''}</td></tr>`,
   )
   .join('\n')}
 </tbody></table></div>
-<p class="note">“Per $100” counts points at a realistic best value (transfers or award bookings); the smaller figure is what they’re worth as cash. Welcome offers and credits aren’t included.</p>`;
+<p class="note" data-pm="best both">“Per $100” counts points at a realistic best value (transfers or award bookings); the smaller figure is what they’re worth as cash. Welcome offers and credits aren’t included.</p>
+<p class="note" data-pm="cash" hidden>“Per $100” counts points at what they’re worth as cash (a statement credit or cash out, 1¢ a point or less). Welcome offers and credits aren’t included.</p>`;
 }
 
 /** Programs that call their currency miles. */
@@ -236,14 +268,21 @@ function itemList(name: string, rows: Ranked[]) {
 }
 
 /** Best no-fee pick and best overall, for the summary sentence. */
-function summary(rows: Ranked[], what: string): string {
+function summary(rows: Ranked[], what: string, attrs = ''): string {
   const top = rows[0];
   const free = rows.find((p) => !p.card.annualFee);
-  let s = `<p class="lede">The top earner for ${esc(what)} is the <b>${esc(cardName(top.card))}</b>${isBusinessCard(top.card) ? ' (a business card)' : ''}, at ${rateText(top)} (about $${top.cents.toFixed(2)} per $100 spent${top.card.annualFee ? `, with a ${money(top.card.annualFee)} annual fee` : ', with no annual fee'}).`;
+  let s = `<p class="lede"${attrs}>The top earner for ${esc(what)} is the <b>${esc(cardName(top.card))}</b>${isBusinessCard(top.card) ? ' (a business card)' : ''}, at ${rateText(top)} (about $${top.cents.toFixed(2)} per $100 spent${top.card.annualFee ? `, with a ${money(top.card.annualFee)} annual fee` : ', with no annual fee'}).`;
   if (free && free !== top) s += ` The best card with no annual fee is the <b>${esc(cardName(free.card))}</b>, at ${rateText(free)}.`;
   const cash = rows.find((p) => p.card.program === 'cash');
   if (cash && cash !== top && cash !== free) s += ` For simple cash back, the <b>${esc(cardName(cash.card))}</b> pays ${rateText(cash)}${cash.card.annualFee ? ` (${money(cash.card.annualFee)} fee)` : ' with no annual fee'}.`;
   return `${s}</p>`;
+}
+
+/** The summary at best value (shown by default and with "both") and again at cash-out value, which public/seo/points.js swaps in. */
+function summaries(rows: Ranked[], what: string): string {
+  const cash = asCash(rows);
+  if (!differs(rows.slice(0, TOP), cash.slice(0, TOP)) && !rows.some((p) => p.card.program !== 'cash' && Math.abs(p.cashCents - p.cents) > 0.005)) return summary(rows, what);
+  return `${summary(rows, what, ' data-pm="best both"')}\n${summary(cash, what, ' data-pm="cash" hidden').replace('per $100 spent', 'per $100 spent when points are cashed out')}`;
 }
 
 // ---- Pages ----
@@ -260,9 +299,10 @@ function categoryPage(cat: CategoryId): Page {
     description: `The ${TOP} credit cards that earn the most on ${what}, ranked by value per dollar, with caps and annual fees. From about 80 US cards, checked ${AS_OF}.`,
     crumbs: [['Best cards', '/best/'], [CATEGORY_LABELS[cat], `/best/${CATEGORY_SLUGS[cat]}`]],
     jsonLd: [itemList(title, rows)],
+    points: true,
     body: `<h1>Best credit card for ${esc(what)}</h1>
-${summary(all, what)}
-${table(rows)}
+${summaries(all, what)}
+${table(all)}
 ${ROTATING_NOTE}
 ${merchants.length ? `<h2>Specific stores</h2><p class="links">${merchants.map((m) => `<a href="/best/${slugify(m.name)}">${esc(m.name)}</a>`).join('')}</p>` : ''}
 ${cta()}`,
@@ -280,11 +320,12 @@ function merchantPage(m: Merchant): Page {
     description: `Which credit card earns the most at ${m.name}? ${m.accepts?.length === 1 ? `${m.name} takes only ${m.accepts[0] === 'visa' ? 'Visa' : m.accepts[0]} credit cards. ` : ''}The top ${TOP} cards ranked by value per dollar, with caps and fees.`,
     crumbs: [['Best cards', '/best/'], [CATEGORY_LABELS[m.category], `/best/${CATEGORY_SLUGS[m.category]}`], [m.name, `/best/${slug}`]],
     jsonLd: [itemList(title, rows)],
+    points: true,
     body: `<h1>Best credit card for ${esc(m.name)}</h1>
 <p class="kicker">Card issuers count ${esc(m.name)} as <a href="/best/${CATEGORY_SLUGS[m.category]}">${esc(CATEGORY_LABELS[m.category].toLowerCase())}</a>.</p>
 ${m.note ? `<p class="callout">${esc(m.note)}</p>` : ''}
-${summary(all, m.name)}
-${table(rows)}
+${summaries(all, m.name)}
+${table(all)}
 ${ROTATING_NOTE}
 ${cta(`Check your cards for ${m.name}`)}`,
   };
@@ -305,13 +346,18 @@ function cardPage(card: Card): Page {
   for (const t of card.choice?.tiers ?? [])
     lines.push(`<li><b>${unit(t.rate)}</b> on ${t.count === 1 ? 'one category' : `${t.count} categories`} ${card.choice!.auto ? 'it picks for you (your top one)' : 'you choose'} from ${t.options.map((o) => esc(CATEGORY_PHRASE[o])).join(', ')}${t.cap ? `, up to ${money(t.cap)} a year` : ''}</li>`);
   lines.push(`<li><b>${unit(card.base)}</b> on everything else</li>`);
-  const best = CATEGORY_IDS.filter((cat) => rank(cat).slice(0, 3).some((p) => p.card.id === card.id));
+  const best = CATEGORY_IDS.filter((cat) => rankCategory(cat).slice(0, 3).some((p) => p.card.id === card.id));
+  const bestCash = CATEGORY_IDS.filter((cat) => asCash(rankCategory(cat)).slice(0, 3).some((p) => p.card.id === card.id));
+  const topLinks = (cats: CategoryId[]) => `<p class="links">${cats.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>`;
+  const topSection = (cats: CategoryId[], attrs: string) => (cats.length ? `<div${attrs}><h2>Where it’s a top-3 card</h2>${topLinks(cats)}</div>` : '');
+  const topDiffers = best.join() !== bestCash.join() && !isCash;
   const name = cardName(card);
   return {
     path: `/cards/${card.id}`,
     title: `${name}: rewards rates, caps and annual fee (${AS_OF})`,
     description: `${name} earns ${lines.length > 1 ? 'bonus rewards on ' + Object.keys(card.rates).slice(0, 3).map((c) => CATEGORY_PHRASE[c as CategoryId]).join(', ') : `${unit(card.base)} on everything`}. Annual fee ${card.annualFee ? money(card.annualFee) : 'none'}. See where it beats other cards.`,
     crumbs: [['All cards', '/cards/'], [name, `/cards/${card.id}`]],
+    points: topDiffers,
     jsonLd: [{ '@context': 'https://schema.org', '@type': 'FinancialProduct', name, provider: { '@type': 'Organization', name: card.issuer }, feesAndCommissionsSpecification: card.annualFee ? `${money(card.annualFee)} annual fee` : 'No annual fee', url: `${SITE}/cards/${card.id}` }],
     body: `<h1>${esc(name)}</h1>
 <p class="kicker">${esc(card.issuer)}${card.network ? ` · ${card.network === 'amex' ? 'American Express' : card.network[0].toUpperCase() + card.network.slice(1)}` : ''} · ${esc(prog.name)}</p>
@@ -321,7 +367,7 @@ function cardPage(card: Card): Page {
 ${card.notes ? `<p class="callout">${esc(card.notes)}</p>` : ''}
 ${officialSite(card) ? `<p class="official"><a href="${officialSite(card)}" rel="noopener nofollow" target="_blank">Check current rates, fees and offers on ${esc(card.issuer)}’s site ↗</a><br><small>TapRight isn’t affiliated with ${esc(card.issuer)} and earns nothing from this link.</small></p>` : ''}
 ${card.bonus ? `<p>Welcome offer seen ${monthYear(card.bonus.asOf)}: ${card.bonus.unit === 'match' ? 'cash back matched at the end of the first year' : card.bonus.unit === 'dollars' ? `${money(card.bonus.amount)}` : `${card.bonus.amount.toLocaleString('en-US')} bonus ${MILES.has(card.program) ? 'miles' : 'points'}`}${card.bonus.spend ? ` after ${money(card.bonus.spend)} in purchases in ${card.bonus.months} months` : ''}. Offers change often; check the issuer.</p>` : ''}
-${best.length ? `<h2>Where it’s a top-3 card</h2><p class="links">${best.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>` : ''}
+${topDiffers ? POINTS_TOGGLE : ''}${topDiffers ? `${topSection(best, ' data-pm="best both"')}${topSection(bestCash, ' data-pm="cash" hidden')}${bestCash.length ? '' : '<p class="note" data-pm="cash" hidden>Valued as cash, this card isn’t a top-3 pick in any category.</p>'}` : topSection(best, '')}
 ${cta('See if it fits your spending')}`,
   };
 }

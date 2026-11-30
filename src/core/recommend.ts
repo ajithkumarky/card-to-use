@@ -5,7 +5,7 @@ export type Programs = Record<ProgramId, Program>;
 
 export function centsPerPoint(card: Card, programs: Programs, mode: PointMode): number {
   const p = programs[card.program];
-  return mode === 'best' ? p.bestCents : p.cashCents;
+  return mode === 'cash' ? p.cashCents : p.bestCents;
 }
 
 /**

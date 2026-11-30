@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { forget, recall, remember } from '../src/ui/memory';
+import { forget, recall, recallPoints, remember, rememberPoints } from '../src/ui/memory';
 
 function fakeStorage() {
   const data = new Map<string, string>();
@@ -29,6 +29,19 @@ describe('memory', () => {
     expect(recall()).toEqual({ held: ['amex-gold'], custom: [], rotating: { 'discover-it': ['gas'] }, choices: { 'usbank-cash-plus': [['utilities', 'transit'], ['gas']] }, overrides: { 'corner bistro': 'dining' }, removed: ['venmo'], mode: 'cash' });
     forget();
     expect(recall()).toBeNull();
+  });
+
+  it('remembers the point-value choice under its own key, and forgets it', () => {
+    const data = fakeStorage();
+    expect(recallPoints()).toBeNull();
+    rememberPoints('both');
+    expect(data.get('card-to-use:points')).toBe('both');
+    expect(recallPoints()).toBe('both');
+    data.set('card-to-use:points', 'weird');
+    expect(recallPoints()).toBeNull();
+    rememberPoints('cash');
+    forget();
+    expect(recallPoints()).toBeNull();
   });
 
   it('drops malformed saved data', () => {

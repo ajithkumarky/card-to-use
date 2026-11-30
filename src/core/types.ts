@@ -22,7 +22,11 @@ export type BrandId = (typeof BRAND_IDS)[number];
 export type Network = 'visa' | 'mastercard' | 'amex' | 'discover';
 
 export type ProgramId = (typeof PROGRAM_IDS)[number];
-export type PointMode = 'best' | 'cash';
+/**
+ * How points are valued: 'best' at a realistic transfer-partner or award value, 'cash' at cash-out value, or 'both'.
+ * 'both' ranks by best value like the default and shows the cash-out value next to it.
+ */
+export type PointMode = 'best' | 'cash' | 'both';
 
 export interface Program {
   id: ProgramId;

@@ -7,8 +7,8 @@ import bundledRotating from '../data/rotating.json';
 import type { Card, CategoryId, PointMode } from '../core/types';
 import { BRANDS, CATEGORY_LABELS, categorize, withoutMerchants } from '../core/categories';
 import { applyChoices, type Choices } from '../core/choices';
-import { MODE_OPTION, MODE_TEXT, usd } from './format';
-import { forget, recall, remember } from './memory';
+import { MODE_OPTION, MODE_TEXT, POINT_MODES, usd } from './format';
+import { forget, recall, recallPoints, remember, rememberPoints } from './memory';
 import { QuickPick } from './quick';
 import { SuggestionsView } from './suggest';
 import { ColumnGuide } from './columnGuide';
@@ -71,7 +71,11 @@ export function App() {
   const [overrides, setOverrides] = useState<Record<string, CategoryId>>(SAVED?.overrides ?? {});
   const [removed, setRemoved] = useState<string[]>(SAVED?.removed ?? []);
   const [cardLabels, setCardLabels] = useState<Record<string, string>>({});
-  const [mode, setMode] = useState<PointMode>(SAVED?.mode ?? 'best');
+  const [mode, setModeState] = useState<PointMode>(recallPoints() ?? SAVED?.mode ?? 'best');
+  const setMode = (m: PointMode) => {
+    setModeState(m);
+    rememberPoints(m);
+  };
   const [remembered, setRemembered] = useState(!!SAVED);
   // Two pages share the same saved cards: the plan from a file, and "Look up a store" at #use for a single purchase.
   // With no hash, someone who has saved cards lands on the lookup; a first visit gets the how-it-works page.
@@ -161,7 +165,7 @@ export function App() {
     [transactions, months, heldCards, mode, overrides, cardLabels],
   );
   // The same plan at the other point value, so the headline can say what it would be either way.
-  const otherMode: PointMode = mode === 'best' ? 'cash' : 'best';
+  const otherMode: PointMode = mode === 'cash' ? 'best' : 'cash';
   const otherPlan = useMemo(
     () => buildPlan({ transactions, months, held: heldCards, programs, mode: otherMode, overrides, cardLabels }),
     [transactions, months, heldCards, otherMode, overrides, cardLabels],
@@ -192,7 +196,7 @@ export function App() {
     setOverrides({});
     setRemoved([]);
     setCardLabels({});
-    setMode('best');
+    setModeState('best');
   }
 
   async function load(picked: FileList | File[] | null | undefined) {
@@ -478,8 +482,11 @@ export function App() {
                 <div className="modebar">
                   <label htmlFor="mode">Value points at</label>
                   <select id="mode" value={mode} onChange={(e) => setMode(e.target.value as PointMode)}>
-                    <option value="best">{MODE_OPTION.best}</option>
-                    <option value="cash">{MODE_OPTION.cash}</option>
+                    {POINT_MODES.map((m) => (
+                      <option key={m} value={m}>
+                        {MODE_OPTION[m]}
+                      </option>
+                    ))}
                   </select>
                 </div>
                 {undated && (
