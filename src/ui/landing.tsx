@@ -128,7 +128,7 @@ interface LandingProps {
   onPick: () => void;
   onFile: () => void;
   onSample: () => void;
-  onDropFile: (f: File | undefined) => void;
+  onDropFile: (f: FileList | null | undefined) => void;
 }
 
 function Steps({ onPick, onFile, onSample, onDropFile }: LandingProps) {
@@ -136,7 +136,7 @@ function Steps({ onPick, onFile, onSample, onDropFile }: LandingProps) {
   const drop = {
     onDragOver: (e: DragEvent) => { e.preventDefault(); setOver(true); },
     onDragLeave: () => setOver(false),
-    onDrop: (e: DragEvent) => { e.preventDefault(); setOver(false); onDropFile(e.dataTransfer.files[0]); },
+    onDrop: (e: DragEvent) => { e.preventDefault(); setOver(false); onDropFile(e.dataTransfer.files); },
   };
   return (
     <section className="lsteps" aria-labelledby="how-h">

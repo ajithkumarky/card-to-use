@@ -422,7 +422,7 @@ export function App() {
           onSample={loadSample}
           onDropFile={load}
         />
-        <input ref={input} type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onChange={(e) => { load(e.target.files?.[0]); e.target.value = ''; }} />
+        <input ref={input} type="file" multiple accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onChange={(e) => { load(e.target.files); e.target.value = ''; }} />
         {footer}
       </>
     );
