@@ -24,11 +24,10 @@ export const MODE_TEXT: Record<PointMode, string> = {
   cash: 'cash-out value (1¢ each or less)',
   both: 'transfer-partner value (about 2¢ each), with cash-out value shown beside it',
 };
-export const MODE_OPTION: Record<PointMode, string> = {
-  best: 'Best value (transfer partners, about 2¢)',
-  cash: 'Cash value (1¢ a point or less)',
-  both: 'Show both',
-};
+/** Plain-language labels for the toggle, shared with the guide pages (src/seo/pages.ts). */
+export const POINT_LABEL: Record<PointMode, string> = { best: 'Max points value', cash: 'Cash back', both: 'Both' };
+export const POINT_HELP =
+  'Max points value counts points at what they are worth when used well, such as on travel. Cash back counts them at what you get by cashing out, usually 1¢ or less. Both shows the two side by side.';
 export const POINT_MODES: PointMode[] = ['best', 'cash', 'both'];
 
 /** A bank's merchant text without store numbers and reference codes: "Amazon.com*2K4L1" → "Amazon.com", "Shell Oil 5744" → "Shell Oil". */

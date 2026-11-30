@@ -43,6 +43,12 @@
   document.addEventListener('DOMContentLoaded', function () {
     each('[data-pts-toggle]', function (box) {
       box.hidden = false;
+      var help = box.querySelector('.help');
+      var tip = box.querySelector('.tip');
+      help.addEventListener('click', function () {
+        tip.hidden = !tip.hidden;
+        help.setAttribute('aria-expanded', String(!tip.hidden));
+      });
       box.addEventListener('click', function (e) {
         var b = e.target.closest && e.target.closest('button[data-pts]');
         if (!b) return;

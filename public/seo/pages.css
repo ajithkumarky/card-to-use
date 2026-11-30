@@ -72,3 +72,5 @@ td.both small.c{color:var(--ink);font-weight:600}
 .top nav a:hover{background:rgba(255,255,255,.1)}
 .top nav a[aria-current=page]{background:rgba(255,255,255,.18);color:#fff}
 @media (max-width:520px){.top nav a{padding:0 9px}}
+.pts .help{width:28px;height:28px;border-radius:50%;border:1px solid var(--mut);background:#fff;color:var(--mut);font-size:14px;font-weight:600;padding:0;min-height:0;cursor:pointer}
+.pts .tip{flex-basis:100%;margin:0;max-width:60ch}

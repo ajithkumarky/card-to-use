@@ -4,7 +4,8 @@ import { programs } from '../core/catalog';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { findMerchant, MERCHANTS } from '../core/merchants';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode } from '../core/types';
-import { MODE_OPTION, POINT_MODES, rateText, usd } from './format';
+import { rateText, usd } from './format';
+import { PointsToggle } from './pointsToggle';
 import { CardArt, Mini } from './views';
 import { StaleNotice } from './rotatingNotice';
 import { track } from './usage';
@@ -179,16 +180,7 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
             Thinking of a new card? See the <a href={`/best/${CATEGORY_SLUGS[cat!]}`}>best cards for {CATEGORY_LABELS[cat!].toLowerCase()}</a> across every
             issuer.
           </p>
-          <div className="modebar">
-            <label htmlFor="qmode">Value points at</label>
-            <select id="qmode" value={mode} onChange={(e) => onMode(e.target.value as PointMode)}>
-              {POINT_MODES.map((m) => (
-                <option key={m} value={m}>
-                  {MODE_OPTION[m]}
-                </option>
-              ))}
-            </select>
-          </div>
+          <PointsToggle mode={mode} onMode={onMode} />
           <p className="note">
             Rates are per dollar, before caps you may already have used this year. Some places take only certain networks (Costco stores take only Visa),
             so have a second card ready.

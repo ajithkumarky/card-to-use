@@ -358,3 +358,10 @@ button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;
 .topnav .navtabs a:hover{background:rgba(255,255,255,.1)}
 .topnav .navtabs a[aria-current=page]{background:rgba(255,255,255,.18);color:#fff}
 @media (max-width:520px){.topnav .navtabs a{padding:0 9px}}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--bg)}
+.seg button{border:0;background:none;font-size:15px;padding:6px 14px;min-height:40px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.seg-help{width:28px;height:28px;border-radius:50%;border:1px solid var(--mut);background:var(--bg);color:var(--mut);font-size:14px;font-weight:600;cursor:pointer;padding:0}
+.seg-tip{flex-basis:100%;margin:0;max-width:60ch}
+@media (max-width:520px){.seg button{padding:6px 10px;font-size:14px}}
