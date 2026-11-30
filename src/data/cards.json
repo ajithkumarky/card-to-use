@@ -22,6 +22,7 @@
     { "id": "hyatt", "name": "World of Hyatt", "bestCents": 1.65, "cashCents": 1.0 },
     { "id": "ihg", "name": "IHG One Rewards", "bestCents": 0.6, "cashCents": 0.4 },
     { "id": "wyndham", "name": "Wyndham Rewards", "bestCents": 0.55, "cashCents": 0.4 },
+    { "id": "luxury", "name": "Luxury Card points", "bestCents": 2.0, "cashCents": 1.5 },
     { "id": "choice", "name": "Choice Privileges", "bestCents": 0.85, "cashCents": 0.5 },
     { "id": "cash", "name": "Cash back", "bestCents": 1.0, "cashCents": 1.0 }
   ],
@@ -252,6 +253,10 @@
       "brands": { "jetblue": { "rate": 6 } }, "network": "mastercard", "issuerUrl": "https://cards.barclaycardus.com/banking/cards/jetblue-business-card/", "color": "#002a6e", "aliases": ["jetblue business"], "notes": "Also 2x at office supply stores, which the app doesn't track." },
     { "id": "barclays-upromise", "name": "Upromise World Mastercard", "issuer": "Barclays", "annualFee": 0, "apr": "about 21–30% variable", "program": "cash", "base": 1.25,
       "rates": {}, "network": "mastercard", "issuerUrl": "https://cards.barclaycardus.com/banking/cards/upromise-world-mastercard/", "color": "#00734a", "aliases": ["upromise"], "notes": "1.25% on everything. A 15% bonus when the cash back goes into an eligible 529 plan isn't counted." },
+
+    { "id": "luxury-mastercard-black", "name": "Mastercard Black Card", "issuer": "Barclays", "annualFee": 699, "apr": "about 19.7–27.7% variable", "program": "luxury", "base": 1,
+      "rates": { "airfare": { "rate": 2 }, "hotels": { "rate": 2 } },
+      "network": "mastercard", "issuerUrl": "https://cards.barclaycardus.com/banking/credit-card/luxury/landing-pages/luxury-black-landing-page/", "color": "#111111", "aliases": ["luxury card", "black card", "mastercard black"], "notes": "Barclays says 2x on airfare and hotels, and 2x when you book through LuxuryCardTravel.com. Credits, lounge access and concierge aren't counted." },
 
     { "id": "bilt-blue", "name": "Bilt Blue", "issuer": "Bilt", "annualFee": 0, "apr": "about 20–29% variable", "program": "bilt", "base": 1,
       "rates": {}, "network": "mastercard", "issuerUrl": "https://www.bilt.com/card", "color": "#1f3f8f", "aliases": ["bilt blue"], "notes": "Issued by Column N.A. Points on rent and mortgage paid through Bilt aren't counted; they depend on how much else you spend." },
