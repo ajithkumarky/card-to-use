@@ -29,6 +29,23 @@ describe('search landing pages', () => {
     expect(page('/best/costco.html')).not.toMatch(/American Express [A-Z]/);
   });
 
+  it('keeps the default ranking at best value and offers cash-out value as a choice', () => {
+    const html = page('/best/costco.html');
+    // Default order is unchanged: the toggle and the cash ranking sit beside it, and the script is a file (the CSP allows no inline scripts).
+    expect(html).toContain('data-pts-toggle');
+    expect(html).toContain('<script src="/seo/points.js"></script>');
+    const venture = html.indexOf('Venture X');
+    const costcoCard = html.indexOf('Costco Anywhere');
+    expect(venture).toBeGreaterThan(-1);
+    expect(costcoCard).toBeGreaterThan(-1);
+    expect(venture).toBeLessThan(costcoCard);
+    const rows = [...html.matchAll(/<tr data-best="(\d+)" data-cash="(\d+)"[^>]*>.*?<a href="\/cards\/([^"]+)"/g)].map((m) => ({ best: +m[1], cash: +m[2], id: m[3] }));
+    const venturePos = rows.find((r) => r.id.includes('venture-x'))!;
+    const costcoPos = rows.find((r) => r.id.includes('costco'))!;
+    expect(costcoPos.cash).toBeLessThan(venturePos.cash);
+    expect(html).toContain('data-pm="cash"');
+  });
+
   it('lists every page, plus the live rotating page, in the sitemap', () => {
     const xml = sitemap(urls, '2026-11-29');
     expect(xml).toContain('<loc>https://cards.kidiyoor.com/best/groceries</loc>');

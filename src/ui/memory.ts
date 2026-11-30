@@ -18,6 +18,10 @@ export interface Memory {
 }
 
 const KEY = 'card-to-use:v1';
+/** The point-value choice has its own key so the static guide pages (public/seo/points.js) can read and write it too. */
+const POINTS_KEY = 'card-to-use:points';
+
+const asMode = (v: unknown): PointMode => (v === 'cash' || v === 'both' ? v : 'best');
 
 const isCategory = (c: unknown): c is CategoryId => CATEGORY_IDS.includes(c as CategoryId);
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -41,7 +45,7 @@ export function recall(): Memory | null {
     const overrides: Record<string, CategoryId> = {};
     if (isObject(m.overrides)) for (const [k, v] of Object.entries(m.overrides)) if (isCategory(v)) overrides[k] = v;
     const removed = Array.isArray(m.removed) ? m.removed.filter((x): x is string => typeof x === 'string') : [];
-    const mode: PointMode = m.mode === 'cash' ? 'cash' : 'best';
+    const mode = asMode(m.mode);
     return { held, custom, rotating, choices, overrides, removed, mode };
   } catch {
     return null;
@@ -56,9 +60,28 @@ export function remember(m: Memory): void {
   }
 }
 
+/** The saved point-value choice, or null when none was made. */
+export function recallPoints(): PointMode | null {
+  try {
+    const v = window.localStorage.getItem(POINTS_KEY);
+    return v === 'best' || v === 'cash' || v === 'both' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function rememberPoints(mode: PointMode): void {
+  try {
+    window.localStorage.setItem(POINTS_KEY, mode);
+  } catch {
+    // Storage is blocked: the choice lasts for this visit.
+  }
+}
+
 export function forget(): void {
   try {
     window.localStorage.removeItem(KEY);
+    window.localStorage.removeItem(POINTS_KEY);
     // The date of the last counted visit (src/ui/usage.ts).
     window.localStorage.removeItem('card-to-use:counted');
   } catch {

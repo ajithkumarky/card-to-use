@@ -52,3 +52,11 @@ td:first-child{min-width:170px}
 .official{margin:20px 0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--band)}
 .official a{font-weight:600}
 .official small{color:var(--mut)}
+.pts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:14px 0 10px;font-size:14px;color:var(--mut)}
+.pts>div{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.pts button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink);padding:6px 14px;min-height:36px;cursor:pointer}
+.pts button+button{border-left:1px solid var(--line)}
+.pts button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+.pts button:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+td.both small.c{color:var(--ink);font-weight:600}
+.pts button[aria-pressed="true"]:focus-visible{outline-color:#fff}
