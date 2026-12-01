@@ -30,14 +30,14 @@ function tile(href: string, title: string, cat: CategoryId, store?: (typeof MERC
 
 /**
  * "Best card for…": the guide pages as tiles with each one's top pick, so they're seen in the app, not only in the
- * footer. Same ranking as /best/ (about 80 cards, points at their best value).
+ * footer. Same ranking as /best/ (about 100 cards, points at their best value).
  */
 export function GuideTiles() {
   const stores = STORES.map((n) => MERCHANTS.find((m) => m.name === n)).filter((m): m is (typeof MERCHANTS)[number] => !!m);
   return (
     <section className="guides" aria-labelledby="guides-h">
       <h2 id="guides-h">Best card for…</h2>
-      <p className="note">The top card out of about 80 for each kind of purchase, whether you hold it or not. Tap one for the full ranking with caps and fees.</p>
+      <p className="note">The top card out of about 100 for each kind of purchase, whether you hold it or not. Tap one for the full ranking with caps and fees.</p>
       <div className="guide-tiles">
         {CATEGORIES.map((c) => tile(`/best/${CATEGORY_SLUGS[c]}`, SHORT[c] ?? CATEGORY_LABELS[c], c))}
         {stores.map((m) => tile(`/best/${slugify(m.name)}`, m.name.replace(' Market', ''), m.category, m))}

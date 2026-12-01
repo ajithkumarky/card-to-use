@@ -20,7 +20,7 @@ export interface Lookup {
 }
 
 /**
- * The best card anywhere for a typed store, out of the whole catalog (about 80 cards), with points at their best
+ * The best card anywhere for a typed store, out of the whole catalog (about 100 cards), with points at their best
  * value: the same ranking as the /best/ guide pages. A store the directory doesn't know is ranked by the category
  * it reads as, plus any brand bonus its name matches.
  */
@@ -163,7 +163,7 @@ function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onP
         <li>
           <span className="lstep-ic">{svg(STEP_ICONS.cards, 30)}</span>
           <b>Pick the cards you hold</b>
-          <span>About 80 cards from every big issuer, plus airline and hotel cards. Add one that isn’t listed.</span>
+          <span>About 100 cards from every big issuer, plus airline and hotel cards. Add one that isn’t listed.</span>
           <button className="btn" onClick={onPick}>Pick my cards</button>
         </li>
         <li>

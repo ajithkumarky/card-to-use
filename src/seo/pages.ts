@@ -260,7 +260,7 @@ ${rows
 }
 
 /** Programs that call their currency miles. */
-const MILES = new Set(['c1', 'delta', 'united', 'aa', 'southwest', 'jetblue', 'aeroplan']);
+const MILES = new Set(['c1', 'delta', 'united', 'aa', 'southwest', 'jetblue', 'aeroplan', 'frontier', 'emirates', 'lufthansa']);
 
 const cardName = (c: Card) => (c.name.toLowerCase().startsWith(c.issuer.toLowerCase().split(' ')[0].toLowerCase()) ? c.name : `${c.issuer} ${c.name}`);
 
@@ -302,7 +302,7 @@ function categoryPage(cat: CategoryId): Page {
   return {
     path: `/best/${CATEGORY_SLUGS[cat]}`,
     title,
-    description: `The ${TOP} credit cards that earn the most on ${what}, ranked by value per dollar, with caps and annual fees. From about 80 US cards, checked ${AS_OF}.`,
+    description: `The ${TOP} credit cards that earn the most on ${what}, ranked by value per dollar, with caps and annual fees. From about 100 US cards, checked ${AS_OF}.`,
     crumbs: [['Best cards', '/best/'], [CATEGORY_LABELS[cat], `/best/${CATEGORY_SLUGS[cat]}`]],
     jsonLd: [itemList(title, rows)],
     points: true,
@@ -382,11 +382,11 @@ function bestHub(merchants: Merchant[]): Page {
   return {
     path: '/best/',
     title: `Best credit card for every category and store (${AS_OF})`,
-    description: 'Which credit card to use for groceries, gas, dining, travel, Amazon, Costco and more. Rankings from about 80 US cards by value per dollar.',
+    description: 'Which credit card to use for groceries, gas, dining, travel, Amazon, Costco and more. Rankings from about 100 US cards by value per dollar.',
     crumbs: [['Best cards', '/best/']],
     filter: true,
     body: `<h1>Best credit card for every purchase</h1>
-<p class="lede">Rankings of about 80 US credit cards by what they earn per dollar, with caps and annual fees.</p>
+<p class="lede">Rankings of about 100 US credit cards by what they earn per dollar, with caps and annual fees.</p>
 ${findBox('Find a store or category', 'Like Costco, groceries or Delta')}
 <h2>By category</h2><p class="links">${CATEGORY_IDS.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>
 <h2>By store</h2><p class="links">${merchants.map((m) => `<a href="/best/${slugify(m.name)}">${esc(m.name)}</a>`).join('')}</p>
