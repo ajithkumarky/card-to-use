@@ -22,7 +22,9 @@
     { "id": "hyatt", "name": "World of Hyatt", "bestCents": 1.65, "cashCents": 1.0 },
     { "id": "ihg", "name": "IHG One Rewards", "bestCents": 0.6, "cashCents": 0.4 },
     { "id": "wyndham", "name": "Wyndham Rewards", "bestCents": 0.55, "cashCents": 0.4 },
-    { "id": "luxury", "name": "Luxury Card points", "bestCents": 2.0, "cashCents": 1.5 },
+    { "id": "luxury", "name": "Luxury Card Black points", "bestCents": 2.0, "cashCents": 1.5 },
+    { "id": "luxury-titanium", "name": "Luxury Card Titanium points", "bestCents": 2.0, "cashCents": 1.0 },
+    { "id": "luxury-gold", "name": "Luxury Card Gold points", "bestCents": 2.0, "cashCents": 2.0 },
     { "id": "choice", "name": "Choice Privileges", "bestCents": 0.85, "cashCents": 0.5 },
     { "id": "cash", "name": "Cash back", "bestCents": 1.0, "cashCents": 1.0 }
   ],
@@ -257,6 +259,12 @@
     { "id": "luxury-mastercard-black", "name": "Mastercard Black Card", "issuer": "Barclays", "annualFee": 699, "apr": "about 19.7–27.7% variable", "program": "luxury", "base": 1,
       "rates": { "airfare": { "rate": 2 }, "hotels": { "rate": 2 } },
       "network": "mastercard", "issuerUrl": "https://cards.barclaycardus.com/banking/credit-card/luxury/landing-pages/luxury-black-landing-page/", "color": "#111111", "aliases": ["luxury card", "black card", "mastercard black"], "notes": "Barclays says 2x on airfare and hotels, and 2x when you book through LuxuryCardTravel.com. Credits, lounge access and concierge aren't counted." },
+    { "id": "luxury-mastercard-titanium", "name": "Mastercard Titanium Card", "issuer": "Barclays", "annualFee": 299, "apr": "about 19.7–27.7% variable", "program": "luxury-titanium", "base": 1,
+      "rates": { "airfare": { "rate": 2 }, "hotels": { "rate": 2 } },
+      "network": "mastercard", "issuerUrl": "https://cards.barclaycardus.com/banking/credit-card/luxury/landing-pages/luxury-titanium-landing-page/", "color": "#8d9298", "light": true, "aliases": ["titanium card", "luxury titanium"], "notes": "Barclays says 2x on airfare and hotels. Lounge access and concierge aren't counted." },
+    { "id": "luxury-mastercard-gold", "name": "Mastercard Gold Card", "issuer": "Barclays", "annualFee": 1199, "apr": "about 19.7–27.7% variable", "program": "luxury-gold", "base": 1,
+      "rates": { "airfare": { "rate": 2 }, "hotels": { "rate": 2 } },
+      "network": "mastercard", "issuerUrl": "https://cards.barclaycardus.com/banking/credit-card/luxury/landing-pages/luxury-gold-landing-page/", "color": "#b8923a", "aliases": ["gold card", "luxury gold"], "notes": "Barclays says 2x on airfare and hotels. Credits, lounge access and concierge aren't counted." },
 
     { "id": "bilt-blue", "name": "Bilt Blue", "issuer": "Bilt", "annualFee": 0, "apr": "about 20–29% variable", "program": "bilt", "base": 1,
       "rates": {}, "network": "mastercard", "issuerUrl": "https://www.bilt.com/card", "color": "#1f3f8f", "aliases": ["bilt blue"], "notes": "Issued by Column N.A. Points on rent and mortgage paid through Bilt aren't counted; they depend on how much else you spend." },
