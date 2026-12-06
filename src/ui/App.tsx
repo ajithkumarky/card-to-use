@@ -213,7 +213,7 @@ export function App() {
   const showNumbers = loaded && !guiding && !missing.length && !asking && heldCards.length > 0;
 
   let headline = 'Add the cards you hold to see where each one fits';
-  if (!loaded) headline = 'Get a yearly card plan from your statement';
+  if (!loaded) headline = 'Get a yearly card plan from any bank statement';
   else if (guiding || missing.length) headline = 'A few questions about your file';
   else if (asking) headline = 'Which cards do you hold?';
   else if (heldCards.length)
@@ -438,7 +438,7 @@ export function App() {
             {!loaded && !heldCards.length && (
               <>
                 <p className="lede">
-                  Drop a bank or card export to see which card to use for each category and how much more you’d earn a year. You’ll tick the cards you hold once the file is in. To check a single store, <a href="#home">search it on the home page</a>.
+                  Drop a CSV or Excel export from any bank or card, or several at once, to see which card to use for each category and how much more you’d earn a year. You’ll tick the cards you hold once the file is in. To check a single store, <a href="#home">search it on the home page</a>.
                 </p>
                 {!editingCards && (
                   <div className="row-btns cta">
