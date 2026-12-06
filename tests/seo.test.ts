@@ -26,7 +26,7 @@ describe('search landing pages', () => {
 
   it('leaves out cards a merchant does not take', () => {
     // US Costco warehouses take only Visa, so no American Express card is ranked there.
-    expect(page('/best/costco.html')).not.toMatch(/American Express [A-Z]/);
+    expect(page('/best/costco.html').match(/<tbody>[\s\S]*<\/tbody>/)![0]).not.toMatch(/American Express [A-Z]/);
   });
 
   it('keeps the default ranking at best value and offers cash-out value as a choice', () => {
@@ -44,6 +44,18 @@ describe('search landing pages', () => {
     const costcoPos = rows.find((r) => r.id.includes('costco'))!;
     expect(costcoPos.cash).toBeLessThan(venturePos.cash);
     expect(html).toContain('data-pm="cash"');
+  });
+
+  it('gives merchant guides channel tabs, a static "your best card" prompt and quick picks, all in the HTML as sent', () => {
+    const html = page('/best/costco.html');
+    expect(html).toContain('class="tabs"');
+    expect(html).toContain('href="/best/costco-com"');
+    expect(html).toContain('href="/best/costco-gas"');
+    expect(html).toContain('data-mine');
+    expect(html).toContain('Check your cards');
+    expect(html).toContain('Best no annual fee');
+    expect(html).toContain('<script src="/seo/mine.js" defer></script>');
+    expect(html).toContain('id="rank-data"');
   });
 
   it('lists every page, plus the live rotating page, in the sitemap', () => {

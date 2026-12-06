@@ -35,7 +35,8 @@ const simple = (category: CategoryId, names: string[]): Merchant[] => names.map(
 export const MERCHANTS: Merchant[] = [
   // Warehouse clubs and superstores
   { name: 'Costco gas', pattern: /costco\s*(gas|fuel)/, category: 'gas', accepts: ['visa', 'mastercard', 'amex', 'discover'], note: 'Costco gas stations code as gas, not as the warehouse. Most take any Visa, and many take Mastercard too.' },
-  { name: 'Costco', pattern: /costco/, category: 'wholesale', accepts: ['visa'], note: `${WAREHOUSE} US Costco warehouses take only Visa credit cards.` },
+  { name: 'Costco.com', pattern: /costco\.com/, category: 'wholesale', accepts: ['visa', 'mastercard', 'discover'], note: 'Costco.com takes Visa, Mastercard and Discover, but not American Express. Issuers often still count it as a warehouse club, so grocery bonuses may not apply.' },
+  { name: 'Costco', pattern: /costco(?!\s*\.com)/, category: 'wholesale', accepts: ['visa'], note: `${WAREHOUSE} US Costco warehouses take only Visa credit cards.` },
   { name: "Sam's Club", pattern: /sam'?s\s*club/, category: 'wholesale', note: WAREHOUSE },
   { name: "BJ's Wholesale", pattern: /bj'?s\s*(wholesale|club)/, category: 'wholesale', note: WAREHOUSE },
   { name: 'Walmart.com', pattern: /walmart\.com|wal-mart\.com|wm\.com/, category: 'online', note: 'Online orders usually code as online shopping, but some cards exclude superstores’ sites too.' },
