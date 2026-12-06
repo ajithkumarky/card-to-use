@@ -39,7 +39,7 @@ export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommend
       <p className="note">{intro ?? 'Search for each card you have, or tap a popular one. Cards that aren’t listed can be added on My cards.'}</p>
       <label className="find big">
         Find a card
-        <input type="search" autoComplete="off" value={query} placeholder="Name or issuer, like Sapphire, Gold or Venture" onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" autoComplete="off" value={query} placeholder="Search cards, e.g. Sapphire" onChange={(e) => setQuery(e.target.value)} />
       </label>
       {mine.length > 0 && (
         <div className="mine" aria-label="Cards you picked">
@@ -85,9 +85,9 @@ export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommend
       )}
       <div className="picker-done">
         <button className="btn" disabled={!picked.length} aria-describedby={picked.length ? undefined : 'pick-hint'} onClick={() => onDone(picked)}>
-          {picked.length ? `${doneLabel} (${picked.length})` : doneLabel}
+          {picked.length ? `${doneLabel} (${picked.length})` : 'Pick a card to continue'}
         </button>
-        {!picked.length && <span className="note" id="pick-hint">Pick at least one card first.</span>}
+        {!picked.length && <span className="sr-only" id="pick-hint">Pick at least one card first.</span>}
       </div>
     </section>
   );

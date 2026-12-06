@@ -222,7 +222,9 @@ export function App() {
         ? `${fewPurchases ? 'Early estimate: about' : 'Earn about'} ${usd(gain)} more a year by switching cards per category`
         : plan.baselineKind === 'actual'
           ? 'You already use the right card for each category'
-          : `${single} alone earns as much as any mix of your cards`;
+          : heldCards.length === 1
+            ? `Your ${single} is already the best card for this spending`
+            : `${single} alone earns as much as any mix of your cards`;
 
   const topnav = (
     <nav className="topnav" aria-label="Pages">
@@ -382,6 +384,13 @@ export function App() {
                   .
                   {top && ` Your biggest earner is ${top.brand ? BRANDS[top.brand].name : CATEGORY_LABELS[top.category].toLowerCase()} on ${top.segments[0].card.name}.`}
                 </p>
+                {fewPurchases && (
+                  <p className="flag" role="status">
+                    <b>⚠ Rough estimate.</b> This is only {transactions.length} purchase{transactions.length === 1 ? '' : 's'}
+                    {spanDays ? ` over ${Math.round(spanDays)} day${Math.round(spanDays) === 1 ? '' : 's'}` : ''}, scaled up to a year. A file with two or three
+                    months of activity gives steadier numbers.
+                  </p>
+                )}
                 <div className="figs">
                   <div>
                     <span className="fig-n">{usd(plan.yearlySpend)}</span>
@@ -415,13 +424,6 @@ export function App() {
                   <p className="flag" role="alert">
                     <b>⚠ Couldn’t read dates</b> for most purchases, so the app assumed the file covers {months} month{months === 1 ? '' : 's'}. If it covers
                     more, set the months on File columns, or every yearly figure will be too high.
-                  </p>
-                )}
-                {fewPurchases && (
-                  <p className="flag" role="status">
-                    <b>⚠ Rough estimate.</b> This is {transactions.length} purchase{transactions.length === 1 ? '' : 's'}
-                    {spanDays ? ` over ${Math.round(spanDays)} day${Math.round(spanDays) === 1 ? '' : 's'}` : ''}, scaled up to a year. A file with two or three
-                    months of activity gives steadier numbers.
                   </p>
                 )}
                 {looksHigh && (
@@ -489,10 +491,10 @@ export function App() {
                   )}
                 </p>
                 <p className="privacy">
-                  <PrivacyBadge text="Read on your device, never uploaded or saved." />
+                  <PrivacyBadge text="Your file stays on your device and is never saved." />
                   {remembered && (
                     <>
-                      {' '}Your cards and fixes are remembered in this browser. <button className="linkish" onClick={forgetMe}>Forget me</button>.
+                      {' '}Your cards and fixes are remembered in this browser. <button className="linkish" onClick={forgetMe}>Forget me</button>
                     </>
                   )}
                 </p>
@@ -514,8 +516,8 @@ export function App() {
                       : source === 'sample'
                         ? `Showing ${transactions.length} sample purchases over 3 months. Drop one or more CSV or Excel exports here to use your own.`
                         : !heldCards.length
-                          ? 'Drop CSV or Excel exports from your bank or cards here for a yearly plan by category. Add several to combine them.'
-                          : 'Drop CSV or Excel exports from your bank or cards here, or choose files.'}
+                          ? 'Choose CSV or Excel exports from your bank or cards for a yearly plan by category. Add several to combine them. Most banks offer this under Statements or Export on their website.'
+                          : 'Choose CSV or Excel exports from your bank or cards, or drop them here.'}
                   </p>
                 )}
                 {source === 'file' && !readError && <FileList files={fileRows} duplicates={combined.duplicates} onRemove={removeStatement} />}
@@ -524,11 +526,11 @@ export function App() {
                   <button className="btn ghost" onClick={loadSample}>{source === 'sample' ? 'Reload sample data' : 'Try sample data'}</button>
                 </div>
                 <p className="privacy">
-                  <PrivacyBadge text="Your file is read on your device. Nothing is uploaded, and your purchases are never saved." />
+                  <PrivacyBadge text="Your file stays on your device and is never saved." />
                   {remembered ? (
                     <>
                       {' '}Your cards, merchant fixes and settings are remembered in this browser.{' '}
-                      <button className="linkish" onClick={forgetMe}>Forget me</button>.
+                      <button className="linkish" onClick={forgetMe}>Forget me</button>
                     </>
                   ) : (
                     ' Once you pick cards, they’re remembered in this browser only, and you can clear them any time.'
@@ -706,8 +708,8 @@ function Start(props: {
       <p className="note">Add a new transaction file to see which of these to use for each kind of spending.</p>
       <div className="row-btns">
         <button className="btn" onClick={onFile}>Choose a file</button>
-        <button className="btn ghost" onClick={onEdit}>Change my cards</button>
-        <a className="btn ghost" href="#home">Look up a store</a>
+        <button className="btn ghost quiet" onClick={onEdit}>Change my cards</button>
+        <a className="btn ghost quiet" href="#home">Look up a store</a>
       </div>
     </section>
   );
