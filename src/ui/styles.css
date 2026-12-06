@@ -435,3 +435,42 @@ button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;
 .credits small{display:block;color:var(--mut)}
 .sug-v.mid{color:var(--warn)}
 @media print{.topnav,.foot,.labs-nav,.labs .row-btns,.labs .switch,.labs-sec:not(#cheatsheet),.labs .lede,.labs .eyebrow,.labs h1,.labs>.wrap>.note{display:none!important}.labs-sec#cheatsheet{border:0;margin:0;padding:0}.labs-sec#cheatsheet .row-btns{display:none}}
+
+/* Outside UX review: scroll cues, compact home, tags, sticky search */
+.scrollcue{position:relative;min-width:0}
+.scrollcue-btn{display:none;position:absolute;top:0;bottom:0;width:34px;border:0;padding:0;font-size:24px;line-height:1;color:var(--ink);cursor:pointer}
+.scrollcue-btn.right{right:0;background:linear-gradient(90deg,transparent,var(--bg) 70%)}
+.scrollcue-btn.left{left:0;background:linear-gradient(270deg,transparent,var(--bg) 70%)}
+.lb .scrollcue-btn.right{background:linear-gradient(90deg,transparent,var(--band) 70%)}
+.lb .scrollcue-btn.left{background:linear-gradient(270deg,transparent,var(--band) 70%)}
+@media(max-width:700px){.scrollcue-btn{display:block}.scrollcue .chips{margin-bottom:12px;align-items:center}}
+@media(max-width:600px){nav.tabs .wrap{-webkit-mask-image:none;mask-image:none}}
+@media(max-width:700px){.lb-search .chips{-webkit-mask-image:none;mask-image:none;margin-right:0;padding-right:36px}}
+.tag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:6px;background:var(--tint);color:var(--tint-ink);font-size:12px;font-weight:600;letter-spacing:.02em;vertical-align:middle;white-space:nowrap}
+.proof-rate small,.guide-tile small{display:block;font-size:13px;color:var(--mut);font-weight:500}
+.proof-foot{grid-column:1/-1;text-align:center;margin:0}
+.bonus-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:10px;align-items:end;margin:8px 0}
+.bonus-row label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.bonus-row .linkish{min-height:44px}
+/* Compact Home for people with saved cards */
+.lb-compact{padding-top:20px;padding-bottom:12px}
+.lb-compact .lb-search{max-width:720px}
+.glance{max-width:720px;margin:0 auto 28px}
+.glance summary{cursor:pointer;list-style:none}
+.glance summary::-webkit-details-marker{display:none}
+.glance summary h2{display:inline;font-size:22px}
+.glance summary::after{content:" ▾";color:var(--mut)}
+.glance details:not([open]) summary::after{content:" ▸"}
+.glance .cheat li{padding:7px 0}
+.glance .cheat-name{font-weight:600}
+.glance-statement{max-width:720px;margin:0 auto 24px;padding-top:20px;border-top:1px solid var(--line)}
+.glance-statement .trust{margin-top:12px}
+/* Sticky search: on a phone, the search stays in view while scrolling through the runner-up cards. */
+@media(max-width:700px){
+.lb-compact .quick label.find.big,.lb:not(.lb-compact) .quick label.find.big{position:sticky;top:0;z-index:4;margin:0;padding:8px 0;background:var(--band)}
+.quick:has(.answer) label.find.big input{min-height:46px}
+}
+/* The privacy promise stays prominent but reads as a label, not a button: tinted fill and border, square corners, no shadow. */
+.trust.pop{background:color-mix(in srgb,var(--gain) 14%,var(--bg));color:var(--gain);border:2px solid var(--gain);border-radius:10px;box-shadow:none}
+@media(max-width:700px){.lb-head .trust.pop{border-radius:10px}}
+.lhero{overflow:clip}

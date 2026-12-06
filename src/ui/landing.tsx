@@ -1,10 +1,12 @@
 import { useState, type DragEvent, type ReactNode } from 'react';
 import { CATEGORY_LABELS, brandOf, categorize } from '../core/categories';
 import { findMerchant, type Merchant } from '../core/merchants';
-import type { CategoryId } from '../core/types';
+import { buildCheatSheet } from '../core/labs';
+import type { Card, CategoryId, PointMode } from '../core/types';
 import { rank, type Ranked } from '../seo/pages';
-import { CardArt } from './views';
+import { CardArt, Mini } from './views';
 import { GuideTiles } from './guides';
+import { multiplierText } from './format';
 
 /** Store suggestions for the hero box: the merchant directory plus the brands that carry a card bonus. */
 const EXAMPLES = ['Costco', 'Starbucks', 'Uber', 'Amazon', 'Whole Foods'];
@@ -147,6 +149,10 @@ interface LandingProps {
   onFile: () => void;
   onSample: () => void;
   onDropFile: (f: FileList | null | undefined) => void;
+  /** The cards saved in this browser. With any, Home becomes a compact lookup instead of the marketing page. */
+  held?: Card[];
+  mode?: PointMode;
+  overrides?: Record<string, CategoryId>;
 }
 
 function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onPick' | 'onFile' | 'onSample' | 'onDropFile'>) {
@@ -196,15 +202,69 @@ function ProofTile({ l, onExample }: { l: Lookup; onExample: (s: string) => void
         <span><b>{l.name}</b><small>{CATEGORY_LABELS[l.cat]}</small></span>
       </div>
       <div className="proof-card"><CardArt card={best.card} /></div>
-      <p className="proof-rate"><b>{pct(best.cents)} back</b><span>{best.card.name}</span></p>
+      <p className="proof-rate">
+        <b>{pct(best.cents)} back</b>
+        {multiplierText(best.card, best.rate) && <small>{multiplierText(best.card, best.rate)}</small>}
+        <span>{best.card.name}</span>
+      </p>
     </button>
   );
 }
 
 const STRIP = ['Costco', 'Starbucks', 'Uber'].map((s) => lookupAnywhere(s)!).filter(Boolean);
 
+/** The cheat sheet from TapRight Labs, trimmed to one line per category for a quick look at the register. */
+function CheatGlance({ held, mode, overrides }: { held: Card[]; mode: PointMode; overrides: Record<string, CategoryId> }) {
+  const rows = buildCheatSheet({ held, mode, overrides }).categories;
+  return (
+    <section className="glance" aria-labelledby="glance-h">
+      <details open>
+        <summary><h2 id="glance-h">Your cheat sheet</h2></summary>
+        <ul className="cheat">
+          {rows.map((r) => (
+            <li key={r.label}>
+              <Mini card={r.pick.card} />
+              <span className="cheat-name">{r.label}</span>
+              <span className="cheat-card"><b>{r.pick.card.name}</b> <small>{pct(r.pick.cents)}</small></span>
+            </li>
+          ))}
+        </ul>
+        <p className="note">Counts your rotating categories. Add a statement to see your own top stores, or save this as a phone image in <a href="#labs">TapRight Labs</a>.</p>
+      </details>
+    </section>
+  );
+}
+
 /** Home: the store lookup answering in place, example tiles, how it works and the guides. */
 export function Landing(props: LandingProps) {
+  // Once cards are saved, the page is a tool: no hero, no examples, just the search and the cheat sheet.
+  if (props.held?.length)
+    return (
+      <>
+        <header className="band top lhero lb lb-compact">
+          <div className="wrap">
+            <h1 className="sr-only">Use the right card, every time</h1>
+            <div className="lb-search">{props.search}</div>
+          </div>
+        </header>
+        <main className="band">
+          <div className="wrap">
+            <CheatGlance held={props.held} mode={props.mode ?? 'best'} overrides={props.overrides ?? {}} />
+            <section className="glance-statement">
+              <h2 className="h3">Check a statement</h2>
+              <p className="note">A yearly plan from any bank export: which card to use for each category, and what you would earn.</p>
+              <span className="row-btns">
+                <button className="btn ghost" onClick={props.onFile}>Check my statement</button>
+                <button className="linkish" onClick={props.onSample}>Try sample data</button>
+              </span>
+              <PrivacyBadge text="Private by design: your statements never leave your device" />
+            </section>
+            <DataSection />
+            <GuideTiles />
+          </div>
+        </main>
+      </>
+    );
   return (
     <>
       <header className="band top lhero lb">
@@ -224,6 +284,7 @@ export function Landing(props: LandingProps) {
               </div>
               <div className="lb-strip">
                 {STRIP.map((l) => <ProofTile key={l.name} l={l} onExample={props.onExample} />)}
+                <p className="proof-foot note">Everyday rates. Rotating 5% quarterly categories aren’t counted here.</p>
               </div>
             </>
           )}

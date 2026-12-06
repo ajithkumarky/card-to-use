@@ -1,5 +1,5 @@
 import { findMerchant } from './merchants';
-import type { BrandId, CategoryId } from './types';
+import type { BrandId, CategoryId, Network } from './types';
 
 export const CATEGORY_LABELS: Record<CategoryId, string> = {
   dining: 'Dining',
@@ -42,7 +42,17 @@ export const BRANDS: Record<BrandId, { name: string; pattern: RegExp; category: 
   doordash: { name: 'DoorDash', pattern: /doordash|caviar/, category: 'dining' },
   instacart: { name: 'Instacart', pattern: /instacart/, category: 'groceries' },
   costcogas: { name: 'Costco gas', pattern: /costco\s*(gas|fuel)/, category: 'gas' },
+  costco: { name: 'Costco', pattern: /costco(?!\s*(gas|fuel|\.com))/, category: 'wholesale' },
 };
+
+/** Brands that take only some card networks. US Costco warehouses take Visa only (Costco gas and costco.com take more). */
+export const BRAND_ACCEPTS: Partial<Record<BrandId, Network[]>> = { costco: ['visa'] };
+
+/** Whether a card can be used at a brand. A card whose network is unknown is given the benefit of the doubt. */
+export function takesCard(card: { network?: Network }, brand?: BrandId): boolean {
+  const only = brand && BRAND_ACCEPTS[brand];
+  return !only || !card.network || only.includes(card.network);
+}
 
 /** A plan row's name: the category, or the brand within it ("Flights: Delta"). */
 export function groupLabel(category: CategoryId, brand?: BrandId): string {

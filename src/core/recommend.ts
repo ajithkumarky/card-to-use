@@ -1,5 +1,5 @@
 import { BRAND_IDS, CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode, type Program, type ProgramId, type Transaction } from './types';
-import { BRANDS, PARENT, brandOf, categorize } from './categories';
+import { BRANDS, PARENT, brandOf, categorize, takesCard } from './categories';
 
 export type Programs = Record<ProgramId, Program>;
 
@@ -87,6 +87,8 @@ function allocate(spend: number, cat: CategoryId, brand: BrandId | undefined, he
   type Option = { card: Card; rate: number; cents: number; cap: number; afterCap: boolean };
   const options: Option[] = [];
   for (const card of held) {
+    // A card the merchant won't take (Mastercard at Costco) can't earn anything there.
+    if (!takesCard(card, brand)) continue;
     const cpp = centsPerPoint(card, programs, mode);
     const r = rateFor(card, cat, brand);
     options.push({ card, rate: r.rate, cents: r.rate * cpp, cap: r.cap, afterCap: false });
@@ -109,6 +111,8 @@ function allocate(spend: number, cat: CategoryId, brand: BrandId | undefined, he
 }
 
 function earnedOnOneCard(card: Card, spend: number, cat: CategoryId, brand: BrandId | undefined, programs: Programs, mode: PointMode): number {
+  // Where the card isn't taken, assume another card pays, at the same 1 cent per dollar as unmatched purchases.
+  if (!takesCard(card, brand)) return spend / 100;
   const cpp = centsPerPoint(card, programs, mode);
   const r = rateFor(card, cat, brand);
   const atRate = r.cap ? Math.min(spend, r.cap) : spend;
@@ -193,7 +197,7 @@ export function buildPlan(input: PlanInput): Plan {
     }
     const top = segments[0]?.card.id;
     const runner = held
-      .filter((c) => c.id !== top)
+      .filter((c) => c.id !== top && takesCard(c, brand))
       .map((c) => {
         const r = rateFor(c, cat, brand);
         return { card: c, rate: r.rate, cents: r.rate * centsPerPoint(c, programs, mode) };

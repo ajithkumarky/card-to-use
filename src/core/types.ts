@@ -15,7 +15,7 @@ export const PROGRAM_IDS = [
 export const BRAND_IDS = [
   'delta', 'united', 'american', 'southwest', 'jetblue', 'aircanada', 'avios',
   'marriott', 'hilton', 'hyatt', 'ihg', 'wyndham', 'choice',
-  'wholefoods', 'doordash', 'instacart', 'costcogas',
+  'wholefoods', 'doordash', 'instacart', 'costcogas', 'costco',
 ] as const;
 export type BrandId = (typeof BRAND_IDS)[number];
 
@@ -111,6 +111,8 @@ export interface Card {
   pickedTiers?: CategoryId[][];
   /** Payment network, where it is the same for every cardholder. */
   network?: Network;
+  /** Categories whose bonus rate applies to online purchases only (online groceries), so it is flagged as conditional. */
+  onlineOnly?: CategoryId[];
   color: string;
   light?: boolean;
   /** Lowercase words that identify this card in a bank export's card column. */
