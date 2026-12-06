@@ -54,7 +54,7 @@ test.describe('My cards', () => {
     await expect(page.getByRole('heading', { name: 'Which cards do you hold?' })).toBeVisible();
     await expect(page.locator('.picker-done .btn')).toBeDisabled();
 
-    await page.getByPlaceholder(/Sapphire, Gold or Venture/).fill('Sapphire');
+    await page.getByPlaceholder(/Search cards, e.g. Sapphire/).fill('Sapphire');
     await page.locator('.checks label, .checks input[type=checkbox]').first().click();
     await expect(page.locator('.picker-done .btn')).toBeEnabled();
     await page.locator('.picker-done .btn').click();
@@ -92,7 +92,7 @@ test.describe('Statement upload', () => {
       await expect(page).toHaveURL(/#plan$/);
       // The file is loaded, so it asks which cards are held before showing numbers.
       await expect(page.getByText(/Your file is loaded/)).toBeVisible();
-      await page.getByPlaceholder(/Sapphire, Gold or Venture/).fill('Freedom');
+      await page.getByPlaceholder(/Search cards, e.g. Sapphire/).fill('Freedom');
       await page.locator('.checks label').first().click();
       await page.locator('.picker-done .btn').click();
 
@@ -112,7 +112,7 @@ test.describe('Statement upload', () => {
     await page.getByRole('button', { name: 'Try sample data' }).first().click();
     await expect(page.getByRole('tab', { name: 'Which card where' })).toBeVisible();
     await expect(page.getByText('Sample data, not yours')).toBeVisible();
-    await expect(page.getByText(/more a year by switching cards|already use the right card|alone earns as much/)).toBeVisible();
+    await expect(page.getByText(/more a year by switching cards|already use the right card|alone earns as much|is already the best card/)).toBeVisible();
   });
 });
 

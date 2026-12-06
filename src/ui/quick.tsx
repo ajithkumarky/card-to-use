@@ -135,7 +135,7 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
         </div>
       ) : (
         <>
-          <p className="note">{unsure ? `Not sure what kind of place “${typed}” is. Pick one:` : 'Type a store, or pick what you’re buying:'}</p>
+          <p className="note">{unsure ? `I don’t know “${typed}”. Pick what you’re buying for a better answer:` : 'Type a store, or pick what you’re buying:'}</p>
           <div className="chips" role="group" aria-label="Kind of purchase">
             {CATEGORY_IDS.map((k) => (
               <button key={k} className="pill" aria-pressed={cat === k} onClick={() => setChosen(k)}>
@@ -147,13 +147,14 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
       )}
       {best && saved && held.filter((c) => c.rotating?.stale).map((c) => <StaleNotice key={c.id} card={c} />)}
       {best && (
-        <div className="answer" aria-live="polite">
+        <div className={`answer${unsure ? ' unsure' : ''}`} aria-live="polite">
           <div className="answer-card">
             <CardArt card={best.card} />
             <div>
-              <p className="eyebrow">{saved ? 'Use' : 'Best card'}</p>
+              <p className="eyebrow">{unsure ? (saved ? 'Use for everyday spending' : 'Best everyday card') : saved ? 'Use' : 'Best card'}</p>
               <h2>{best.card.name}</h2>
               <p className="answer-rate">{rateText(best.card, best.rate, programs, mode)}</p>
+              {unsure && <p className="note"><b>No bonus known for “{typed}”.</b> This is the card with the best rate on anything else. Pick a kind of purchase above to see a bonus.</p>}
               <p className="note">{best.accepted === false ? `${known!.name} doesn’t take any of your cards’ networks.` : why(best, cat!, brand)}</p>
               {rest[0] && rest[0].cents === best.cents && rest[0].accepted !== false && <p className="note">{rest[0].card.name} earns the same here.</p>}
             </div>

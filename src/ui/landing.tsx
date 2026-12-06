@@ -174,7 +174,7 @@ function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onP
         <li className={`lstep-drop${over ? ' on' : ''}`} {...drop}>
           <span className="lstep-ic">{svg(STEP_ICONS.plan, 30)}</span>
           <b>Get a yearly plan from any statement</b>
-          <span>Drop CSV or Excel exports from any bank or card, one or several, for the right card by category and how much more you’d earn a year. Your file stays on your device.</span>
+          <span>Choose CSV or Excel exports from any bank or card, one or several, for the right card by category and how much more you’d earn a year. Your file stays on your device.</span>
           <span className="row-btns">
             <button className="btn ghost" onClick={onFile}>Check my statement</button>
             <button className="linkish" onClick={onSample}>Try sample data</button>
@@ -213,7 +213,7 @@ export function Landing(props: LandingProps) {
             <img className="lb-logo" src="/logo.svg" alt="" width="56" height="56" />
             <h1>Use the right card, every time</h1>
             <p className="lede">Type where you’re paying and see which credit card earns the most there. Free, no sign-up.</p>
-            <PrivacyBadge text="Your statements and cards never leave your device" />
+            <PrivacyBadge text="Your file stays on your device and is never saved" />
           </div>
           <div className="lb-search">{props.search}</div>
           {!props.typed && (
