@@ -24,13 +24,14 @@ describe('Content-Security-Policy (public/_headers)', () => {
   it('lets the page talk only to its own origin', () => {
     expect(csp).not.toBe('');
     expect(directive('default-src')).toBe("default-src 'self'");
-    expect(directive('connect-src')).toBe("connect-src 'self'");
+    // Cloudflare Web Analytics (the host's own visit counter) is the one allowed outside host.
+    expect(directive('connect-src')).toBe("connect-src 'self' https://cloudflareinsights.com");
     expect(directive('form-action')).toBe("form-action 'none'");
   });
 
-  it('allows no third-party host or inline script anywhere', () => {
-    expect(csp).not.toMatch(/https?:|\*|\/\//);
-    expect(directive('script-src')).toBe("script-src 'self'");
+  it('allows no third-party host or inline script beyond Cloudflare Web Analytics', () => {
+    expect(csp.replace(/https:\/\/(static\.)?cloudflareinsights\.com/g, '')).not.toMatch(/https?:|\*|\/\//);
+    expect(directive('script-src')).toBe("script-src 'self' https://static.cloudflareinsights.com");
     expect(directive('img-src')).not.toMatch(/https?:|\*/);
   });
 });

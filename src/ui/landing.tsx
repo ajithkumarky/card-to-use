@@ -20,7 +20,7 @@ export interface Lookup {
 }
 
 /**
- * The best card anywhere for a typed store, out of the whole catalog (about 80 cards), with points at their best
+ * The best card anywhere for a typed store, out of the whole catalog (about 100 cards), with points at their best
  * value: the same ranking as the /best/ guide pages. A store the directory doesn't know is ranked by the category
  * it reads as, plus any brand bonus its name matches.
  */
@@ -163,7 +163,7 @@ function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onP
         <li>
           <span className="lstep-ic">{svg(STEP_ICONS.cards, 30)}</span>
           <b>Pick the cards you hold</b>
-          <span>About 80 cards from every big issuer, plus airline and hotel cards. Add one that isn’t listed.</span>
+          <span>About 100 cards from every big issuer, plus airline and hotel cards. Add one that isn’t listed.</span>
           <button className="btn" onClick={onPick}>Pick my cards</button>
         </li>
         <li>
@@ -173,8 +173,8 @@ function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onP
         </li>
         <li className={`lstep-drop${over ? ' on' : ''}`} {...drop}>
           <span className="lstep-ic">{svg(STEP_ICONS.plan, 30)}</span>
-          <b>Get a yearly plan from a statement</b>
-          <span>Drop a CSV or Excel export here for the right card by category and how much more you’d earn a year. Your file stays on your device.</span>
+          <b>Get a yearly plan from any statement</b>
+          <span>Drop CSV or Excel exports from any bank or card, one or several, for the right card by category and how much more you’d earn a year. Your file stays on your device.</span>
           <span className="row-btns">
             <button className="btn ghost" onClick={onFile}>Check my statement</button>
             <button className="linkish" onClick={onSample}>Try sample data</button>

@@ -40,6 +40,19 @@ Every push to `main` deploys, and pull requests get preview URLs.
 
 **Option B: from your machine.** `npx wrangler login`, then `npm run deploy`.
 
+## End-to-end tests against the live site
+
+`e2e/` holds a [Playwright](https://playwright.dev) suite that drives a *deployed* copy of the site in a real browser (desktop Chrome, plus a phone-sized run of one test). It covers Home and the store lookup, the "Show rewards as" toggle, My cards, uploading a `.csv` and `.xlsx` statement, the Guides menu and SEO pages, the feedback form, the security headers and CSP, and that `/api/stats` refuses unauthenticated requests.
+
+```sh
+npm run e2e:install                                  # once: downloads Chromium
+npm run e2e                                          # tests https://cards.kidiyoor.com
+E2E_BASE_URL=http://localhost:8787 npm run e2e       # any other deployment, e.g. a local `wrangler dev`
+npx playwright test --ui                             # step through tests interactively
+```
+
+The tests never write real data: the page's `/api/event` usage counts are blocked and `/api/feedback` is answered by a mock (`e2e/fixtures.ts`), and statements are read in the browser from the sample files in `e2e/fixtures/`. Nothing is sent to production except ordinary GET requests. The `E2E (live site)` GitHub Action (`.github/workflows/e2e.yml`) runs the suite daily and on demand; Cloudflare deploys from Git, so run it by hand after a deploy.
+
 ## Search engines (SEO)
 
 The site is set up to be found in search: a title and description, Open Graph and Twitter preview tags with `public/og-image.png`, a canonical URL, `WebApplication` structured data (JSON-LD), and plain copy inside `#root` in `index.html` that crawlers and link previews read before React replaces it. `public/robots.txt` allows everything except `/api/`, and points to the generated `sitemap.xml`. The Worker also sends `X-Robots-Tag: noindex` on every `/api/*` response, so `/api/stats` stays out of results.
@@ -134,7 +147,7 @@ Edit `src/data/cards.json` and set `lastChecked` (and `asOf`, its month) when yo
 
 Cost: cron triggers, KV (one read per page load, one write a day) and the `/api/*` requests fit the free plan; static files never run the script. To run the crawl locally: `npx wrangler dev --test-scheduled`, then open `http://localhost:8787/cdn-cgi/handler/scheduled` and `http://localhost:8787/api/rotating`. Both fetches identify themselves plainly as `TapRight-rate-check` (no browser user agent, no borrowed referrer), and a page that refuses them is simply skipped: the previous data stays, the app shows its "may be out of date" notice, and the categories can be updated by hand in `src/data/rotating.json`. Refresh the bundled copy from time to time by pasting `/api/rotating` output into `src/data/rotating.json` (drop the `status` field).
 
-The catalog covers about 80 personal and popular business cards from Chase, American Express, Citi, Capital One, U.S. Bank, Wells Fargo, Bank of America, Discover, Barclays and Bilt, plus airline, hotel and retail co-brands. Rates and fees are checked against each card's own issuer page (`issuerUrl`) every month (`docs/card-check.md`). Where an issuer page renders only with JavaScript (mainly American Express), the card keeps its last values and is listed as unverified in that month's PR. APRs are shown as approximate ranges. Check the issuer's current terms before relying on them.
+The catalog covers about 100 personal and popular business cards from Chase, American Express, Citi, Capital One, U.S. Bank, Wells Fargo, Bank of America, Discover, Barclays and Bilt, plus airline, hotel and retail co-brands. Rates and fees are checked against each card's own issuer page (`issuerUrl`) every month (`docs/card-check.md`). Where an issuer page renders only with JavaScript (mainly American Express), the card keeps its last values and is listed as unverified in that month's PR. APRs are shown as approximate ranges. Check the issuer's current terms before relying on them.
 
 Brand bonuses (3x on Delta, 12x at Hilton, 5% at Whole Foods) live in a card's `brands` field. `BRANDS` in `src/core/categories.ts` lists the merchant names for each brand; those purchases get their own row in the plan (for example "Flights: Delta"), and a card earns the better of its brand rate and its category rate there.
 

@@ -357,3 +357,21 @@ button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;
 .ldata li>span:not(.lstep-ic){color:var(--mut);font-size:15px}
 .ldata-more{margin:10px 0 0}
 @media(max-width:860px){.ldata ul{grid-template-columns:minmax(0,1fr)}}
+
+/* Leaner phone home: the search is the first thing; examples, extra steps and long copy step aside. */
+@media(max-width:700px){
+.lhero.lb{padding-top:16px;padding-bottom:16px}
+.lb-logo{display:none}
+.lhero h1{font-size:30px;margin:0 0 6px}
+.lhero .lede{font-size:15px;margin:0 auto 8px}
+.lb-head .trust{margin-top:6px;padding:4px 10px 4px 8px;font-size:13px}
+.lb .hero-try,.lb-strip{display:none}
+.lb-search .chips{flex-wrap:nowrap;overflow-x:auto;margin-right:-16px;padding-right:16px;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.lb-search .chips::-webkit-scrollbar{display:none}
+.lb-search .chips .pill{flex:none}
+.lsteps ol>li:not(.lstep-drop){display:none}
+.lsteps li::before{display:none}
+.lsteps h2{display:none}
+.ldata{margin-top:28px}
+.ldata li{padding:14px}
+}

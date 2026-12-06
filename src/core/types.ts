@@ -9,7 +9,7 @@ export type CategoryId = (typeof CATEGORY_IDS)[number];
 export const PROGRAM_IDS = [
   'ur', 'mr', 'ty', 'c1', 'bilt', 'wf', 'usb', 'bofa',
   'delta', 'united', 'aa', 'southwest', 'jetblue', 'aeroplan', 'avios',
-  'marriott', 'hilton', 'hyatt', 'ihg', 'wyndham', 'choice', 'cash',
+  'marriott', 'hilton', 'hyatt', 'ihg', 'wyndham', 'choice', 'breeze', 'frontier', 'emirates', 'lufthansa', 'luxury', 'luxury-titanium', 'luxury-gold', 'cash',
 ] as const;
 /** Merchants whose own cards pay a bonus there (an airline, a hotel chain, a store). */
 export const BRAND_IDS = [
