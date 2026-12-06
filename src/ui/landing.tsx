@@ -7,6 +7,7 @@ import { rank, type Ranked } from '../seo/pages';
 import { CardArt, Mini } from './views';
 import { GuideTiles } from './guides';
 import { multiplierText } from './format';
+import { WalletRail } from './rail';
 
 /** Store suggestions for the hero box: the merchant directory plus the brands that carry a card bonus. */
 const EXAMPLES = ['Costco', 'Starbucks', 'Uber', 'Amazon', 'Whole Foods'];
@@ -152,7 +153,11 @@ interface LandingProps {
   /** The cards saved in this browser. With any, Home becomes a compact lookup instead of the marketing page. */
   held?: Card[];
   mode?: PointMode;
+  onMode?: (m: PointMode) => void;
   overrides?: Record<string, CategoryId>;
+  /** Cards switched off in the wide-screen wallet rail, and the switch. */
+  paused?: string[];
+  onToggleCard?: (id: string) => void;
 }
 
 function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onPick' | 'onFile' | 'onSample' | 'onDropFile'>) {
@@ -242,14 +247,19 @@ export function Landing(props: LandingProps) {
     return (
       <>
         <header className="band top lhero lb lb-compact">
-          <div className="wrap">
-            <h1 className="sr-only">Use the right card, every time</h1>
-            <div className="lb-search">{props.search}</div>
+          <div className="wrap split">
+            {props.onToggleCard && props.onMode && (
+              <WalletRail held={props.held} paused={props.paused ?? []} onToggle={props.onToggleCard} mode={props.mode ?? 'best'} onMode={props.onMode} />
+            )}
+            <div className="rail-main">
+              <h1 className="sr-only">Use the right card, every time</h1>
+              <div className="lb-search">{props.search}</div>
+            </div>
           </div>
         </header>
         <main className="band">
           <div className="wrap">
-            <CheatGlance held={props.held} mode={props.mode ?? 'best'} overrides={props.overrides ?? {}} />
+            <CheatGlance held={props.held.filter((c) => !props.paused?.includes(c.id))} mode={props.mode ?? 'best'} overrides={props.overrides ?? {}} />
             <section className="glance-statement">
               <h2 className="h3">Check a statement</h2>
               <p className="note">A yearly plan from any bank export: which card to use for each category, and what you would earn.</p>

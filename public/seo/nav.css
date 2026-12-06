@@ -1,14 +1,22 @@
 /* The TapRight top menu, shared by the app (src/ui/App.tsx) and the static guide pages (src/seo/pages.ts) so it
    is identical on both and doesn't move when you go between them. */
 html{scrollbar-gutter:stable}
-.topnav{background:var(--ink);color:var(--band);padding:0 max(5vw,16px)}
+.topnav{background:var(--nav);color:var(--nav-ink);padding:0 max(5vw,16px)}
 .topnav .wrap{max-width:1240px;margin:0 auto;display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap;padding:6px 0}
-.topnav .brand{display:inline-flex;align-items:center;font-family:Outfit,Inter,sans-serif;font-weight:600;font-size:19px;line-height:1.55;letter-spacing:-.01em;margin-right:auto;gap:8px;color:#fff;border:0}
-.topnav :focus-visible{outline-color:var(--band)}
-.topnav a{color:var(--band);text-decoration:none;font-weight:600;font-size:15px;line-height:1.55;min-height:40px;display:inline-flex;align-items:center}
+.topnav .brand{display:inline-flex;align-items:center;font-family:Outfit,Inter,sans-serif;font-weight:600;font-size:19px;line-height:1.55;letter-spacing:-.01em;margin-right:auto;gap:8px;color:var(--nav-ink);border:0}
+.topnav :focus-visible{outline-color:var(--nav-ink)}
+.topnav a{color:var(--nav-ink);text-decoration:none;font-weight:600;font-size:15px;line-height:1.55;min-height:40px;display:inline-flex;align-items:center}
 .navtabs{display:flex;gap:4px}
 .topnav .navtabs a{white-space:nowrap;padding:0 12px;border-radius:999px;min-height:36px;opacity:.85}
 .topnav .navtabs a:hover{background:rgba(255,255,255,.1);opacity:1}
-.topnav .navtabs a[aria-current=page]{background:rgba(255,255,255,.18);color:#fff;opacity:1}
+.topnav .navtabs a[aria-current=page]{background:var(--primary);color:var(--primary-ink);opacity:1}
 @media (max-width:520px){.topnav .wrap{padding:8px 0 0;gap:0}.topnav .brand{min-height:36px}.navtabs{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:0 6px;overflow-x:auto;scrollbar-width:none}.topnav .navtabs a{font-size:13.5px;padding:0 9px;flex:none}}
 @media (max-width:380px){.topnav .navtabs a{font-size:12.5px}}
+
+/* Option A, phones: the menu is a bar at the thumb, with only the logo left at the top. */
+@media (max-width:640px){
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+.topnav .wrap{padding:6px 0}
+.topnav .navtabs{position:fixed;left:0;right:0;bottom:0;z-index:50;width:auto;overflow:visible;flex-wrap:nowrap;justify-content:space-around;gap:0;background:var(--nav);border-top:1px solid color-mix(in srgb,var(--nav-ink) 18%,transparent);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -10px rgba(0,0,0,.4)}
+.topnav .navtabs a{flex:1;justify-content:center;min-height:48px;padding:0 4px;font-size:14px;border-radius:12px}
+}
