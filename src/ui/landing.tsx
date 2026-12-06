@@ -108,8 +108,8 @@ const DATA_ICONS = {
 };
 
 /** The one-line promise: used under the hero headline and beside the statement upload. */
-export const PrivacyBadge = ({ text }: { text: string }) => (
-  <span className="trust">{svg(SHIELD, 18)}<span>{text}</span></span>
+export const PrivacyBadge = ({ text, pop }: { text: string; pop?: boolean }) => (
+  <span className={`trust${pop ? ' pop' : ''}`}>{svg(SHIELD, pop ? 22 : 18)}<span>{text}</span></span>
 );
 
 /** Plain-words summary of what happens to data; the privacy policy has the full detail. */
@@ -213,7 +213,7 @@ export function Landing(props: LandingProps) {
             <img className="lb-logo" src="/logo.svg" alt="" width="56" height="56" />
             <h1>Use the right card, every time</h1>
             <p className="lede">Type where you’re paying and see which credit card earns the most there. Free, no sign-up.</p>
-            <PrivacyBadge text="Your file stays on your device and is never saved" />
+            <PrivacyBadge pop text="Private by design: your statements never leave your device" />
           </div>
           <div className="lb-search">{props.search}</div>
           {!props.typed && (

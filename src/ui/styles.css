@@ -398,3 +398,10 @@ button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;
 .lb .wrap:has(.lb-strip) .proof-card .cc{margin:0;transform:none;width:150px;height:94px;font-size:12px}
 .lb .wrap:has(.lb-strip) .lb-logo{display:none}
 }
+
+/* The on-device promise is the main reason to trust the tool, so on Home it is a solid, shadowed badge. */
+.trust.pop{background:var(--gain);color:#fff;font-size:16px;padding:9px 18px 9px 14px;align-items:center;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--gain) 70%,transparent)}
+.trust.pop svg{margin:0;animation:trust-pulse 2.4s ease-out 1s 2}
+@keyframes trust-pulse{0%{transform:scale(1)}30%{transform:scale(1.25)}60%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.trust.pop svg{animation:none}}
+@media(max-width:700px){.lb-head .trust.pop{margin-top:10px;padding:7px 14px 7px 10px;font-size:14px;border-radius:14px}}
