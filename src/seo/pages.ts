@@ -212,7 +212,7 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(
 <div class="navtabs"><a href="/#home">Home</a><a href="/#cards">My cards</a><a href="/#plan">Statement</a><a href="/best/" aria-current="page">Guides</a></div></div></nav>
 <main class="wrap">
 ${crumbs.length > 1 ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
-${/^\/(best|cards)(\/|$)/.test(path) ? body.replace('</h1>', `</h1>\n<p class="note checked">Rates checked ${CHECKED}</p>`) : body}
+${/^\/(best|cards|compare)(\/|$)/.test(path) ? body.replace('</h1>', `</h1>\n<p class="note checked">Rates checked ${CHECKED}</p>`) : body}
 </main>
 <footer class="foot"><div class="wrap">
 <p><b>Not financial advice.</b> Rates, caps, fees and point values are approximate, were last checked in ${CHECKED}, and can change at any time. Check the issuer’s current terms before you decide.</p>
@@ -371,6 +371,8 @@ function cardPage(card: Card): Page {
   })();
   const sameIssuer = libraryCards.filter((c) => c.issuer === card.issuer && c.id !== card.id).slice(0, 6);
   const feeSection = `<h2>Is the annual fee worth it?</h2>\n<p>${feeText}</p>`;
+  const compares = pairCards().filter(({ pair }) => pair.includes(card.id));
+  const compareSection = compares.length ? `<h2>Compare it</h2><p class="links">${compares.map(({ pair, a, b }) => `<a href="${comparePath(pair)}">${esc(cardName(a))} vs ${esc(cardName(b))}</a>`).join('')}</p>` : '';
   const alsoSection = sameIssuer.length ? `<h2>Other ${esc(card.issuer)} cards</h2><p class="links">${sameIssuer.map((c) => `<a href="/cards/${c.id}">${esc(c.name)}</a>`).join('')}</p>` : '';
   return {
     path: `/cards/${card.id}`,
@@ -389,6 +391,7 @@ ${feeSection}
 ${officialSite(card) ? `<p class="official"><a href="${officialSite(card)}" rel="noopener nofollow" target="_blank">Check current rates, fees and offers on ${esc(card.issuer)}’s site ↗</a><br><small>TapRight isn’t affiliated with ${esc(card.issuer)} and earns nothing from this link.</small></p>` : ''}
 ${card.bonus ? `<p>Welcome offer seen ${monthYear(card.bonus.asOf)}: ${card.bonus.unit === 'match' ? 'cash back matched at the end of the first year' : card.bonus.unit === 'dollars' ? `${money(card.bonus.amount)}` : `${card.bonus.amount.toLocaleString('en-US')} bonus ${MILES.has(card.program) ? 'miles' : 'points'}`}${card.bonus.spend ? ` after ${money(card.bonus.spend)} in purchases in ${card.bonus.months} months` : ''}. Offers change often; check the issuer.</p>` : ''}
 ${topDiffers ? POINTS_TOGGLE : ''}${topDiffers ? `${topSection(best, ' data-pm="best both"')}${topSection(bestCash, ' data-pm="cash" hidden')}${bestCash.length ? '' : '<p class="note" data-pm="cash" hidden>Valued as cash, this card isn’t a top-3 pick in any category.</p>'}` : topSection(best, '')}
+${compareSection}
 ${alsoSection}
 ${cta('See if it fits your spending')}`,
   };
@@ -406,6 +409,7 @@ function bestHub(merchants: Merchant[]): Page {
 ${findBox('Find a store or category', 'Like Costco, groceries or Delta')}
 <h2>By category</h2><p class="links">${CATEGORY_IDS.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>
 <h2>By store</h2><p class="links">${merchants.map((m) => `<a href="/best/${slugify(m.name)}">${esc(m.name)}</a>`).join('')}</p>
+<h2>Compare cards</h2><p><a href="/compare/">Popular cards head to head, like Sapphire Preferred vs Amex Platinum</a></p>
 <h2>Rotating 5% categories</h2><p><a href="/rotating-categories">This quarter’s 5% categories for Chase Freedom Flex and Discover it</a></p>
 ${cta()}`,
   };
@@ -424,6 +428,70 @@ function cardsHub(): Page {
 <p class="lede">Rewards rates, caps, fees and APRs for ${libraryCards.length} US credit cards.</p>
 ${findBox('Find a card', 'Like Sapphire, Gold or Venture')}
 ${[...byIssuer].map(([issuer, cards]) => `<h2>${esc(issuer)}</h2><p class="links">${cards.map((c) => `<a href="/cards/${c.id}">${esc(c.name)}</a>`).join('')}</p>`).join('\n')}
+${cta()}`,
+  };
+}
+
+
+// ---- Head-to-head comparisons ----
+
+/** Popular pairs people search for as "X vs Y", picked from Google Trends. Pairs with an id not in the catalog are skipped. */
+export const COMPARE_PAIRS: [string, string][] = [
+  ['chase-sapphire-preferred', 'amex-platinum'],
+  ['chase-sapphire-preferred', 'capital-one-venture'],
+  ['chase-sapphire-reserve', 'amex-platinum'],
+  ['capital-one-venture-x', 'chase-sapphire-reserve'],
+  ['amex-gold', 'chase-sapphire-preferred'],
+  ['citi-double-cash', 'wells-fargo-active-cash'],
+  ['chase-freedom-unlimited', 'citi-double-cash'],
+  ['costco-anywhere-visa', 'citi-double-cash'],
+];
+const comparePath = ([a, b]: [string, string]) => `/compare/${a}-vs-${b}`;
+const pairCards = () =>
+  COMPARE_PAIRS.map((pair) => ({ pair, a: libraryCards.find((c) => c.id === pair[0]), b: libraryCards.find((c) => c.id === pair[1]) })).filter(
+    (x): x is { pair: [string, string]; a: Card; b: Card } => !!x.a && !!x.b,
+  );
+
+function comparePage(pair: [string, string], a: Card, b: Card): Page {
+  const na = cardName(a);
+  const nb = cardName(b);
+  const rowFor = (card: Card, cat: CategoryId) => rankCategory(cat).find((r) => r.card.id === card.id);
+  const fee = (c: Card) => (c.annualFee ? money(c.annualFee) : 'None');
+  const cats = CATEGORY_IDS.map((cat) => ({ cat, ra: rowFor(a, cat), rb: rowFor(b, cat) })).filter((x) => x.ra && x.rb);
+  const cell = (r?: Ranked) => (r ? `${rateText(r)} <small>$${r.cents.toFixed(2)} per $100</small>` : '');
+  const winsA = cats.filter((x) => x.ra!.cents > x.rb!.cents + 0.005).map((x) => x.cat);
+  const winsB = cats.filter((x) => x.rb!.cents > x.ra!.cents + 0.005).map((x) => x.cat);
+  const list = (cs: CategoryId[]) => (cs.length ? cs.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_PHRASE[c])}</a>`).join(', ') : 'no category');
+  const feeLine = (c: Card, n: string) => `The ${esc(n)} has ${c.annualFee ? `a ${money(c.annualFee)} annual fee` : 'no annual fee'}`;
+  return {
+    path: comparePath(pair),
+    title: `${na} vs ${nb}: fees, rewards and which to pick (${AS_OF})`,
+    description: `${na} vs ${nb}: annual fee (${fee(a)} vs ${fee(b)}), rewards rate in every category, and where each one wins. Checked ${AS_OF}.`,
+    crumbs: [['Compare cards', '/compare/'], [`${a.name} vs ${b.name}`, comparePath(pair)]],
+    body: `<h1>${esc(na)} vs ${esc(nb)}</h1>
+<p class="lede">${feeLine(a, na)}; ${feeLine(b, nb).replace(/^The /, 'the ')}. The ${esc(a.name)} earns more on ${list(winsA)}. The ${esc(b.name)} earns more on ${list(winsB)}.</p>
+<div class="scroll"><table>
+<thead><tr><th></th><th><a href="/cards/${a.id}">${esc(a.name)}</a></th><th><a href="/cards/${b.id}">${esc(b.name)}</a></th></tr></thead>
+<tbody>
+<tr><td>Annual fee</td><td>${fee(a)}</td><td>${fee(b)}</td></tr>
+<tr><td>APR</td><td>${esc(a.apr)}</td><td>${esc(b.apr)}</td></tr>
+${cats.map((x) => `<tr><td><a href="/best/${CATEGORY_SLUGS[x.cat]}">${esc(CATEGORY_LABELS[x.cat])}</a></td><td>${cell(x.ra)}</td><td>${cell(x.rb)}</td></tr>`).join('\n')}
+</tbody></table></div>
+<p class="note">Per $100 counts points at a realistic best value; welcome offers and credits are not included. Rates checked ${CHECKED}.</p>
+<p>Read each card in full: <a href="/cards/${a.id}">${esc(na)}</a> and <a href="/cards/${b.id}">${esc(nb)}</a>.</p>
+${cta('See which one fits your spending')}`,
+  };
+}
+
+function compareHub(): Page {
+  return {
+    path: '/compare/',
+    title: `Credit card comparisons: popular cards head to head (${AS_OF})`,
+    description: 'Side-by-side comparisons of popular credit cards: annual fees, rewards rates in every category and where each card wins.',
+    crumbs: [['Compare cards', '/compare/']],
+    body: `<h1>Compare credit cards</h1>
+<p class="lede">Popular cards side by side, with annual fees and rewards rates in every spending category.</p>
+<p class="links">${pairCards().map(({ pair, a, b }) => `<a href="${comparePath(pair)}">${esc(cardName(a))} vs ${esc(cardName(b))}</a>`).join('')}</p>
 ${cta()}`,
   };
 }
@@ -468,6 +536,8 @@ export function buildPages(): { files: [string, string][]; urls: string[] } {
     ...CATEGORY_IDS.map(categoryPage),
     ...merchants.filter((m) => !CATEGORY_IDS.some((c) => CATEGORY_SLUGS[c] === slugify(m.name))).map(merchantPage),
     ...libraryCards.map(cardPage),
+    compareHub(),
+    ...pairCards().map(({ pair, a, b }) => comparePage(pair, a, b)),
   ];
   const files = pages.map((p): [string, string] => [p.path.endsWith('/') ? `${p.path}index.html` : `${p.path}.html`, layout(p)]);
   return { files, urls: ['/', ...pages.map((p) => p.path), '/rotating-categories'] };
