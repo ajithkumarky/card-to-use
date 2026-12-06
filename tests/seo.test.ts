@@ -69,3 +69,17 @@ describe('rotating categories page', () => {
     expect(html).not.toContain('Restaurants, Entertainment and Utilities');
   });
 });
+
+describe('comparison pages', () => {
+  const { files, urls } = buildPages();
+  it('builds each pair with both cards, their fees and a sitemap entry', () => {
+    const page = files.find(([p]) => p === '/compare/chase-sapphire-preferred-vs-amex-platinum.html');
+    expect(page).toBeTruthy();
+    const html = page![1];
+    expect(html).toContain('<h1>Chase Sapphire Preferred vs American Express Platinum');
+    expect(html).toContain('<link rel="canonical" href="https://cards.kidiyoor.com/compare/chase-sapphire-preferred-vs-amex-platinum">');
+    expect(html).toContain('annual fee');
+    expect(urls).toContain('/compare/chase-sapphire-preferred-vs-amex-platinum');
+    expect(urls).toContain('/compare/');
+  });
+});
