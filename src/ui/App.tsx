@@ -526,7 +526,7 @@ export function App() {
                   <button className="btn ghost" onClick={loadSample}>{source === 'sample' ? 'Reload sample data' : 'Try sample data'}</button>
                 </div>
                 <p className="privacy">
-                  <PrivacyBadge text="Your file stays on your device and is never saved." />
+                  <PrivacyBadge pop text="Your file stays on your device and is never saved." />
                   {remembered ? (
                     <>
                       {' '}Your cards, merchant fixes and settings are remembered in this browser.{' '}
