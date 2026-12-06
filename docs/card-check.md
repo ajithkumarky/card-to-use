@@ -45,3 +45,7 @@ wholesale (warehouse clubs), utilities (bills, phone, internet), other.
 6. If no rate changed, the PR still carries the new `lastChecked` date. Say "no rate changes" at the top of
    the body, with the unverified list. A card that couldn't be verified keeps its old values and is listed
    in the PR, so the date means "checked, with these exceptions".
+
+## TapRight Labs credits
+
+`src/data/credits.json` (used only by the opt-in Labs "Keep or cancel" tab) lists each card's recurring credits in dollars a year, with the words that spot them in a statement. Credits are otherwise outside this check. Once a month, compare each listed credit with the issuer's page: update `amount`, add or drop credits that changed, fix `keywords`, and set `asOf` to the month. Leave a credit out when the issuer's wording is unclear.

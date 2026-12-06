@@ -1,0 +1,41 @@
+{
+  "asOf": "2026-11",
+  "note": "Yearly dollar value of each card's recurring credits, as the issuers describe them. Credits change often: check the card's own page (docs/card-check.md). Only credits that can be spotted in a statement have keywords or categories; the rest are ticked by the person.",
+  "cards": {
+    "amex-platinum": [
+      { "id": "uber", "name": "Uber Cash", "amount": 200, "keywords": ["uber"] },
+      { "id": "streaming", "name": "Digital entertainment", "amount": 240, "keywords": ["disney", "hulu", "espn", "peacock", "nytimes", "new york times", "wsj", "wall street journal", "audible"] },
+      { "id": "saks", "name": "Saks Fifth Avenue", "amount": 100, "keywords": ["saks"] },
+      { "id": "resy", "name": "Resy restaurants", "amount": 400, "keywords": ["resy"] },
+      { "id": "clear", "name": "CLEAR Plus", "amount": 209, "keywords": ["clear"] },
+      { "id": "walmart", "name": "Walmart+", "amount": 155, "keywords": ["walmart+", "walmart plus", "wmt plus"] },
+      { "id": "airline", "name": "Airline fee credit", "amount": 200, "manual": true },
+      { "id": "hotel", "name": "Hotel credit (Fine Hotels, Hotel Collection)", "amount": 600, "manual": true }
+    ],
+    "amex-gold": [
+      { "id": "uber", "name": "Uber Cash", "amount": 120, "keywords": ["uber"] },
+      { "id": "dining", "name": "Dining credit", "amount": 120, "keywords": ["grubhub", "cheesecake factory", "goldbelly", "wine.com", "five guys"] },
+      { "id": "dunkin", "name": "Dunkin'", "amount": 84, "keywords": ["dunkin"] },
+      { "id": "resy", "name": "Resy restaurants", "amount": 100, "keywords": ["resy"] }
+    ],
+    "amex-green": [
+      { "id": "clear", "name": "CLEAR Plus", "amount": 209, "keywords": ["clear"] }
+    ],
+    "chase-sapphire-reserve": [
+      { "id": "travel", "name": "Travel credit", "amount": 300, "categories": ["airfare", "hotels", "travel", "transit"] }
+    ],
+    "capital-one-venture-x": [
+      { "id": "travel", "name": "Capital One Travel credit", "amount": 300, "manual": true },
+      { "id": "miles", "name": "Anniversary miles (10,000 at about 1¢)", "amount": 100, "auto": true }
+    ],
+    "wells-fargo-autograph-journey": [
+      { "id": "airline", "name": "Airline credit", "amount": 50, "categories": ["airfare"] }
+    ],
+    "chase-united-quest": [
+      { "id": "united", "name": "United purchase credit", "amount": 200, "keywords": ["united air", "united.com"] }
+    ],
+    "bofa-premium-rewards": [
+      { "id": "travel", "name": "Airline incidental and TSA PreCheck or Global Entry credits", "amount": 200, "manual": true }
+    ]
+  }
+}
