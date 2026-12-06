@@ -1,0 +1,25 @@
+{
+  "note": "Cards with no rotating categories that still need something from the cardholder on a schedule. Rotating 5% cards (Chase Freedom Flex, Discover it) are handled from the catalog's rotating field. Citi Custom Cash picks your category by itself, so it has no entry. The monthly card check (docs/card-check.md) confirms each cadence.",
+  "cards": {
+    "usbank-cash-plus": {
+      "cadence": "quarter",
+      "action": "Choose your 5% and 2% categories",
+      "detail": "Cash+ only pays the 5% and 2% rates on categories you choose and enroll in for the quarter. Pick them on U.S. Bank's site before spending, and check the page for this quarter's deadline."
+    },
+    "citi-strata": {
+      "cadence": "quarter",
+      "action": "Choose your 3x category",
+      "detail": "Strata pays 3x in one category you pick each quarter. Check Citi's site that your pick is still the one you spend most in."
+    },
+    "bofa-customized-cash": {
+      "cadence": "month",
+      "action": "Review your 3% category",
+      "detail": "Customized Cash pays 3% in a category you choose, and you can change it once a month. If your spending has shifted, switch on Bank of America's site."
+    },
+    "bilt-obsidian": {
+      "cadence": "year",
+      "action": "Review your 3x dining or groceries choice",
+      "detail": "Bilt Obsidian pays 3x on dining or groceries, whichever you choose, and the choice can be changed once a year. Check which you spend more on."
+    }
+  }
+}

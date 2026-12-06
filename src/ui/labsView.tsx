@@ -154,7 +154,6 @@ function CheatSheetSection({ held, mode, transactions, months, overrides }: { he
 
 function RemindersSection({ held, feed }: { held: Card[]; feed: RotatingFeed }) {
   const events = useMemo(() => reminderEvents(held, feed), [held, feed]);
-  const rotating = held.filter((c) => c.rotating);
   function download() {
     const blob = new Blob([buildIcs(events)], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -168,11 +167,12 @@ function RemindersSection({ held, feed }: { held: Card[]; feed: RotatingFeed }) 
     <section className="labs-sec">
       <h2>Activation reminders</h2>
       <p className="sub">
-        Rotating 5% cards only pay the bonus once you activate each quarter. Download a calendar file and open it in Google, Apple or Outlook Calendar. It’s made on
-        this device, with no account or email.
+        Some cards only pay their bonus rate when you act: rotating 5% cards need activating each quarter, and pick-your-category cards (U.S. Bank Cash+, Bank of America
+        Customized Cash and others) need their categories chosen again each quarter, month or year. Download a calendar file and open it in Google, Apple or Outlook
+        Calendar. It’s made on this device, with no account or email.
       </p>
-      {!rotating.length ? (
-        <p className="note">None of your saved cards has rotating categories. Cards like the Chase Freedom Flex and Discover it do; add one on <a href="#cards">My cards</a>.</p>
+      {!events.length ? (
+        <p className="note">None of your saved cards needs a regular action. Cards like the Chase Freedom Flex, Discover it, U.S. Bank Cash+ and Bank of America Customized Cash do; add one on <a href="#cards">My cards</a>. Citi Custom Cash picks your category by itself, so it needs none.</p>
       ) : (
         <>
           <ul className="remind">
@@ -180,7 +180,7 @@ function RemindersSection({ held, feed }: { held: Card[]; feed: RotatingFeed }) 
               <li key={e.uid}><b>{shortDate(e.date)}</b> {e.title}</li>
             ))}
           </ul>
-          <p className="note">{events.length} reminders in the file, for this quarter and the next three. Where an issuer hasn’t published a deadline, the reminder is for the first day of the quarter; check the issuer’s page for the exact last day.</p>
+          <p className="note">{events.length} reminders in the file. Quarterly ones cover the next four quarters; monthly and yearly ones repeat. Where an issuer hasn’t published a deadline, the reminder is for the first day of the period; check the issuer’s page for the exact last day.</p>
           <button className="btn" onClick={download}>Download calendar file (.ics)</button>
         </>
       )}

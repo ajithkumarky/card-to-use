@@ -1,4 +1,5 @@
 import credits from '../data/credits.json';
+import periodic from '../data/periodic.json';
 import { BRANDS, brandOf, categorize, merchantKey } from './categories';
 import { programs as catalogPrograms } from './catalog';
 import { localQuarter, nextQuarter, offerFor, quarterBounds, quarterLabel, issuerPage, type RotatingFeed } from './rotating';
@@ -198,15 +199,49 @@ export interface ReminderEvent {
   date: string;
   title: string;
   detail: string;
+  /** A repeat rule such as "FREQ=MONTHLY;COUNT=12", for reminders that come round again. */
+  rrule?: string;
 }
 
+export type Cadence = 'quarter' | 'month' | 'year';
+export interface PeriodicEntry { cadence: Cadence; action: string; detail: string }
+export const PERIODIC = periodic.cards as Record<string, PeriodicEntry>;
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
 /**
- * Calendar reminders for the rotating 5% cards you hold, for this quarter and the next three: a nudge on the first day of each
- * quarter to read the new categories and activate them, and, where the issuer has published it, the exact last day to activate.
+ * Calendar reminders for cards that need something regular from you. Rotating 5% cards: a nudge on the first day of each quarter
+ * to read the new categories and activate them, and, where the issuer has published it, the exact last day to activate, for this
+ * quarter and the next three. Pick-your-category cards (U.S. Bank Cash+, BofA Customized Cash and others in `periodic.json`): a
+ * reminder to re-pick each quarter, month or year. Cards that choose for you (Citi Custom Cash) need none.
  */
 export function reminderEvents(held: Card[], feed: RotatingFeed | null, now: Date = new Date(), quarters = 4): ReminderEvent[] {
   const events: ReminderEvent[] = [];
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  for (const card of held.filter((c) => !c.rotating && PERIODIC[c.id])) {
+    const entry = PERIODIC[card.id];
+    const name = card.name.startsWith(card.issuer) ? card.name : `${card.issuer} ${card.name}`;
+    const page = card.issuerUrl ? ` ${card.issuerUrl}` : '';
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const iso = (yy: number, mm: number) => `${yy}-${String(mm + 1).padStart(2, '0')}-01`;
+    if (entry.cadence === 'quarter') {
+      let q = localQuarter(now);
+      // One extra step, because the current quarter has usually started already.
+      for (let i = 0; i <= quarters; i++, q = nextQuarter(q)) {
+        const { start } = quarterBounds(q);
+        if (start >= today)
+          events.push({ uid: `${card.id}-${q}-pick@tapright`, date: start, title: `${entry.action}: ${name} (${quarterLabel(q)})`, detail: `${entry.detail}${page}` });
+      }
+    } else if (entry.cadence === 'month') {
+      // The first of next month, or today when it is the 1st; the repeat rule carries it on for a year.
+      const first = iso(y, m) >= today ? iso(y, m) : m === 11 ? iso(y + 1, 0) : iso(y, m + 1);
+      events.push({ uid: `${card.id}-monthly@tapright`, date: first, title: `${entry.action} (${name}, monthly)`, detail: `${entry.detail}${page}`, rrule: 'FREQ=MONTHLY;COUNT=12' });
+    } else {
+      const jan = iso(y, 0) >= today ? iso(y, 0) : iso(y + 1, 0);
+      events.push({ uid: `${card.id}-yearly@tapright`, date: jan, title: `${entry.action} (${name}, ${MONTH_NAMES[0]} check)`, detail: `${entry.detail}${page}`, rrule: 'FREQ=YEARLY;COUNT=3' });
+    }
+  }
   for (const card of held.filter((c) => c.rotating)) {
     const name = card.name.startsWith(card.issuer) ? card.name : `${card.issuer} ${card.name}`;
     const page = issuerPage(card.id) ?? card.issuerUrl ?? '';
@@ -244,6 +279,7 @@ export function buildIcs(events: ReminderEvent[], now: Date = new Date()): strin
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(e.date)}`,
       `DTEND;VALUE=DATE:${compact(dayAfter(e.date))}`,
+      ...(e.rrule ? [`RRULE:${e.rrule}`] : []),
       `SUMMARY:${escapeText(e.title)}`,
       `DESCRIPTION:${escapeText(e.detail)}`,
       'TRANSP:TRANSPARENT',
