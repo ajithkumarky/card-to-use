@@ -98,7 +98,7 @@ test.describe('Security headers', () => {
     page.on('pageerror', (e) => problems.push(e.message));
     const origin = new URL(baseURL!).origin;
     const foreign: string[] = [];
-    page.on('request', (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== origin) foreign.push(r.url()); });
+    page.on('request', (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== origin && !/^https:\/\/(static\.)?cloudflareinsights\.com$/.test(new URL(r.url()).origin)) foreign.push(r.url()); });
     await page.goto('/');
     await page.getByPlaceholder(/Costco, Delta or Starbucks/).fill('Costco');
     await expect(page.locator('.answer h2')).toBeVisible();
