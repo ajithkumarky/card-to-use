@@ -26,7 +26,7 @@ const TOP = 10;
 // ---- Small helpers ----
 
 export const slugify = (s: string) =>
-  s.toLowerCase().replace(/&/g, ' and ').replace(/\+/g, ' plus ').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  s.toLowerCase().replace(/\.com\b/g, ' com').replace(/&/g, ' and ').replace(/\+/g, ' plus ').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** "2026-11" → "November 2026". */
@@ -81,7 +81,7 @@ const CATEGORY_PHRASE: Record<CategoryId, string> = {
 
 /** Merchants with their own page, by the name in MERCHANTS. Picked for how often people search for them. */
 const MERCHANT_PAGES = [
-  'Costco', 'Costco gas', "Sam's Club", 'Walmart', 'Target', 'Amazon', 'Whole Foods Market', "Trader Joe's", 'Kroger', 'Safeway',
+  'Costco', 'Costco.com', 'Costco gas', "Sam's Club", 'Walmart', 'Walmart.com', 'Target', 'Target.com', 'Amazon', 'Whole Foods Market', "Trader Joe's", 'Kroger', 'Safeway',
   'Publix', 'H-E-B', 'Aldi', 'Instacart', 'Shell', 'Chevron', 'Exxon', 'Tesla Supercharger', 'Uber', 'Lyft', 'Uber Eats', 'DoorDash',
   'Starbucks', "McDonald's", 'Chipotle', 'Netflix', 'Spotify', 'Disney+', 'CVS', 'Walgreens', 'Airbnb', 'Expedia', 'Home Depot',
   'Best Buy', 'Apple Store', 'Verizon', 'Comcast Xfinity', 'Ticketmaster',
@@ -165,13 +165,15 @@ interface Page {
   filter?: boolean;
   /** Adds the point-value choice script (public/seo/points.js) for a page with a points toggle. */
   points?: boolean;
+  /** Adds the "your best card" script (public/seo/mine.js), which reads the saved cards in the browser. Needs a rank-data block in the body. */
+  mine?: boolean;
 }
 
 /** A search box that narrows a hub's links as you type; the script lives in public/seo/filter.js (no inline scripts under the CSP). */
 const findBox = (label: string, placeholder: string) =>
   `<form class="find" role="search" action="#" data-filter><label for="hub-find">${esc(label)}</label><input id="hub-find" type="search" autocomplete="off" placeholder="${esc(placeholder)}"><p class="no-match" hidden>No guide matches that yet. <a href="/#use">Look up any store</a> to see which of your cards wins there.</p></form>`;
 
-export function layout({ path, title, description, body, jsonLd = [], crumbs = [], filter = false, points = false }: Page): string {
+export function layout({ path, title, description, body, jsonLd = [], crumbs = [], filter = false, points = false, mine = false }: Page): string {
   const url = `${SITE}${path}`;
   const trail = [['TapRight', '/'] as [string, string], ...crumbs];
   const ld = [
@@ -197,7 +199,7 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="/seo/nav.css">
-<link rel="stylesheet" href="/seo/pages.css">${filter ? '\n<script src="/seo/filter.js" defer></script>' : ''}${points ? '\n<script src="/seo/points.js"></script>' : ''}
+<link rel="stylesheet" href="/seo/pages.css">${filter ? '\n<script src="/seo/filter.js" defer></script>' : ''}${points ? '\n<script src="/seo/points.js"></script>' : ''}${mine ? '\n<script src="/seo/mine.js" defer></script>' : ''}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="TapRight">
 <meta property="og:url" content="${url}">
@@ -252,7 +254,7 @@ function table(all: Ranked[]): string {
 <tbody>
 ${rows
   .map(
-    (p, i) => `<tr data-best="${i}" data-cash="${p.cashRank}"${i < TOP ? '' : ' hidden'}><td><span class="n">${i + 1}.</span> <a href="/cards/${p.card.id}">${esc(cardName(p.card))}</a><small>${[fee(p.card), p.why].filter(Boolean).map(esc).join(' · ')}</small></td><td>${rateText(p)}</td><td data-vb="$${p.cents.toFixed(2)}" data-vc="$${p.cashCents.toFixed(2)}"><span class="v">$${p.cents.toFixed(2)}</span>${pts(p) && Math.abs(p.cashCents - p.cents) > 0.005 ? `<small class="c">$${p.cashCents.toFixed(2)} as cash</small>` : ''}</td></tr>`,
+    (p, i) => `<tr data-best="${i}" data-cash="${p.cashRank}" data-id="${esc(p.card.id)}"${i < TOP ? '' : ' hidden'}><td><span class="n">${i + 1}.</span> <a href="/cards/${p.card.id}">${esc(cardName(p.card))}</a><span class="tag yours" hidden>Yours</span>${isBusinessCard(p.card) ? '<span class="tag">Business</span>' : ''}<small>${[fee(p.card), p.why].filter(Boolean).map(esc).join(' · ')}</small></td><td>${rateText(p)}</td><td data-vb="$${p.cents.toFixed(2)}" data-vc="$${p.cashCents.toFixed(2)}"><span class="v">$${p.cents.toFixed(2)}</span>${pts(p) && Math.abs(p.cashCents - p.cents) > 0.005 ? `<small class="c">$${p.cashCents.toFixed(2)} as cash</small>` : ''}</td></tr>`,
   )
   .join('\n')}
 </tbody></table></div>
@@ -292,6 +294,85 @@ function summaries(rows: Ranked[], what: string): string {
   return `${summary(rows, what, ' data-pm="best both"')}\n${summary(cash, what, ' data-pm="cash" hidden').replace('per $100 spent', 'per $100 spent when points are cashed out')}`;
 }
 
+// ---- Guide layout: channel tabs, "your best card", quick picks ----
+
+/** Pages that share a merchant but differ by how you pay (in store, online, at the pump), shown as tabs. */
+const CHANNELS: { group: string; tabs: [string, string][] }[] = [
+  { group: 'Costco', tabs: [['Costco', 'In-warehouse (Visa only)'], ['Costco.com', 'Costco.com'], ['Costco gas', 'Costco gas']] },
+  { group: 'Walmart', tabs: [['Walmart', 'In store'], ['Walmart.com', 'Walmart.com']] },
+  { group: 'Target', tabs: [['Target', 'In store'], ['Target.com', 'Target.com']] },
+];
+
+/** Links between the channels of one merchant. Plain links to real pages, so each one stays indexable. */
+function channelTabs(m: Merchant): string {
+  const g = CHANNELS.find((c) => c.tabs.some(([n]) => n === m.name));
+  if (!g) return '';
+  const link = ([n, label]: [string, string]) => `<a href="/best/${slugify(n)}"${n === m.name ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+  return `<nav class="tabs" aria-label="Where you shop at ${esc(g.group)}">${g.tabs.map(link).join('')}</nav>`;
+}
+
+/** The three quick picks for one valuation: best overall, best with no annual fee, best simple cash back. Personal cards only, so a business card doesn't lead. */
+function picks(rows: Ranked[], attrs: string): string {
+  const personal = rows.filter((p) => !isBusinessCard(p.card));
+  const fee = (c: Card) => (c.annualFee ? `${money(c.annualFee)} a year` : 'No annual fee');
+  const tile = (label: string, p?: Ranked) =>
+    p ? `<a class="pick" href="/cards/${p.card.id}"><span class="k">${label}</span><b>${esc(cardName(p.card))}</b><span class="s">${rateText(p)} · ${fee(p.card)}</span><span class="v">$${p.cents.toFixed(2)}<small> per $100</small></span></a>` : '';
+  const tiles = [
+    tile('Best overall', personal[0]),
+    tile('Best no annual fee', personal.find((p) => !p.card.annualFee)),
+    tile('Best cash back', personal.find((p) => p.card.program === 'cash')),
+  ].join('');
+  return tiles ? `<div class="picks"${attrs}>${tiles}</div>` : '';
+}
+
+/** Quick picks at best value and, when the toggle changes the answer, again at cash-out value. */
+function quickPicks(all: Ranked[]): string {
+  const cash = asCash(all);
+  if (!differs(all.slice(0, TOP), cash.slice(0, TOP)) && !all.some((p) => p.card.program !== 'cash' && Math.abs(p.cashCents - p.cents) > 0.005)) return picks(all, '');
+  return `${picks(all, ' data-pm="best both"')}${picks(cash, ' data-pm="cash" hidden')}`;
+}
+
+/** The ranking as data for public/seo/mine.js, plus the cards this merchant refuses, so it can say why a card of yours is missing. */
+function rankData(all: Ranked[], refused: Card[]): string {
+  const data = {
+    rows: all.map((p) => ({ id: p.card.id, n: cardName(p.card), r: rateText(p), b: +p.cents.toFixed(2), c: +p.cashCents.toFixed(2) })),
+    refused: refused.map((c) => ({ id: c.id, n: cardName(c) })),
+  };
+  return `<script type="application/json" id="rank-data">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
+}
+
+interface GuideParts {
+  title: string;
+  kicker: string;
+  tabs?: string;
+  note?: string;
+  all: Ranked[];
+  what: string;
+  tail: string;
+  refused?: Card[];
+}
+
+/**
+ * The body of a /best/ page: tabs, the "your best card" box (a static prompt that public/seo/mine.js replaces from the saved cards),
+ * quick picks, the points toggle and table, then the summary sentences. Everything a search engine needs is in the HTML as sent.
+ */
+function guide({ title, kicker, tabs = '', note = '', all, what, tail, refused = [] }: GuideParts): string {
+  return `<div class="guide"><div class="main">
+<h1>${title}</h1>
+${kicker}
+${tabs}
+${note}
+<div class="mine" data-mine><p class="mt">Which of your cards wins here?</p><p class="ms">Tell TapRight which cards you hold and the answer shows up on this page.</p><a class="btn" href="/#cards">Check your cards →</a></div>
+${quickPicks(all)}
+${table(all)}
+<h2>In short</h2>
+${summaries(all, what)}
+${tail}
+</div>
+<aside class="rail" data-rail hidden aria-label="Your cards"></aside></div>
+${rankData(all, refused)}`;
+}
+
 // ---- Pages ----
 
 function categoryPage(cat: CategoryId): Page {
@@ -307,12 +388,16 @@ function categoryPage(cat: CategoryId): Page {
     crumbs: [['Best cards', '/best/'], [CATEGORY_LABELS[cat], `/best/${CATEGORY_SLUGS[cat]}`]],
     jsonLd: [itemList(title, rows)],
     points: true,
-    body: `<h1>Best credit card for ${esc(what)}</h1>
-${summaries(all, what)}
-${table(all)}
-${ROTATING_NOTE}
+    mine: true,
+    body: guide({
+      title: `Best credit card for ${esc(what)}`,
+      kicker: '',
+      all,
+      what,
+      tail: `${ROTATING_NOTE}
 ${merchants.length ? `<h2>Specific stores</h2><p class="links">${merchants.map((m) => `<a href="/best/${slugify(m.name)}">${esc(m.name)}</a>`).join('')}</p>` : ''}
 ${cta()}`,
+    }),
   };
 }
 
@@ -328,13 +413,18 @@ function merchantPage(m: Merchant): Page {
     crumbs: [['Best cards', '/best/'], [CATEGORY_LABELS[m.category], `/best/${CATEGORY_SLUGS[m.category]}`], [m.name, `/best/${slug}`]],
     jsonLd: [itemList(title, rows)],
     points: true,
-    body: `<h1>Best credit card for ${esc(m.name)}</h1>
-<p class="kicker">Card issuers count ${esc(m.name)} as <a href="/best/${CATEGORY_SLUGS[m.category]}">${esc(CATEGORY_LABELS[m.category].toLowerCase())}</a>.</p>
-${m.note ? `<p class="callout">${esc(m.note)}</p>` : ''}
-${summaries(all, m.name)}
-${table(all)}
-${ROTATING_NOTE}
+    mine: true,
+    body: guide({
+      title: `Best credit card for ${esc(m.name)}`,
+      kicker: `<p class="kicker">Card issuers count ${esc(m.name)} as <a href="/best/${CATEGORY_SLUGS[m.category]}">${esc(CATEGORY_LABELS[m.category].toLowerCase())}</a>.</p>`,
+      tabs: channelTabs(m),
+      note: m.note ? `<p class="callout">${esc(m.note)}</p>` : '',
+      all,
+      what: m.name,
+      refused: m.accepts ? libraryCards.filter((c) => !all.some((p) => p.card.id === c.id)) : [],
+      tail: `${ROTATING_NOTE}
 ${cta(`Check your cards for ${m.name}`)}`,
+    }),
   };
 }
 
