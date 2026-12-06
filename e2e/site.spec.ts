@@ -1,5 +1,10 @@
 import { test, expect } from './fixtures';
 
+// Cloudflare's JavaScript Detections (a zone-wide bot setting) injects one inline snippet that carries this marker.
+// It isn't ours, so the checks below set exactly that snippet aside and still fail on any other inline script.
+const CF_JSD = '__CF$cv$params';
+const cfJsdScript = new RegExp(`<script>(?:(?!</script>)[\\s\\S])*${CF_JSD.replace(/\$/g, '\\$')}(?:(?!</script>)[\\s\\S])*</script>`, 'g');
+
 test.describe('Guides and SEO pages', () => {
   test('Guides menu opens the hub and the hub links to guides', async ({ page }) => {
     await page.goto('/');
@@ -20,7 +25,7 @@ test.describe('Guides and SEO pages', () => {
       const res = await request.get(url);
       expect(res.status()).toBe(200);
       expect(res.headers()['content-type']).toContain('text/html');
-      const html = await res.text();
+      const html = (await res.text()).replace(cfJsdScript, '');
       // No app bundle: only structured data and the small /seo/ helper.
       for (const tag of html.match(/<script\b[^>]*>/gi) ?? []) expect(tag).toMatch(/application\/ld\+json|src="\/seo\//);
       await page.goto(url);
@@ -102,7 +107,10 @@ test.describe('Security headers', () => {
     await page.goto('/');
     await page.getByPlaceholder(/Costco, Delta or Starbucks/).fill('Costco');
     await expect(page.locator('.answer h2')).toBeVisible();
-    expect(problems).toEqual([]);
+    // Inline-script violations are only waved through when the sole inline script is Cloudflare's JSD snippet.
+    const ownInline = await page.evaluate((marker) => [...document.scripts].filter((s) => !s.src && s.type !== 'application/ld+json' && !s.text.includes(marker)).length, CF_JSD);
+    const unexpected = ownInline === 0 ? problems.filter((m) => !/^Executing inline script violates/.test(m)) : problems;
+    expect(unexpected).toEqual([]);
     expect(foreign).toEqual([]);
   });
 });
