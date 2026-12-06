@@ -49,3 +49,5 @@ wholesale (warehouse clubs), utilities (bills, phone, internet), other.
 ## TapRight Labs credits
 
 `src/data/credits.json` (used only by the opt-in Labs "Keep or cancel" tab) lists each card's recurring credits in dollars a year, with the words that spot them in a statement. Credits are otherwise outside this check. Once a month, compare each listed credit with the issuer's page: update `amount`, add or drop credits that changed, fix `keywords`, and set `asOf` to the month. Leave a credit out when the issuer's wording is unclear.
+
+`src/data/periodic.json` lists the cards that need a regular action without rotating categories (Cash+, Strata, Customized Cash, Bilt Obsidian). Confirm each cadence and wording against the issuer's page in the same pass, and add a card there whenever the catalog gains a pick-your-category card (a test fails if one is missing).

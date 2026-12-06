@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { libraryCards, programs } from '../src/core/catalog';
-import { buildCheatSheet, buildIcs, creditKey, creditsFor, kindFor, leakNeedles, reminderEvents, verdicts } from '../src/core/labs';
+import { buildCheatSheet, buildIcs, creditKey, creditsFor, kindFor, leakNeedles, PERIODIC, reminderEvents, verdicts } from '../src/core/labs';
 import type { RotatingFeed } from '../src/core/rotating';
 import type { Transaction } from '../src/core/types';
 
@@ -121,5 +121,38 @@ describe('privacy check', () => {
     const n = leakNeedles(['WHOLE FOODS MKT #123', 'Shell Oil 5744', 'AMZN', 'Starbucks 08812']);
     expect(n).toEqual(['whole foods', 'shell oil', 'starbucks']);
     expect(leakNeedles([])).toEqual([]);
+  });
+});
+
+describe('cards that need a regular action', () => {
+  const now = new Date(2026, 11, 6, 12);
+  it('has an entry for every pick-your-category card that doesn’t pick for you, and none for ones that do', () => {
+    for (const c of libraryCards) {
+      if (c.choice && !c.choice.auto) expect(PERIODIC[c.id], c.id).toBeDefined();
+      if (c.choice?.auto || c.rotating) expect(PERIODIC[c.id], c.id).toBeUndefined();
+    }
+    for (const id of Object.keys(PERIODIC)) expect(libraryCards.some((c) => c.id === id), id).toBe(true);
+  });
+  it('matches the cadence in the catalog', () => {
+    expect(PERIODIC['usbank-cash-plus'].cadence).toBe('quarter');
+    expect(PERIODIC['bofa-customized-cash'].cadence).toBe('month');
+    expect(PERIODIC['bilt-obsidian'].cadence).toBe('year');
+  });
+  it('adds a reminder each quarter for Cash+, a repeating monthly one for Customized Cash, and none for Custom Cash', () => {
+    const ev = reminderEvents([card('usbank-cash-plus'), card('bofa-customized-cash'), card('citi-custom-cash'), card('bilt-obsidian')], null, now);
+    const cash = ev.filter((e) => e.uid.startsWith('usbank-cash-plus'));
+    expect(cash.map((e) => e.date)).toEqual(['2027-01-01', '2027-04-01', '2027-07-01', '2027-10-01']);
+    const bofa = ev.filter((e) => e.uid.startsWith('bofa-customized-cash'));
+    expect(bofa).toHaveLength(1);
+    expect(bofa[0]).toMatchObject({ date: '2027-01-01', rrule: 'FREQ=MONTHLY;COUNT=12' });
+    expect(ev.find((e) => e.uid.startsWith('bilt-obsidian'))).toMatchObject({ date: '2027-01-01', rrule: 'FREQ=YEARLY;COUNT=3' });
+    expect(ev.some((e) => e.uid.startsWith('citi-custom-cash'))).toBe(false);
+  });
+  it('starts a monthly reminder today when it is the 1st, and writes the repeat rule into the calendar file', () => {
+    const first = new Date(2027, 1, 1, 9);
+    const ev = reminderEvents([card('bofa-customized-cash')], null, first);
+    expect(ev[0].date).toBe('2027-02-01');
+    const ics = buildIcs(ev, first);
+    expect(ics).toContain('RRULE:FREQ=MONTHLY;COUNT=12');
   });
 });
