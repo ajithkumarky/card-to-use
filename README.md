@@ -132,6 +132,15 @@ Secrets stay set across deploys. Set them before the deploy that contains this c
 
 Before stats became anonymous they were stored per person in KV (`usage:<day>:<email>`). The daily cron now deletes those keys, 400 a day.
 
+## TapRight Labs (opt-in preview)
+
+A switch for new tools, off for everyone until they turn it on at `#labs` (the **TapRight Labs** link in the footer). While it is off the site is unchanged. Turning it on adds a **Labs** link to the menu and a **Keep or cancel** tab to the statement results. The switch, and the credits a person ticks, are saved in this browser only under `card-to-use:labs` (`src/ui/labsState.ts`); **Forget me** clears them. Labs pages and tabs aren't counted in usage stats. Everything runs in the browser.
+
+- **Cheat sheet** (`buildCheatSheet` in `src/core/labs.ts`): the card to use for each category, and for the biggest merchants once a statement is loaded, using the same ranking as the store lookup. Saves as a phone-wallpaper PNG (drawn on a canvas) or prints.
+- **Activation reminders** (`reminderEvents`, `buildIcs`): a downloadable `.ics` file with a first-of-quarter nudge for each rotating card held, plus the issuer's published activation deadline when the feed has one.
+- **Keep, downgrade or cancel** (`verdicts`): rewards a card adds over the rest of the wallet, plus the credits the statement shows being used (`src/data/credits.json`; hotel and portal credits count only when ticked), minus the annual fee. Anywhere it suggests a downgrade or cancel it warns that closing a card can lower a credit score (utilization and account age) and points to a product change to a no-fee card. Credit amounts are checked with the monthly card check (`docs/card-check.md`).
+- **Privacy check** (`src/ui/netlog.ts`): a live log of what the page sends since Labs was turned on, a count of requests that carried text from the loaded statement (should always be zero), the files loaded from other sites, the site's own Content-Security-Policy, and steps to verify in the browser's network tab. `tests/privacy.test.ts` still guards that the app uses only `fetch` to three same-site endpoints.
+
 ## Updating card data
 
 Edit `src/data/cards.json` and set `lastChecked` (and `asOf`, its month) when you review rates. Each card's `issuerUrl` is the issuer's own page for it. A scheduled task checks every card against that page on the 1st of each month and opens a PR with any changes for review; it never merges. The steps and rules are in `docs/card-check.md`. Rates are per dollar (points) or percent (cash back); `cap` is a yearly dollar limit for that rate. Rotating 5% cards (Freedom Flex, Discover it) get this quarter's categories from the crawler below; the person can still change the ticks, which are saved per quarter.

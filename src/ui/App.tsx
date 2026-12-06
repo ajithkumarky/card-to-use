@@ -22,9 +22,12 @@ import { fullName } from './format';
 import { useAnalysis, tickKey } from './useAnalysis';
 import { useRotatingFeed } from './useRotatingFeed';
 import { statementFrom, type Statement } from './statements';
+import { forgetLabs, recallLabs, rememberLabs, type LabsState } from './labsState';
+import { LabsPage, VerdictView } from './labsView';
+import { startNetLog } from './netlog';
 
-type Page = 'home' | 'plan' | 'cards';
-type Tab = 'plan' | 'suggest' | 'wallet' | 'merchants' | 'columns';
+type Page = 'home' | 'plan' | 'cards' | 'labs';
+type Tab = 'plan' | 'suggest' | 'wallet' | 'merchants' | 'columns' | 'verdict';
 const TABS: [Tab, string][] = [
   ['plan', 'Which card where'],
   ['suggest', 'Cards to consider'],
@@ -33,9 +36,15 @@ const TABS: [Tab, string][] = [
   ['columns', 'File columns'],
 ];
 
+/** TapRight Labs preview tools. Only offered once the person turns Labs on. */
+const LABS_TAB: [Tab, string] = ['verdict', 'Keep or cancel'];
+
 const SAMPLE = readTable(sampleTable());
 const EMPTY = readTable([['Date', 'Description', 'Amount']]);
 const SAVED = recall();
+const SAVED_LABS = recallLabs();
+// Labs' network log has to be watching before the first request to be complete, so it starts here when Labs is already on.
+if (SAVED_LABS.on) startNetLog();
 
 type Source = 'none' | 'sample' | 'file';
 
@@ -63,11 +72,17 @@ export function App() {
     rememberPoints(m);
   };
   const [remembered, setRemembered] = useState(!!SAVED);
+  const [labs, setLabsState] = useState<LabsState>(SAVED_LABS);
+  const setLabs = (next: LabsState) => {
+    setLabsState(next);
+    rememberLabs(next);
+  };
+  const tabs: [Tab, string][] = labs.on ? [...TABS.slice(0, 3), LABS_TAB, ...TABS.slice(3)] : TABS;
   // Three pages, one job each: Home (the store lookup, answered in place), My cards at #cards, and Check my statement at
   // #plan (statements only). Old #use links open Home.
   const pageFor = (hash: string): Page => {
     const h = hash.split('?')[0];
-    return h === '#cards' ? 'cards' : h === '#plan' ? 'plan' : 'home';
+    return h === '#cards' ? 'cards' : h === '#plan' ? 'plan' : h === '#labs' ? 'labs' : 'home';
   };
   // The store typed into Home's search; #home?q=Costco or #use?q=Costco opens it filled in.
   const [store, setStore] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q') ?? '');
@@ -83,10 +98,11 @@ export function App() {
   const [tab, setTabState] = useState<Tab>('plan');
   const setTab = (t: Tab) => {
     setTabState(t);
-    track({ event: 'tab', detail: t });
+    // Labs tools aren't counted: usage stats only know the standard tabs.
+    if (t !== 'verdict') track({ event: 'tab', detail: t });
   };
   // Counts which page was opened, by name only (see usage.ts).
-  useEffect(() => { track({ event: 'open', detail: page }); }, [page]);
+  useEffect(() => { if (page !== 'labs') track({ event: 'open', detail: page }); }, [page]);
   useEffect(() => { countVisit(); }, []);
   const [readError, setReadError] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -128,6 +144,8 @@ export function App() {
     setRemoved([]);
     setCardLabels({});
     setModeState('best');
+    forgetLabs();
+    setLabsState({ on: false, credits: [] });
   }
 
   async function load(picked: FileList | File[] | null | undefined) {
@@ -237,6 +255,7 @@ export function App() {
           <a href="#home" aria-current={page === 'home' ? 'page' : undefined}>Home</a>
           <a href="#cards" aria-current={page === 'cards' ? 'page' : undefined}>My cards</a>
           <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Statement</a>
+          {labs.on && <a href="#labs" aria-current={page === 'labs' ? 'page' : undefined}>Labs</a>}
           <a href="/best/">Guides</a>
         </div>
       </div>
@@ -287,12 +306,32 @@ export function App() {
         </nav>
         <Feedback page={page} />
         <p className="foot-links">
+          <a href="#labs">TapRight Labs{labs.on ? ' (on)' : ''}</a>
           <a href="/legal/privacy">Privacy policy</a>
           <a href="/legal/terms">Terms of use</a>
         </p>
       </div>
     </footer>
   );
+
+  if (page === 'labs')
+    return (
+      <>
+        {topnav}
+        <LabsPage
+          on={labs.on}
+          onToggle={(on) => { setLabs({ ...labs, on }); if (!on) setTabState('plan'); }}
+          held={heldCards}
+          mode={mode}
+          transactions={transactions}
+          months={months}
+          overrides={overrides}
+          feed={feed}
+          hasStatement={showNumbers}
+        />
+        {footer}
+      </>
+    );
 
   if (page === 'cards')
     return (
@@ -545,7 +584,7 @@ export function App() {
 
       {loaded && !guiding && !asking && <nav className="tabs" aria-label="Sections">
         <div className="wrap" role="tablist" aria-label="Results">
-          {TABS.map(([id, label], i) => (
+          {tabs.map(([id, label], i) => (
             <button
               key={id}
               id={`tab-${id}`}
@@ -559,7 +598,7 @@ export function App() {
                 const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
                 if (!step) return;
                 e.preventDefault();
-                const [next] = TABS[(i + step + TABS.length) % TABS.length];
+                const [next] = tabs[(i + step + tabs.length) % tabs.length];
                 setTab(next);
                 const el = document.getElementById(`tab-${next}`);
                 el?.focus();
@@ -604,6 +643,20 @@ export function App() {
               <PlanView plan={plan} held={heldCards} mode={mode} versus={versus} onRotating={() => setTab('wallet')} />
             ))}
           {loaded && tab === 'wallet' && wallet}
+          {loaded && labs.on && tab === 'verdict' &&
+            (showNumbers ? (
+              <VerdictView
+                held={heldCards}
+                adds={adds}
+                transactions={transactions}
+                months={months}
+                overrides={overrides}
+                confirmed={labs.credits}
+                onConfirm={(key, on) => setLabs({ ...labs, credits: on ? [...new Set([...labs.credits, key])] : labs.credits.filter((k) => k !== key) })}
+              />
+            ) : (
+              <p>Pick your cards to see which annual fees are worth paying.</p>
+            ))}
           {loaded && tab === 'suggest' &&
             (showNumbers ? (
               <SuggestionsView spend={yearlySpend} held={heldCards} library={allCards} mode={mode} />
@@ -639,7 +692,7 @@ export function App() {
               onGuide={() => { setCols({ ...cols, description: -1, amount: -1, debit: -1, credit: -1, date: -1, card: -1 }); setGuiding(true); setTabState('plan'); }}
             />
           )}
-          <StackNote dated={!showNumbers} />
+          {tab !== 'verdict' && <StackNote dated={!showNumbers} />}
         </div>
       </main>
 
