@@ -1,14 +1,15 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
 import { BRANDS } from '../../core/categories';
 import { programs } from '../../core/catalog';
 import { type Plan } from '../../core/recommend';
-import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode, type ProgramId } from '../../core/types';
+import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode } from '../../core/types';
 import { officialSite } from '../../core/issuers';
 import { rateText, usd } from '../format';
 import { StaleNotice } from '../rotatingNotice';
 import { Choices } from '../../core/choices';
-import { label, shortDate, Mini, CardArt } from './shared';
+import { label, shortDate, Mini, CardArt, OnlineOnly } from './shared';
 import { CardPicker } from './picker';
+import { CustomCardForm } from '../customCard';
 
 interface WalletProps {
   all: Card[];
@@ -132,7 +133,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
       <h2>Cards in your wallet</h2>
       <p className="sub">Each tile shows the rates, caps, fee and APR, and whether the card pays for itself at your spending.</p>
       {picking ? (
-        <CardPicker cards={all} held={ids} doneLabel="Save my cards" onDone={(x) => { onHeld(x); setPicking(false); }} />
+        <CardPicker cards={all} held={ids} doneLabel="Save my cards" onCustom={onCustom} onDone={(x) => { onHeld(x); setPicking(false); }} />
       ) : (
         <div className="addbar">
           <button className="btn" onClick={() => setPicking(true)}>Add or remove cards</button>
@@ -165,7 +166,10 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                 {(Object.entries(c.rates) as [CategoryId, { rate: number; cap?: number }][]).map(([cat, r]) => (
                   <div key={cat}>
                     <span>{label(cat)}</span>
-                    <span>{rateText(c, r.rate, programs, mode)}{r.cap ? ` up to ${usd(r.cap)}/yr` : ''}</span>
+                    <span>
+                      {rateText(c, r.rate, programs, mode)}{r.cap ? ` up to ${usd(r.cap)}/yr` : ''}
+                      {c.onlineOnly?.includes(cat) && <OnlineOnly />}
+                    </span>
                   </div>
                 ))}
                 {(Object.entries(c.brands ?? {}) as [BrandId, { rate: number; cap?: number }][]).map(([b, r]) => (
@@ -238,60 +242,5 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
       </div>
       {!held.length && <p>No cards yet. Add one above.</p>}
     </section>
-  );
-}
-
-function CustomCardForm({ onSave, onCancel, count }: { onSave: (c: Card) => void; onCancel: () => void; count: number }) {
-  const [name, setName] = useState('');
-  const [fee, setFee] = useState('0');
-  const [program, setProgram] = useState<ProgramId>('cash');
-  const [base, setBase] = useState('1');
-  const [rates, setRates] = useState<Partial<Record<CategoryId, string>>>({});
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    const r: Card['rates'] = {};
-    for (const [k, v] of Object.entries(rates) as [CategoryId, string][]) if (v !== '' && Number.isFinite(+v)) r[k] = { rate: +v };
-    onSave({
-      id: `custom-${count + 1}`,
-      name: name.trim() || 'My card',
-      issuer: 'Custom card',
-      annualFee: Math.max(0, +fee || 0),
-      apr: 'Not entered',
-      program,
-      base: Math.max(0, +base || 0),
-      rates: r,
-      color: ['#0b7a75', '#5b6b7f', '#d64f6b', '#3d8b37'][count % 4],
-      aliases: [name.trim().toLowerCase()].filter(Boolean),
-      custom: true,
-    });
-  }
-  return (
-    <form className="form" onSubmit={submit}>
-      <h3>Add a card that isn’t listed</h3>
-      <div className="g">
-        <label>Card name<input type="text" id="c-name" required value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <label>Annual fee ($)<input type="number" id="c-fee" min="0" value={fee} onChange={(e) => setFee(e.target.value)} /></label>
-        <label>
-          Rewards type
-          <select id="c-prog" value={program} onChange={(e) => setProgram(e.target.value as ProgramId)}>
-            {Object.values(programs).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </select>
-        </label>
-        <label>Everything else (x or %)<input type="number" id="c-base" step="0.1" min="0" value={base} onChange={(e) => setBase(e.target.value)} /></label>
-      </div>
-      <p className="note">Rate per category, as points per dollar or percent cash back. Leave blank to use the everything-else rate.</p>
-      <div className="g">
-        {CATEGORY_IDS.filter((k) => k !== 'other').map((k) => (
-          <label key={k}>
-            {label(k)}
-            <input type="number" step="0.1" min="0" id={`c-${k}`} value={rates[k] ?? ''} onChange={(e) => setRates((r) => ({ ...r, [k]: e.target.value }))} />
-          </label>
-        ))}
-      </div>
-      <div className="row-btns">
-        <button className="btn" type="submit">Save card</button>
-        <button className="btn ghost" type="button" onClick={onCancel}>Cancel</button>
-      </div>
-    </form>
   );
 }

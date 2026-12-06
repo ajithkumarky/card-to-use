@@ -27,3 +27,6 @@ export function byIssuer(cards: Card[]): [string, Card[]][] {
   for (const c of cards) groups.set(c.issuer, [...(groups.get(c.issuer) ?? []), c]);
   return [...groups.entries()];
 }
+
+/** Marks a bonus rate that applies to online purchases only, so it isn't taken for an in-store rate. */
+export const OnlineOnly = () => <span className="tag online-only">Online only</span>;

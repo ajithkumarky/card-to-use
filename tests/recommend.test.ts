@@ -246,3 +246,22 @@ describe('typed store names', () => {
     expect(categorize('DELTA DENTAL INS', '')).not.toBe('airfare');
   });
 });
+
+describe('Costco takes only Visa', () => {
+  const held = [card('bilt-palladium'), card('costco-anywhere-visa'), card('citi-double-cash')];
+  it('never routes Costco purchases to a Mastercard', () => {
+    const plan = buildPlan({ transactions: [tx('COSTCO WHSE #123', 500)], months: 12, held, programs, mode: 'best' });
+    const row = plan.categories.find((c) => c.brand === 'costco')!;
+    expect(row.segments.map((s) => s.card.network)).toEqual(['visa']);
+    const bilt = plan.cards.find((s) => s.card.id === 'bilt-palladium')!;
+    expect(bilt.categories).not.toContain('wholesale');
+  });
+  it('leaves a row empty, not misallocated, when no held card is Visa', () => {
+    const plan = buildPlan({ transactions: [tx('COSTCO WHSE #123', 500)], months: 12, held: [card('bilt-palladium'), card('citi-double-cash')], programs, mode: 'best' });
+    expect(plan.categories.find((c) => c.brand === 'costco')!.segments).toEqual([]);
+  });
+  it("still lets Sam's Club and Costco gas take any card", () => {
+    const plan = buildPlan({ transactions: [tx("SAM'S CLUB #1", 100), tx('COSTCO GAS #1', 100)], months: 12, held: [card('citi-double-cash')], programs, mode: 'best' });
+    expect(plan.categories.every((c) => c.segments.length === 1)).toBe(true);
+  });
+});

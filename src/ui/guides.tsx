@@ -2,6 +2,7 @@ import { CATEGORY_LABELS } from '../core/categories';
 import { MERCHANTS } from '../core/merchants';
 import type { CategoryId } from '../core/types';
 import { CATEGORY_SLUGS, rank, slugify } from '../seo/pages';
+import { multiplierText } from './format';
 import { Mini } from './views';
 
 const CATEGORIES: CategoryId[] = ['groceries', 'dining', 'gas', 'airfare', 'amazon', 'transit'];
@@ -21,6 +22,7 @@ function tile(href: string, title: string, cat: CategoryId, store?: (typeof MERC
           <span>
             {top.card.name}
             <em>{(Math.round(top.cents * 10) / 10).toString()}% back</em>
+            {multiplierText(top.card, top.rate) && <small>{multiplierText(top.card, top.rate)}</small>}
           </span>
         </span>
       )}
@@ -36,8 +38,11 @@ export function GuideTiles() {
   const stores = STORES.map((n) => MERCHANTS.find((m) => m.name === n)).filter((m): m is (typeof MERCHANTS)[number] => !!m);
   return (
     <section className="guides" aria-labelledby="guides-h">
-      <h2 id="guides-h">Best card for…</h2>
-      <p className="note">The top card out of about 100 for each kind of purchase, whether you hold it or not. Tap one for the full ranking with caps and fees.</p>
+      <h2 id="guides-h">Best everyday card for…</h2>
+      <p className="note">
+        The top card out of about 100 for each kind of purchase, whether you hold it or not. These are everyday rates: they leave out rotating 5% quarterly categories, so
+        a lookup above can show a different card when a quarterly bonus applies. Tap one for the full ranking with caps and fees.
+      </p>
       <div className="guide-tiles">
         {CATEGORIES.map((c) => tile(`/best/${CATEGORY_SLUGS[c]}`, SHORT[c] ?? CATEGORY_LABELS[c], c))}
         {stores.map((m) => tile(`/best/${slugify(m.name)}`, m.name.replace(' Market', ''), m.category, m))}

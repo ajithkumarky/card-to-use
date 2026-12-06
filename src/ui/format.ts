@@ -16,6 +16,9 @@ export function rateText(card: Card, rate: number, programs: Programs, mode: Poi
   return `${pctNum(mode === 'cash' ? cash : best)}% back · ${rate}x points`;
 }
 
+/** "4x points" under a percent, so "8% back" on a points card isn't mistaken for cash back. Empty for cash-back cards. */
+export const multiplierText = (card: Card, rate: number) => (card.program === 'cash' ? '' : `${pctNum(rate)}x points`);
+
 export const fullName = (c: Card) => (c.name.startsWith(c.issuer) ? c.name : `${c.issuer} ${c.name}`);
 
 /** How each point value reads in a sentence, and in the picker. Amex and Bilt cash out below 1¢. */

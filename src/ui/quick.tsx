@@ -6,7 +6,8 @@ import { findMerchant, MERCHANTS } from '../core/merchants';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode } from '../core/types';
 import { rateText, usd } from './format';
 import { PointsToggle } from './pointsToggle';
-import { CardArt, Mini } from './views';
+import { CardArt, Mini, OnlineOnly } from './views';
+import { ScrollCue } from './scrollCue';
 import { StaleNotice } from './rotatingNotice';
 import { track } from './usage';
 import { CATEGORY_SLUGS } from '../seo/pages';
@@ -18,7 +19,11 @@ const SUGGESTIONS = [...new Set([...MERCHANTS.map((m) => m.name), ...Object.valu
 
 const NETWORK_NAMES: Record<Network, string> = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', discover: 'Discover' };
 
-const where = (cat: CategoryId, brand?: BrandId) => (brand ? `${BRANDS[brand].name} (${CATEGORY_LABELS[cat].toLowerCase()})` : CATEGORY_LABELS[cat].toLowerCase());
+/** The category, with the brand when it adds something: "Delta (flights)", but just "warehouse clubs" for a store already named Costco. */
+const where = (cat: CategoryId, brand?: BrandId, store?: string) =>
+  brand && BRANDS[brand].name.toLowerCase() !== store?.toLowerCase() ? `${BRANDS[brand].name} (${CATEGORY_LABELS[cat].toLowerCase()})` : CATEGORY_LABELS[cat].toLowerCase();
+
+const onlineOnly = (p: PurchasePick) => p.source === 'category' && !!p.via && !!p.card.onlineOnly?.includes(p.via);
 
 function why(p: PurchasePick, cat: CategoryId, brand?: BrandId): string {
   const cap = (p.cap && (p.source === 'rotating' ? ` on the first ${usd(p.cap)} this quarter` : ` up to ${usd(p.cap)} a year`)) || '';
@@ -66,6 +71,8 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
   const known = typed ? findMerchant(typed) : undefined;
   const ranked = cat ? rankForPurchase(pool, cat, brand, programs, mode, known?.accepts) : [];
   const [best, ...restAll] = ranked;
+  // When this quarter's rotating bonus wins, the everyday winner is shown too, so the lookup and the guide tiles agree.
+  const everyday = best?.source === 'rotating' && cat ? rankForPurchase(pool.map((c) => ({ ...c, rotating: undefined })), cat, brand, programs, mode, known?.accepts)[0] : undefined;
   const rest = saved ? restAll : restAll.slice(0, 3);
   const unsure = !!typed && !chosen && guessed === 'other' && !known;
   // Counts a lookup once an answer has stayed on screen for a moment, so typing doesn't count every letter.
@@ -112,8 +119,14 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
           <div className="matched-main">
             <span className="matched-tick" aria-hidden="true">✓</span>
             <div>
-              <b>{known && !chosen ? known.name : typed || CATEGORY_LABELS[cat]}</b>
-              <span className="matched-cat">{known && !chosen ? 'counts as ' : chosen && typed ? 'treated as ' : ''}{where(cat, brand)}</span>
+              {chosen && !typed ? (
+                <b>Best card for {CATEGORY_LABELS[cat].toLowerCase()}</b>
+              ) : (
+                <>
+                  <b>{known && !chosen ? known.name : typed || CATEGORY_LABELS[cat]}</b>
+                  <span className="matched-cat">{known && !chosen ? 'counts as ' : chosen && typed ? 'treated as ' : ''}{where(cat, brand, known?.name)}</span>
+                </>
+              )}
             </div>
             <div className="matched-actions">
               <button className="linkish" aria-expanded={changing} onClick={() => setChanging((v) => !v)}>Change category</button>
@@ -124,25 +137,25 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
           </div>
           {known && !chosen && known.note && <p className="matched-note">{known.note}</p>}
           {changing && (
-            <div className="chips" role="group" aria-label="Kind of purchase">
+            <ScrollCue className="chips" role="group" aria-label="Kind of purchase">
               {CATEGORY_IDS.map((k) => (
                 <button key={k} className="pill" aria-pressed={cat === k} onClick={() => { setChosen(k); setChanging(false); }}>
                   {CATEGORY_LABELS[k]}
                 </button>
               ))}
-            </div>
+            </ScrollCue>
           )}
         </div>
       ) : (
         <>
           <p className="note">{unsure ? `I don’t know “${typed}”. Pick what you’re buying for a better answer:` : 'Type a store, or pick what you’re buying:'}</p>
-          <div className="chips" role="group" aria-label="Kind of purchase">
+          <ScrollCue className="chips" role="group" aria-label="Kind of purchase">
             {CATEGORY_IDS.map((k) => (
               <button key={k} className="pill" aria-pressed={cat === k} onClick={() => setChosen(k)}>
                 {CATEGORY_LABELS[k]}
               </button>
             ))}
-          </div>
+          </ScrollCue>
         </>
       )}
       {best && saved && held.filter((c) => c.rotating?.stale).map((c) => <StaleNotice key={c.id} card={c} />)}
@@ -153,9 +166,15 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
             <div>
               <p className="eyebrow">{unsure ? (saved ? 'Use for everyday spending' : 'Best everyday card') : saved ? 'Use' : 'Best card'}</p>
               <h2>{best.card.name}</h2>
-              <p className="answer-rate">{rateText(best.card, best.rate, programs, mode)}</p>
+              <p className="answer-rate">{rateText(best.card, best.rate, programs, mode)}{onlineOnly(best) && <OnlineOnly />}</p>
               {unsure && <p className="note"><b>No bonus known for “{typed}”.</b> This is the card with the best rate on anything else. Pick a kind of purchase above to see a bonus.</p>}
               <p className="note">{best.accepted === false ? `${known!.name} doesn’t take any of your cards’ networks.` : why(best, cat!, brand)}</p>
+              {everyday && everyday.card.id !== best.card.id && (
+                <p className="note">
+                  Counts this quarter’s rotating bonus. Without it, the best everyday card here is <b>{everyday.card.name}</b> at {rateText(everyday.card, everyday.rate, programs, mode)}.
+                </p>
+              )}
+              {onlineOnly(best) && <p className="note">This rate applies to online orders only. In a store it earns the everyday rate.</p>}
               {rest[0] && rest[0].cents === best.cents && rest[0].accepted !== false && <p className="note">{rest[0].card.name} earns the same here.</p>}
             </div>
           </div>
@@ -165,7 +184,7 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
                 <li key={p.card.id}>
                   <Mini card={p.card} />
                   <span>
-                    <b>{p.card.name}</b> {rateText(p.card, p.rate, programs, mode)}
+                    <b>{p.card.name}</b> {rateText(p.card, p.rate, programs, mode)}{onlineOnly(p) && <OnlineOnly />}
                     <small>{p.accepted === false ? `${known!.name} doesn’t take ${NETWORK_NAMES[p.card.network!]}.` : why(p, cat!, brand)}</small>
                   </span>
                 </li>

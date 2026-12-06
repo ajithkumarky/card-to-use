@@ -1,4 +1,4 @@
-import { BRANDS } from '../../core/categories';
+import { BRANDS, BRAND_ACCEPTS } from '../../core/categories';
 import { programs } from '../../core/catalog';
 import { rotatingBonus, type Plan } from '../../core/recommend';
 import { type Card, type CategoryId, type PointMode } from '../../core/types';
@@ -85,6 +85,12 @@ export function PlanView({ plan, held, mode, versus, onRotating }: { plan: Plan;
                     </span>
                   </div>
                 ))}
+                {!p.segments.length && (
+                  <span className="note">
+                    None of your cards works here{p.brand && BRAND_ACCEPTS[p.brand] ? `: ${BRANDS[p.brand].name} takes only ${BRAND_ACCEPTS[p.brand]!.map((n) => (n === 'visa' ? 'Visa' : n)).join(', ')} cards` : ''}.
+                    These purchases earn nothing in the plan. Bring a card that is taken there.
+                  </span>
+                )}
                 {p.runnerUp && (
                   <span className="note">
                     Next best: {p.runnerUp.card.name}, {rateText(p.runnerUp.card, p.runnerUp.rate, programs, mode)}

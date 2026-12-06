@@ -1,5 +1,5 @@
 import type { Choices } from '../core/choices';
-import { CATEGORY_IDS, PROGRAM_IDS, type Card, type CategoryId, type PointMode, type ProgramId } from '../core/types';
+import { CATEGORY_IDS, PROGRAM_IDS, type Card, type CategoryId, type Network, type PointMode, type ProgramId } from '../core/types';
 
 /**
  * What the app remembers in this browser between visits: the cards you hold, cards you added yourself,
@@ -23,6 +23,7 @@ const POINTS_KEY = 'card-to-use:points';
 
 const asMode = (v: unknown): PointMode => (v === 'cash' || v === 'both' ? v : 'best');
 
+const NETWORKS: Network[] = ['visa', 'mastercard', 'amex', 'discover'];
 const isCategory = (c: unknown): c is CategoryId => CATEGORY_IDS.includes(c as CategoryId);
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -49,6 +50,7 @@ function asCustomCard(c: unknown): Card | null {
     rates,
     color: typeof c.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(c.color) ? c.color : '#5b6b7f',
     aliases: Array.isArray(c.aliases) ? c.aliases.filter((a): a is string => str(a)) : [],
+    ...(NETWORKS.includes(c.network as Network) ? { network: c.network as Network } : {}),
     custom: true,
   };
 }

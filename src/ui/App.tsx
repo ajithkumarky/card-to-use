@@ -16,6 +16,7 @@ import { readFile } from './readFile';
 import { FileList } from './fileList';
 import { countVisit, track } from './usage';
 import { Feedback } from './feedback';
+import { ScrollCue } from './scrollCue';
 import { SAMPLE_HELD, sampleTable } from './sample';
 import { CardPicker, ColumnsView, Mini, MerchantsView, PlanView, RatesChecked, StackNote, ThisQuarter, WalletView } from './views';
 import { fullName } from './format';
@@ -206,6 +207,9 @@ export function App() {
     if (!touched) setHeld(SAMPLE_HELD);
   }
 
+  // A card made inside a picker is only added to the catalog; the picker keeps it ticked and saves it with the rest.
+  const addCustom = (c: Card) => setCustom((x) => [...x, c]);
+
   const changeHeld = (ids: string[]) => {
     track({ event: 'cards_saved' });
     setHeld(ids);
@@ -224,6 +228,8 @@ export function App() {
   const datedTimes = transactions.map((t) => t.date?.getTime()).filter((t): t is number => t !== undefined);
   const spanDays = datedTimes.length > 1 ? (Math.max(...datedTimes) - Math.min(...datedTimes)) / 864e5 + 1 : 0;
   const fewPurchases = transactions.length > 0 && (transactions.length < 30 || (!undated && spanDays < 28));
+  // Purchases whose card couldn't be matched count at 1% in "rewards now", which makes the gain look bigger than it is.
+  const unmatched = plan.baselineKind === 'actual' ? Math.round((1 - plan.matchedShare) * 100) : 0;
   const looksHigh = plan.yearlySpend > 500000 || (plan.yearlySpend > 0 && plan.total / plan.yearlySpend > 0.08);
   const loaded = source !== 'none';
   // Loading a statement from Home moves to the Check my statement page, where the plan shows.
@@ -237,7 +243,7 @@ export function App() {
   else if (heldCards.length)
     headline =
       gain >= 1
-        ? `${fewPurchases ? 'Early estimate: about' : 'Earn about'} ${usd(gain)} more a year by switching cards per category`
+        ? `${fewPurchases ? 'Early estimate: about' : unmatched > 0 ? 'Earn up to about' : 'Earn about'} ${usd(gain)} more a year by switching cards per category`
         : plan.baselineKind === 'actual'
           ? 'You already use the right card for each category'
           : heldCards.length === 1
@@ -351,7 +357,7 @@ export function App() {
                 </p>
               </>
             ) : (
-              <CardPicker cards={allCards} held={held} doneLabel="Save my cards" onDone={(ids) => { changeHeld(ids); setChangingCards(false); }} />
+              <CardPicker cards={allCards} held={held} doneLabel="Save my cards" onCustom={addCustom} onDone={(ids) => { changeHeld(ids); setChangingCards(false); }} />
             )}
             <StackNote />
           </div>
@@ -366,6 +372,9 @@ export function App() {
       <>
         {topnav}
         <Landing
+          held={changingCards ? undefined : heldCards}
+          mode={mode}
+          overrides={overrides}
           typed={!!store.trim()}
           onExample={setStore}
           search={
@@ -379,7 +388,7 @@ export function App() {
                 overrides={overrides}
                 merchant={store}
                 onMerchant={setStore}
-                picker={<CardPicker cards={allCards} held={held} doneLabel="Save my cards" onDone={(ids) => { changeHeld(ids); setChangingCards(false); }} />}
+                picker={<CardPicker cards={allCards} held={held} doneLabel="Save my cards" onCustom={addCustom} onDone={(ids) => { changeHeld(ids); setChangingCards(false); }} />}
               />
               <RatesChecked />
               {heldCards.length > 0 && !changingCards && (
@@ -418,11 +427,15 @@ export function App() {
                   {plan.baselineKind === 'actual'
                     ? ' “Now” is what the card used for each purchase earned'
                     : ` Your file has no card column, so “now” assumes everything goes on ${single}`}
-                  {plan.baselineKind === 'actual' && plan.matchedShare < 1 &&
-                    ` (${Math.round(plan.matchedShare * 100)}% of purchases matched one of your cards; the rest count at 1%; match them on File columns)`}
                   .
-                  {top && ` Your biggest earner is ${top.brand ? BRANDS[top.brand].name : CATEGORY_LABELS[top.category].toLowerCase()} on ${top.segments[0].card.name}.`}
+                  {top?.segments[0] && ` Your biggest earner is ${top.brand ? BRANDS[top.brand].name : CATEGORY_LABELS[top.category].toLowerCase()} on ${top.segments[0].card.name}.`}
                 </p>
+                {unmatched > 0 && (
+                  <p className="flag" role="status" id="unmatched-flag">
+                    <b>⚠ {unmatched}% of purchases couldn’t be matched to a card.</b> They count at 1% in “rewards now”, so the gain above is likely overstated.{' '}
+                    <button className="linkish" onClick={() => setTab('columns')}>Match them on File columns</button> for an accurate baseline.
+                  </p>
+                )}
                 {fewPurchases && (
                   <p className="flag" role="status">
                     <b>⚠ Rough estimate.</b> This is only {transactions.length} purchase{transactions.length === 1 ? '' : 's'}
@@ -583,7 +596,7 @@ export function App() {
       </header>
 
       {loaded && !guiding && !asking && <nav className="tabs" aria-label="Sections">
-        <div className="wrap" role="tablist" aria-label="Results">
+        <ScrollCue className="wrap" role="tablist" aria-label="Results">
           {tabs.map(([id, label], i) => (
             <button
               key={id}
@@ -608,7 +621,7 @@ export function App() {
               {label}
             </button>
           ))}
-        </div>
+        </ScrollCue>
       </nav>}
 
       <main className="band">
@@ -619,6 +632,7 @@ export function App() {
               held={heldCards}
               editing={editingCards}
               onEdit={() => setEditingCards(true)}
+              onCustom={addCustom}
               onFile={() => input.current?.click()}
               onDone={(ids) => {
                 const first = !held.length;
@@ -633,7 +647,7 @@ export function App() {
             (guiding ? (
               <ColumnGuide key={current?.id} file={file} cols={cols} onCols={setCols} onNegative={setNegative} onDone={() => setGuiding(statements.some((s) => s.id !== current?.id && missingColumns(s.cols).length > 0))} fileName={statements.length > 1 ? current?.name : undefined} />
             ) : asking && !missing.length ? (
-              <CardPicker cards={allCards} held={held} onDone={(ids) => { changeHeld(ids); setAsking(false); }} />
+              <CardPicker cards={allCards} held={held} onCustom={addCustom} onDone={(ids) => { changeHeld(ids); setAsking(false); }} />
             ) : missing.length ? (
               <div>
                 <p>Recommendations need the merchant and amount columns.</p>
@@ -711,9 +725,10 @@ function Start(props: {
   editing: boolean;
   onEdit: () => void;
   onDone: (ids: string[]) => void;
+  onCustom: (c: Card) => void;
   onFile: () => void;
 }) {
-  const { cards, held, editing, onEdit, onDone, onFile } = props;
+  const { cards, held, editing, onEdit, onDone, onCustom, onFile } = props;
   if (editing)
     return (
       <div id="picker">
@@ -721,7 +736,8 @@ function Start(props: {
         cards={cards}
         held={held.map((c) => c.id)}
         doneLabel="Save my cards"
-        intro="Tick every card you have. They’re remembered in this browser only, so you only do this once."
+        intro="Tick every card you have. They’re remembered in this browser only, so you only do this once. Not listed? Add your own card below."
+        onCustom={onCustom}
         onDone={onDone}
       />
       </div>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { type Card } from '../../core/types';
 import { fullName } from '../format';
 import { Mini, byIssuer } from './shared';
+import { CustomCardForm } from '../customCard';
 
 interface PickerProps {
   cards: Card[];
@@ -9,6 +10,8 @@ interface PickerProps {
   onDone: (ids: string[]) => void;
   doneLabel?: string;
   intro?: string;
+  /** Saves a card made on the spot; the picker then counts it as picked. Without it, the add-your-own prompts are left out. */
+  onCustom?: (c: Card) => void;
 }
 
 /** Widely held cards, offered as one-tap picks before any searching. */
@@ -18,9 +21,11 @@ const POPULAR = [
   'discover-it', 'wells-fargo-active-cash', 'usbank-cash-plus',
 ];
 
-export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommendations', intro }: PickerProps) {
+export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommendations', intro, onCustom }: PickerProps) {
   const [picked, setPicked] = useState<string[]>(held);
   const [query, setQuery] = useState('');
+  // The name typed when the person chose to add a card of their own, or '' for a blank form; null while the form is closed.
+  const [adding, setAdding] = useState<string | null>(null);
   const q = query.trim().toLowerCase();
   const shown = q ? cards.filter((c) => [fullName(c).toLowerCase(), ...c.aliases].some((a) => a.includes(q))) : cards;
   const toggle = (id: string, on: boolean) => setPicked((p) => (on ? (p.includes(id) ? p : [...p, id]) : p.filter((x) => x !== id)));
@@ -36,7 +41,7 @@ export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommend
   return (
     <section className="form picker">
       <h3>Which cards do you hold?</h3>
-      <p className="note">{intro ?? 'Search for each card you have, or tap a popular one. Cards that aren’t listed can be added on My cards.'}</p>
+      <p className="note">{intro ?? `Search for each card you have, or tap a popular one.${onCustom ? ' Not listed? Add your own card below.' : ''}`}</p>
       <label className="find big">
         Find a card
         <input type="search" autoComplete="off" value={query} placeholder="Search cards, e.g. Sapphire" onChange={(e) => setQuery(e.target.value)} />
@@ -53,7 +58,14 @@ export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommend
       {q ? (
         <>
           <div className="checks">{shown.map((c) => box(c, true))}</div>
-          {!shown.length && <p className="note">No listed card matches “{query}”.</p>}
+          {!shown.length && (
+            <p className="note">
+              No listed card matches “{query}”.{' '}
+              {onCustom && adding === null && (
+                <button type="button" className="btn ghost" id="add-typed" onClick={() => setAdding(query.trim())}>+ Add “{query.trim()}” as a custom card</button>
+              )}
+            </p>
+          )}
         </>
       ) : (
         <>
@@ -82,6 +94,19 @@ export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommend
             );
           })}
         </>
+      )}
+      {onCustom && adding === null && !!shown.length && (
+        <p className="note">
+          Can’t find yours? <button type="button" className="linkish" onClick={() => setAdding('')}>Add a card that isn’t listed</button>
+        </p>
+      )}
+      {onCustom && adding !== null && (
+        <CustomCardForm
+          count={cards.filter((c) => c.custom).length}
+          initialName={adding}
+          onCancel={() => setAdding(null)}
+          onSave={(c) => { onCustom(c); setPicked((p) => [...p, c.id]); setQuery(''); setAdding(null); }}
+        />
       )}
       <div className="picker-done">
         <button className="btn" disabled={!picked.length} aria-describedby={picked.length ? undefined : 'pick-hint'} onClick={() => onDone(picked)}>
