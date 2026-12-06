@@ -111,7 +111,17 @@ tr.is-yours td{background:color-mix(in srgb,var(--primary) 8%,var(--bg))}
   .picks{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:16px;margin:10px -16px;padding:2px 16px;scrollbar-width:none}
   .picks::-webkit-scrollbar{display:none}
   .pick{flex:0 0 70%;scroll-snap-align:start}
-  table.collapsible:not(.open) tbody tr:nth-child(n+6){display:none}
+  table.collapsible:not(.open) tbody tr.extra{display:none}
   .more{display:block}
   h2{font-size:20px;margin-top:24px}
 }
+
+.tbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 10px}
+.fchips button{min-height:36px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.fchips button[aria-pressed="true"]{background:color-mix(in srgb,var(--primary) 12%,var(--bg));border-color:var(--primary);font-weight:600}
+.fchips button[aria-pressed="true"]::before{content:"\2713\00a0"}
+.fchips button:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.nomatch{padding:10px 0}
+/* Wide screens: the side rail already names your best card, so the box above the picks would say the same thing twice. */
+@media(min-width:900px){.guide.has-rail .mine{display:none}}

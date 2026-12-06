@@ -162,7 +162,13 @@ export function buildCheatSheet(input: {
       const label = brand ? BRANDS[brand].name : cleanName(g.name);
       return { label, pick: rankForPurchase(held, cat, brand, programs, mode)[0], spend: g.spend * yearly };
     });
-  const categories = CHEAT_CATEGORIES.map((cat): CheatRow => ({ label: CHEAT_LABELS[cat] ?? cat, pick: rankForPurchase(held, cat, undefined, programs, mode)[0] }));
+  const categories = CHEAT_CATEGORIES.flatMap((cat): CheatRow[] => {
+    const row: CheatRow = { label: CHEAT_LABELS[cat] ?? cat, pick: rankForPurchase(held, cat, undefined, programs, mode)[0] };
+    if (cat !== 'wholesale' || row.pick.card.network === 'visa') return [row];
+    // US Costco warehouses take Visa only, so when the best warehouse card isn't a Visa, say which card to hand over there.
+    const visa = rankForPurchase(held, cat, undefined, programs, mode, ['visa']).find((p) => p.accepted !== false);
+    return visa ? [row, { label: 'Costco in store (Visa only)', pick: visa }] : [row];
+  });
   return { merchants, categories };
 }
 

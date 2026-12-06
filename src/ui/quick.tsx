@@ -7,7 +7,6 @@ import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, t
 import { rateText, usd } from './format';
 import { PointsToggle } from './pointsToggle';
 import { CardArt, Mini, OnlineOnly } from './views';
-import { ScrollCue } from './scrollCue';
 import { StaleNotice } from './rotatingNotice';
 import { track } from './usage';
 import { CATEGORY_SLUGS } from '../seo/pages';
@@ -41,6 +40,23 @@ function why(p: PurchasePick, cat: CategoryId, brand?: BrandId): string {
     default:
       return 'Its everyday rate; no bonus here.';
   }
+}
+
+/** Kinds of purchase as pills that wrap. On a phone only the first eight show, with the rest one tap away, instead of a strip that clips at the edge. */
+function CatChips({ cat, onPick }: { cat: CategoryId | null; onPick: (k: CategoryId) => void }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`chips cat-wrap${open ? ' open' : ''}`} role="group" aria-label="Kind of purchase">
+      {CATEGORY_IDS.map((k) => (
+        <button key={k} className="pill" aria-pressed={cat === k} onClick={() => onPick(k)}>
+          {CATEGORY_LABELS[k]}
+        </button>
+      ))}
+      <button type="button" className="pill more-cats" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? 'Fewer' : 'More categories'}
+      </button>
+    </div>
+  );
 }
 
 interface QuickProps {
@@ -137,25 +153,13 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
           </div>
           {known && !chosen && known.note && <p className="matched-note">{known.note}</p>}
           {changing && (
-            <ScrollCue className="chips" role="group" aria-label="Kind of purchase">
-              {CATEGORY_IDS.map((k) => (
-                <button key={k} className="pill" aria-pressed={cat === k} onClick={() => { setChosen(k); setChanging(false); }}>
-                  {CATEGORY_LABELS[k]}
-                </button>
-              ))}
-            </ScrollCue>
+            <CatChips cat={cat} onPick={(k) => { setChosen(k); setChanging(false); }} />
           )}
         </div>
       ) : (
         <>
           <p className="note">{unsure ? `I don’t know “${typed}”. Pick what you’re buying for a better answer:` : 'Type a store, or pick what you’re buying:'}</p>
-          <ScrollCue className="chips" role="group" aria-label="Kind of purchase">
-            {CATEGORY_IDS.map((k) => (
-              <button key={k} className="pill" aria-pressed={cat === k} onClick={() => setChosen(k)}>
-                {CATEGORY_LABELS[k]}
-              </button>
-            ))}
-          </ScrollCue>
+          <CatChips cat={cat} onPick={setChosen} />
         </>
       )}
       {best && saved && held.filter((c) => c.rotating?.stale).map((c) => <StaleNotice key={c.id} card={c} />)}

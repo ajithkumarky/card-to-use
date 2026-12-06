@@ -503,3 +503,19 @@ button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;
 .lb-compact .split .lb-search{max-width:none}
 .rail-wallet{margin-top:0}
 }
+
+/* Home: the answer is the loudest thing. The "counts as" strip is a quiet label, and the winning card gets the accent border. */
+.matched{border:1px solid var(--line);background:var(--band)}
+.answer-card{background:var(--bg);border:2px solid var(--primary);box-shadow:0 8px 24px -14px rgba(15,23,42,.45)}
+.answer.unsure .answer-card{border-color:var(--line);box-shadow:none}
+/* Category pills wrap instead of scrolling sideways; on phones only the first eight show until "More categories". */
+.lb-search .cat-wrap{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0;-webkit-mask-image:none;mask-image:none}
+.lb-search .cat-wrap .pill{flex:none}
+.more-cats{display:none;color:var(--primary);font-weight:600}
+@media(max-width:700px){
+.more-cats{display:inline-flex;align-items:center}
+.cat-wrap:not(.open) .pill:not(.more-cats):nth-child(n+9){display:none}
+}
+.apr{margin:6px 0 10px;font-size:14px}
+.apr summary{cursor:pointer;color:var(--primary);font-weight:600;min-height:32px;display:flex;align-items:center;width:max-content}
+.apr .note{margin:4px 0 0}

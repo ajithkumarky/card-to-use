@@ -1,14 +1,23 @@
-// The point-value choice on the guide pages: best value (default), cash-out value or both. It re-ranks the table and swaps the
-// summary in the browser, so the pages stay static. The choice is kept in localStorage under the same key the app uses
-// (no cookies). Loaded as a file because the CSP allows no inline scripts.
+// Controls on the /best/ guide pages: the value choice (points value or cash back) and the quick filters (hide business cards, no annual fee,
+// my cards). They re-rank and narrow the table and swap the summary in the browser, so the pages stay static: the HTML as sent already has
+// the full ranking. The value choice is kept in localStorage under the same key the app uses (no cookies); the filters last for the visit.
+// Loaded as a file because the CSP allows no inline scripts.
 (function () {
   var KEY = 'card-to-use:points';
-  var MODES = ['best', 'cash', 'both'];
   var mode = 'best';
   try {
     var saved = window.localStorage.getItem(KEY);
-    if (MODES.indexOf(saved) >= 0) mode = saved;
+    // The app also has a "both" choice; here it reads as points value, which already shows the cash figure underneath.
+    if (saved === 'cash') mode = 'cash';
   } catch (e) { /* storage blocked: the default applies */ }
+
+  var held = [];
+  try {
+    var m = JSON.parse(window.localStorage.getItem('card-to-use:v1') || 'null');
+    if (m && Array.isArray(m.held)) held = m.held.filter(function (id) { return typeof id === 'string'; });
+  } catch (e) { /* no saved cards */ }
+
+  var filters = { biz: false, nofee: false, mine: false };
 
   function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
 
@@ -16,8 +25,11 @@
     each('[data-pm]', function (el) {
       el.hidden = el.getAttribute('data-pm').split(' ').indexOf(mode) < 0;
     });
-    each('[data-pts-toggle] button', function (b) {
+    each('[data-pts-toggle] button[data-pts]', function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-pts') === mode));
+    });
+    each('[data-filters] button[data-f]', function (b) {
+      b.setAttribute('aria-pressed', String(!!filters[b.getAttribute('data-f')]));
     });
     each('table[data-top]', function (table) {
       var top = Number(table.getAttribute('data-top'));
@@ -25,18 +37,30 @@
       var body = table.tBodies[0];
       var rows = Array.prototype.slice.call(body.rows);
       rows.sort(function (a, b) { return Number(a.getAttribute(key)) - Number(b.getAttribute(key)); });
-      rows.forEach(function (row, i) {
+      var shown = 0;
+      rows.forEach(function (row) {
         body.appendChild(row);
-        row.hidden = i >= top;
-        var n = row.querySelector('.n');
-        if (n) n.textContent = (i + 1) + '.';
+        var pass = !(filters.biz && row.getAttribute('data-biz') === '1') &&
+          !(filters.nofee && row.getAttribute('data-fee') !== '0') &&
+          !(filters.mine && held.indexOf(row.getAttribute('data-id')) < 0);
+        var show = pass && shown < top;
+        row.hidden = !show;
+        row.classList.toggle('extra', show && shown >= 5);
+        if (show) {
+          shown++;
+          var n = row.querySelector('.n');
+          if (n) n.textContent = shown + '.';
+        }
         var cell = row.querySelector('td[data-vb]');
         var v = cell.querySelector('.v');
         var c = cell.querySelector('.c');
         v.textContent = mode === 'cash' ? cell.getAttribute('data-vc') : cell.getAttribute('data-vb');
         if (c) c.hidden = mode === 'cash';
-        cell.classList.toggle('both', mode === 'both');
       });
+      var none = document.querySelector('.nomatch');
+      if (none) none.hidden = shown > 0;
+      var more = document.querySelector('button.more');
+      if (more) more.hidden = shown <= 5;
     });
   }
 
@@ -57,6 +81,22 @@
         apply();
       });
     });
-    if (mode !== 'best') apply();
+    each('[data-filters]', function (box) {
+      box.hidden = false;
+      // Consumer store guides start with business cards hidden, so a 1x business card doesn't push a consumer card off the list.
+      if (box.getAttribute('data-biz-default') === '1') filters.biz = true;
+      var mineBtn = box.querySelector('button[data-f="mine"]');
+      var ids = [];
+      each('table[data-top] tr[data-id]', function (r) { ids.push(r.getAttribute('data-id')); });
+      if (mineBtn && held.some(function (id) { return ids.indexOf(id) >= 0; })) mineBtn.hidden = false;
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('button[data-f]');
+        if (!b) return;
+        var f = b.getAttribute('data-f');
+        filters[f] = !filters[f];
+        apply();
+      });
+    });
+    apply();
   });
 })();

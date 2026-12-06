@@ -348,7 +348,7 @@ export function App() {
         {topnav}
         <main className="band">
           <div className="wrap">
-            <h1>My cards</h1>
+            <h1>My cards{heldCards.length && !changingCards ? ` (${heldCards.length})` : ''}</h1>
             {heldCards.length && !changingCards ? (
               <>
                 <ThisQuarter held={heldCards} />
