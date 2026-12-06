@@ -85,7 +85,7 @@ test.describe('Statement upload', () => {
   for (const file of ['statement.csv', 'statement.xlsx']) {
     test(`reads ${file} and shows the plan (nothing is uploaded)`, async ({ page }) => {
       const uploads: string[] = [];
-      page.on('request', (r) => { if (r.method() === 'POST' && !/\/api\/(event|feedback)/.test(r.url())) uploads.push(r.url()); });
+      page.on('request', (r) => { if (r.method() === 'POST' && !/\/api\/(event|feedback)|\/cdn-cgi\/rum/.test(r.url())) uploads.push(r.url()); });
 
       await page.goto('/');
       await page.locator('input[type=file]').setInputFiles(fixture(file));
