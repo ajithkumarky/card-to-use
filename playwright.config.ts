@@ -21,6 +21,9 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL,
+    // Cloudflare's bot protection challenges GitHub's datacenter IPs. If E2E_BYPASS_TOKEN is set, send it as a header
+    // that a Cloudflare WAF custom rule (action: Skip) can match, so the scheduled run isn't blocked.
+    extraHTTPHeaders: process.env.E2E_BYPASS_TOKEN ? { 'x-e2e-bypass': process.env.E2E_BYPASS_TOKEN } : {},
     trace: 'retain-on-failure',
     // Lets a sandbox with a preinstalled Chromium run the suite; normally unset.
     launchOptions: process.env.E2E_CHROMIUM_PATH ? { executablePath: process.env.E2E_CHROMIUM_PATH } : {},
