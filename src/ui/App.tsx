@@ -213,7 +213,7 @@ export function App() {
   const showNumbers = loaded && !guiding && !missing.length && !asking && heldCards.length > 0;
 
   let headline = 'Add the cards you hold to see where each one fits';
-  if (!loaded) headline = 'Get a yearly card plan from any bank statement';
+  if (!loaded) headline = 'Find the best card for everything you buy';
   else if (guiding || missing.length) headline = 'A few questions about your file';
   else if (asking) headline = 'Which cards do you hold?';
   else if (heldCards.length)
@@ -433,7 +433,7 @@ export function App() {
               </>
             )}
             {!loaded && heldCards.length > 0 && (
-              <p className="lede">Welcome back. Add a new transaction export to see where to use each of your cards.</p>
+              <p className="lede">Welcome back. Add a recent statement from any bank or card to see which of your cards to use where, and what you’d earn in a year.</p>
             )}
             {!loaded && !heldCards.length && (
               <>
