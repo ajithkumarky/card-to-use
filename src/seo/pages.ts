@@ -359,9 +359,22 @@ function cardPage(card: Card): Page {
   const topSection = (cats: CategoryId[], attrs: string) => (cats.length ? `<div${attrs}><h2>Where it’s a top-3 card</h2>${topLinks(cats)}</div>` : '');
   const topDiffers = best.join() !== bestCash.join() && !isCash;
   const name = cardName(card);
+  // Details that are unique to this card, so each page says something the others don't.
+  const bestRow = CATEGORY_IDS.map((cat) => ({ cat, p: rankCategory(cat).find((r) => r.card.id === card.id) })).filter((x): x is { cat: CategoryId; p: Ranked } => !!x.p).sort((a, b) => b.p.cents - a.p.cents)[0];
+  const flatCents = 2;
+  const feeText = (() => {
+    if (!card.annualFee) return `The ${esc(name)} has no annual fee, so there is no minimum spend to make it worth keeping.`;
+    const gain = bestRow ? bestRow.p.cents - flatCents : 0;
+    if (!bestRow || gain <= 0) return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. At its rewards rates it does not beat a flat 2% card on rewards alone, so its value comes from perks and credits rather than everyday earning.`;
+    const need = Math.ceil((card.annualFee / (gain / 100)) / 100) * 100;
+    return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat 2% card, you would need to spend about ${money(need)} a year on ${esc(CATEGORY_PHRASE[bestRow.cat])} (its best category, worth about ${bestRow.p.cents.toFixed(1)}¢ per dollar) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
+  })();
+  const sameIssuer = libraryCards.filter((c) => c.issuer === card.issuer && c.id !== card.id).slice(0, 6);
+  const feeSection = `<h2>Is the annual fee worth it?</h2>\n<p>${feeText}</p>`;
+  const alsoSection = sameIssuer.length ? `<h2>Other ${esc(card.issuer)} cards</h2><p class="links">${sameIssuer.map((c) => `<a href="/cards/${c.id}">${esc(c.name)}</a>`).join('')}</p>` : '';
   return {
     path: `/cards/${card.id}`,
-    title: `${name}: rewards rates, caps and annual fee (${AS_OF})`,
+    title: `${name}: annual fee, rewards rates and caps (${AS_OF})`,
     description: `${name} earns ${lines.length > 1 ? 'bonus rewards on ' + Object.keys(card.rates).slice(0, 3).map((c) => CATEGORY_PHRASE[c as CategoryId]).join(', ') : `${unit(card.base)} on everything`}. Annual fee ${card.annualFee ? money(card.annualFee) : 'none'}. See where it beats other cards.`,
     crumbs: [['All cards', '/cards/'], [name, `/cards/${card.id}`]],
     points: topDiffers,
@@ -372,9 +385,11 @@ function cardPage(card: Card): Page {
 <h2>What it earns</h2>
 <ul class="rates">${lines.join('')}</ul>
 ${card.notes ? `<p class="callout">${esc(card.notes)}</p>` : ''}
+${feeSection}
 ${officialSite(card) ? `<p class="official"><a href="${officialSite(card)}" rel="noopener nofollow" target="_blank">Check current rates, fees and offers on ${esc(card.issuer)}’s site ↗</a><br><small>TapRight isn’t affiliated with ${esc(card.issuer)} and earns nothing from this link.</small></p>` : ''}
 ${card.bonus ? `<p>Welcome offer seen ${monthYear(card.bonus.asOf)}: ${card.bonus.unit === 'match' ? 'cash back matched at the end of the first year' : card.bonus.unit === 'dollars' ? `${money(card.bonus.amount)}` : `${card.bonus.amount.toLocaleString('en-US')} bonus ${MILES.has(card.program) ? 'miles' : 'points'}`}${card.bonus.spend ? ` after ${money(card.bonus.spend)} in purchases in ${card.bonus.months} months` : ''}. Offers change often; check the issuer.</p>` : ''}
 ${topDiffers ? POINTS_TOGGLE : ''}${topDiffers ? `${topSection(best, ' data-pm="best both"')}${topSection(bestCash, ' data-pm="cash" hidden')}${bestCash.length ? '' : '<p class="note" data-pm="cash" hidden>Valued as cash, this card isn’t a top-3 pick in any category.</p>'}` : topSection(best, '')}
+${alsoSection}
 ${cta('See if it fits your spending')}`,
   };
 }
