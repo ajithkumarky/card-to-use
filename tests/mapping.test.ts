@@ -71,3 +71,10 @@ describe('unmatched labels', () => {
     expect(unmatchedLabels([t('5678')], w, { '5678': 'chase-sapphire-preferred' })).toEqual([]);
   });
 });
+
+describe('names that collide with Object.prototype', () => {
+  it('categorizes a merchant called "constructor" instead of throwing', () => {
+    expect(categorize('CONSTRUCTOR', '')).toBe('other');
+    expect(categorize('constructor', '', {})).toBe('other');
+  });
+});

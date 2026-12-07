@@ -883,3 +883,6 @@ label.find.big{margin:0}
 .shortcut-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
 .shortcut-url{font-size:12.5px;word-break:break-all;color:var(--ink)}
 @media(max-width:760px){.transfer-body{grid-template-columns:1fr}}
+/* Ghost buttons print the fill colour as text; on the dark card surface that is 4.3:1, so lighten it to pass AA. */
+:root[data-theme="dark"] .btn.ghost{color:color-mix(in srgb,var(--primary) 78%,#fff)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.ghost{color:color-mix(in srgb,var(--primary) 78%,#fff)}}

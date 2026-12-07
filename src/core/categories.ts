@@ -167,7 +167,8 @@ export function categorize(
   overrides: Record<string, CategoryId> = {},
 ): CategoryId {
   const key = merchantKey(description);
-  if (overrides[key]) return overrides[key];
+  // Own keys only: a merchant called "constructor" must not pick up Object.prototype members.
+  if (Object.prototype.hasOwnProperty.call(overrides, key) && overrides[key]) return overrides[key];
   const raw = description.toLowerCase();
   // Try the line as written, then without processor prefixes and city/state suffixes.
   for (const d of new Set([raw, cleanDescriptor(description)])) {
