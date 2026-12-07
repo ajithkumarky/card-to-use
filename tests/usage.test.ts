@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { classifyEntry } from '../src/ui/usage';
 import {
   COUNTS_QUERIES,
   FEEDBACK_DAILY,
@@ -107,6 +108,12 @@ describe('usage events', () => {
   it('accepts only listed events and details', () => {
     expect(parseBatch({ counts: { 'tab:wallet': 2, 'upload:': 1, upload: 1 } })).toEqual({ 'tab:wallet': 2, 'upload:': 1 });
     expect(parseBatch({ counts: { 'visit:new': 1, 'open:use': 1 } })).toEqual({ 'visit:new': 1, 'open:use': 1 });
+    expect(parseBatch({ counts: { 'visit:new': 1, 'device:phone': 1, 'entry:guide': 1, 'tab:verdict': 1, 'open:privacy': 1, 'mode:cash': 1, 'lookup_kind:unknown': 2, 'cheat:image': 1, 'reminders:': 1, 'credit_tick:': 3, 'custom_card:': 1 } })).toEqual({
+      'visit:new': 1, 'device:phone': 1, 'entry:guide': 1, 'tab:verdict': 1, 'open:privacy': 1, 'mode:cash': 1, 'lookup_kind:unknown': 2, 'cheat:image': 1, 'reminders:': 1, 'credit_tick:': 3, 'custom_card:': 1,
+    });
+    expect(parseBatch({ counts: { 'device:phone': 1, 'device:desktop': 1 } })).toBeNull();
+    expect(parseBatch({ counts: { 'entry:direct': 2 } })).toBeNull();
+    expect(parseBatch({ counts: { 'lookup_kind:Costco': 1 } })).toBeNull();
     expect(parseBatch({ counts: { 'visit:new': 3 } })).toBeNull();
     expect(parseBatch({ counts: { 'visit:new': 1, 'visit:return': 1 } })).toBeNull();
     expect(parseBatch({ counts: { 'visit:someone@example.com': 1 } })).toBeNull();
@@ -149,6 +156,16 @@ describe('usage events', () => {
     const rl = limiter(3);
     for (let i = 0; i < 6; i++) await recordEvents(post('/api/event', ok), usage, rl);
     expect(points).toHaveLength(3);
+  });
+  it('classifies entry referrers into coarse buckets without keeping URLs', () => {
+    expect(classifyEntry('', 'https://cards.kidiyoor.com')).toBe('direct');
+    expect(classifyEntry('https://cards.kidiyoor.com/', 'https://cards.kidiyoor.com')).toBe('direct');
+    expect(classifyEntry('https://cards.kidiyoor.com/best/costco', 'https://cards.kidiyoor.com')).toBe('guide');
+    expect(classifyEntry('https://cards.kidiyoor.com/cards/amex-gold', 'https://cards.kidiyoor.com')).toBe('guide');
+    expect(classifyEntry('https://cards.kidiyoor.com/rotating-categories', 'https://cards.kidiyoor.com')).toBe('guide');
+    expect(classifyEntry('https://www.google.com/search?q=best+card+for+costco', 'https://cards.kidiyoor.com')).toBe('search');
+    expect(classifyEntry('https://duckduckgo.com/', 'https://cards.kidiyoor.com')).toBe('search');
+    expect(classifyEntry('https://www.reddit.com/r/CreditCards/', 'https://cards.kidiyoor.com')).toBe('other');
   });
 });
 
@@ -247,8 +264,8 @@ describe('counts query', () => {
 describe('stats page', () => {
   // Stands in for the Access token check (tested in access.test.ts): trusts the headers the way the old code did.
   const trust = async (r: Request) => (r.headers.get('Cf-Access-Jwt-Assertion') ? r.headers.get('Cf-Access-Authenticated-User-Email')?.trim().toLowerCase() ?? null : null);
-  const get = (email: string, jwt = true) =>
-    new Request('https://cards.example/api/stats', { headers: { 'Cf-Access-Authenticated-User-Email': email, ...(jwt ? { 'Cf-Access-Jwt-Assertion': 'x' } : {}) } });
+  const get = (email: string, jwt = true, query = '') =>
+    new Request(`https://cards.example/api/stats${query}`, { headers: { 'Cf-Access-Authenticated-User-Email': email, ...(jwt ? { 'Cf-Access-Jwt-Assertion': 'x' } : {}) } });
 
   it('shows the owner, and only the owner, the counts and the feedback', async () => {
     const { usage, sql } = fakeAnalytics();
@@ -276,6 +293,50 @@ describe('stats page', () => {
       await statsPage(get('owner@example.com'), { sql, kv }, undefined, trust),
     ])
       expect(res.status).toBe(404);
+  });
+
+  it('supports 7d/30d/90d ranges, audience/funnel panels, WoW deltas, and CSV export', async () => {
+    const { usage, sql } = fakeAnalytics();
+    const { kv } = fakeKv();
+    const now = new Date('2026-11-27T12:00:00Z');
+    const priorWeek = new Date('2026-11-18T12:00:00Z');
+    const old60d = new Date('2026-09-20T12:00:00Z');
+
+    await recordEvents(
+      post('/api/event', {
+        counts: {
+          'visit:new': 1, 'device:phone': 1, 'entry:guide': 1,
+          'lookup:': 3, 'lookup_kind:store': 2, 'lookup_kind:unknown': 1,
+          'tab:verdict': 1, 'credit_tick:': 2, 'cheat:image': 1, 'reminders:': 1, 'open:privacy': 1, 'mode:cash': 1,
+        },
+      }),
+      usage, undefined, now,
+    );
+    await recordEvents(post('/api/event', { counts: { 'visit:return': 1, 'device:desktop': 1, 'entry:search': 1 } }), usage, undefined, priorWeek);
+    await recordEvents(post('/api/event', { counts: { 'upload:': 2 } }), usage, undefined, old60d);
+
+    const html30 = await (await statsPage(get('owner@example.com', true, '?days=30'), { sql, kv }, 'owner@example.com', trust, now)).text();
+    expect(html30).toContain('Usage, last 30 days');
+    expect(html30).toContain('Phone (≤640px)');
+    expect(html30).toContain('From /best/ or card guide');
+    expect(html30).toContain('Unknown store (gap)');
+    expect(html30).toContain('Keep or cancel tab views');
+    expect(html30).toContain('Lock-screen PNG saves');
+    expect(html30).toContain('0% vs prior 7d'); // 1 visit last 7d vs 1 prior 7d
+    expect(html30).not.toContain('Uploaded a file'); // 60d old excluded from 30d
+
+    const html90 = await (await statsPage(get('owner@example.com', true, '?days=90'), { sql, kv }, 'owner@example.com', trust, now)).text();
+    expect(html90).toContain('Usage, last 90 days');
+    expect(html90).toContain('Uploaded a file'); // included in 90d!
+
+    const csvRes = await statsPage(get('owner@example.com', true, '?days=90&format=csv'), { sql, kv }, 'owner@example.com', trust, now);
+    expect(csvRes.status).toBe(200);
+    expect(csvRes.headers.get('Content-Type')).toContain('text/csv');
+    expect(csvRes.headers.get('Content-Disposition')).toContain('tapright-usage-90d.csv');
+    const csv = await csvRes.text();
+    expect(csv).toContain('day,event,detail,label,count');
+    expect(csv).toContain('2026-11-27,cheat,image,Cheat sheet: Saved phone image,1');
+    expect(csv).toContain('2026-09-20,upload,,Uploaded a file,2');
   });
 
   it('still opens, with the reason, when the counts can’t be read', async () => {

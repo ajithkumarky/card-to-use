@@ -6,14 +6,37 @@
  * Events are counted here and sent together, at most every few minutes and when the page is hidden or closed,
  * so a visit costs one or two storage writes on the free plan instead of one per click.
  */
+export type EntrySource = 'direct' | 'guide' | 'search' | 'other';
+
 export type UsageEvent =
   | { event: 'visit'; detail: 'new' | 'return' }
-  | { event: 'open'; detail: 'home' | 'plan' | 'use' | 'cards' }
-  | { event: 'tab'; detail: 'plan' | 'suggest' | 'wallet' | 'merchants' | 'columns' }
-  | { event: 'upload' | 'sample' | 'lookup' | 'cards_saved' | 'forget' | 'feedback' };
+  | { event: 'device'; detail: 'phone' | 'desktop' }
+  | { event: 'entry'; detail: EntrySource }
+  | { event: 'open'; detail: 'home' | 'plan' | 'use' | 'cards' | 'privacy' }
+  | { event: 'tab'; detail: 'plan' | 'suggest' | 'wallet' | 'verdict' | 'merchants' | 'columns' }
+  | { event: 'mode'; detail: 'best' | 'cash' }
+  | { event: 'lookup_kind'; detail: 'store' | 'category' | 'unknown' }
+  | { event: 'cheat'; detail: 'tap' | 'image' | 'print' }
+  | { event: 'upload' | 'sample' | 'lookup' | 'reminders' | 'credit_tick' | 'custom_card' | 'cards_saved' | 'forget' | 'feedback' };
 
-const FLUSH_MS = 5 * 60_000;
+const FLUSH_MS = 30_000;
 const MAX_PER_BATCH = 200;
+
+const SEARCH_HOSTS = /(^|\.)(google|bing|duckduckgo|yahoo|ecosia|kagi|perplexity|brave|baidu|yandex)\./i;
+const GUIDE_PATH = /^\/(best|cards|compare|rotating-categories)(\/|$)/;
+
+/** Coarse referrer bucket computed in the browser; URLs and search queries are never sent. */
+export function classifyEntry(referrer: string, origin: string): EntrySource {
+  if (!referrer) return 'direct';
+  try {
+    const u = new URL(referrer);
+    if (origin && u.origin === origin) return GUIDE_PATH.test(u.pathname) ? 'guide' : 'direct';
+    if (SEARCH_HOSTS.test(u.hostname)) return 'search';
+    return 'other';
+  } catch {
+    return 'direct';
+  }
+}
 let pending: Record<string, number> = {};
 let total = 0;
 let timer: number | undefined;
@@ -81,6 +104,9 @@ export function countVisit() {
     const returning = !!last || !!window.localStorage.getItem('card-to-use:v1');
     window.localStorage.setItem(VISIT_KEY, today);
     track({ event: 'visit', detail: returning ? 'return' : 'new' });
+    const isPhone = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 640px)').matches;
+    track({ event: 'device', detail: isPhone ? 'phone' : 'desktop' });
+    track({ event: 'entry', detail: classifyEntry(document.referrer, window.location.origin) });
   } catch {
     // Storage blocked: no visit count, and the app works as usual.
   }

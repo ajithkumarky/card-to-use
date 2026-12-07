@@ -5,6 +5,7 @@ import type { Card, CategoryId, Transaction } from '../core/types';
 import headers from '../../public/_headers?raw';
 import { fullName, usd } from './format';
 import { loadedResources, requestsContaining, startNetLog, useNetLog, watching } from './netlog';
+import { track } from './usage';
 import { shortDate } from './views/shared';
 import { Mini } from './views';
 
@@ -90,6 +91,7 @@ export function CheatExport({ rows, personal }: { rows: CheatRow[]; personal: bo
       a.download = 'tapright-cheat-sheet.png';
       a.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+      track({ event: 'cheat', detail: 'image' });
       setSaved(true);
     }, 'image/png');
   }
@@ -98,7 +100,7 @@ export function CheatExport({ rows, personal }: { rows: CheatRow[]; personal: bo
     <span className="cheat-export">
       <button type="button" className="linkish" onClick={save}>Save image</button>
       {' · '}
-      <button type="button" className="linkish" onClick={() => window.print()}>Print</button>
+      <button type="button" className="linkish" onClick={() => { track({ event: 'cheat', detail: 'print' }); window.print(); }}>Print</button>
       {saved && <span className="cheat-saved" role="status">Saved</span>}
       <canvas ref={canvas} hidden aria-hidden="true" />
     </span>
@@ -119,6 +121,7 @@ export function RemindersBar({ held, feed }: { held: Card[]; feed: RotatingFeed 
     a.download = 'tapright-reminders.ics';
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    track({ event: 'reminders' });
   }
   const next = events[0];
   return (

@@ -17,18 +17,27 @@ import { allowed, sameOrigin, dayOf, type RateLimiter, type UsageDataset } from 
 /** Every event the app may send, with the details each one may carry. Nothing outside this list is stored. */
 export const EVENTS: Record<string, readonly string[]> = {
   visit: ['new', 'return'], // the first page load of the day in this browser (see src/ui/usage.ts)
-  open: ['home', 'plan', 'use', 'cards'], // the app was opened or a top page shown
-  tab: ['plan', 'suggest', 'wallet', 'merchants', 'columns'], // a tab on the spending analysis
+  device: ['phone', 'desktop'], // viewport class on the daily visit (<= 640px vs wider)
+  entry: ['direct', 'guide', 'search', 'other'], // coarse referrer bucket on the daily visit (never URLs)
+  open: ['home', 'plan', 'use', 'cards', 'privacy'], // the app was opened or a top page shown
+  tab: ['plan', 'suggest', 'wallet', 'verdict', 'merchants', 'columns'], // a tab on the spending analysis
+  mode: ['best', 'cash'], // global Points | Cash header toggle switched
   upload: [], // a transaction file was read (its name and contents are not sent)
   sample: [], // sample data was loaded
   lookup: [], // "Which card here?" showed an answer (what was typed is not sent)
+  lookup_kind: ['store', 'category', 'unknown'], // whether a lookup matched a known store, a category pill, or fell back to unknown
+  cheat: ['tap', 'image', 'print'], // Home cheat sheet tile tapped, saved as phone image, or printed
+  reminders: [], // activation reminders (.ics) calendar downloaded
+  credit_tick: [], // an annual-fee credit checkbox was ticked on Keep or cancel
+  custom_card: [], // a custom unlisted card was added
   cards_saved: [], // the person saved their cards (which cards is not sent)
   forget: [], // "Forget me" was used
   feedback: [], // the feedback form was sent
 };
 
-/** Highest count one batch may carry for one event. A visit is always 1. */
+/** Highest count one batch may carry for one event. A visit, device or entry is always 1. */
 const MAX_COUNT = 200;
+const SINGLETON_EVENTS = new Set(['visit', 'device', 'entry']);
 
 /** Returns the batch of counts if every entry is on the list, otherwise null. */
 export function parseBatch(body: unknown): Record<string, number> | null {
@@ -36,19 +45,22 @@ export function parseBatch(body: unknown): Record<string, number> | null {
   const counts = (body as { counts?: unknown }).counts;
   if (!counts || typeof counts !== 'object' || Array.isArray(counts)) return null;
   const entries = Object.entries(counts as Record<string, unknown>);
-  if (!entries.length || entries.length > 20) return null;
+  if (!entries.length || entries.length > 40) return null;
   const out: Record<string, number> = {};
+  const seenSingleton = new Set<string>();
   for (const [key, n] of entries) {
     const i = key.indexOf(':');
     const event = i < 0 ? key : key.slice(0, i);
     const detail = i < 0 ? '' : key.slice(i + 1);
     if (!Object.hasOwn(EVENTS, event) || !Number.isInteger(n) || (n as number) < 1 || (n as number) > MAX_COUNT) return null;
-    if (event === 'visit' && n !== 1) return null;
+    if (SINGLETON_EVENTS.has(event)) {
+      if (n !== 1 || seenSingleton.has(event)) return null;
+      seenSingleton.add(event);
+    }
     const allowed = EVENTS[event];
     if (allowed.length ? !allowed.includes(detail) : detail !== '') return null;
     out[`${event}:${detail}`] = n as number;
   }
-  if (out['visit:new'] && out['visit:return']) return null;
   return out;
 }
 
