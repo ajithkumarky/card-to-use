@@ -48,7 +48,7 @@ export const SOURCES: Record<SourceId, { name: string; cards: string[]; page: st
   discover: { name: 'Discover 5% calendar', cards: ['discover-it'], page: 'https://www.discover.com/credit-cards/cash-back/cashback-calendar.html' },
   'chase-freedom': {
     name: 'Chase Freedom press release',
-    cards: ['chase-freedom-flex'],
+    cards: ['chase-freedom-flex', 'chase-freedom'],
     page: 'https://www.chase.com/personal/credit-cards/education/rewards-benefits/guide-to-chase-freedom-flex-rotating-bonus-categories',
   },
 };

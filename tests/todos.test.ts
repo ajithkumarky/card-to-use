@@ -21,6 +21,12 @@ describe('period to-dos', () => {
     expect(t[0].due).toBe('2026-12-14');
     expect(t[0].key).toBe('chase-freedom-flex:2026-Q4');
   });
+  it('includes the original Chase Freedom with the same activation deadline as Freedom Flex', () => {
+    const f: RotatingFeed = { ...feed, offers: { ...feed.offers, 'chase-freedom': feed.offers['chase-freedom-flex'] } };
+    const t = periodTodos([card('chase-freedom')], f, dec7);
+    expect(t).toHaveLength(1);
+    expect(t[0].due).toBe('2026-12-14');
+  });
   it('skips cards that need nothing, such as Citi Custom Cash and flat cash back', () => {
     expect(periodTodos([card('citi-custom-cash'), card('citi-double-cash')], feed, dec7)).toEqual([]);
   });
