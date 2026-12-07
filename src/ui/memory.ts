@@ -1,5 +1,5 @@
 import type { Choices } from '../core/choices';
-import { CATEGORY_IDS, PROGRAM_IDS, type Card, type CategoryId, type Network, type PointMode, type ProgramId } from '../core/types';
+import { CATEGORY_IDS, PROGRAM_IDS, type Card, type CategoryId, type Network, type PointMode, type ProgramId, type SubTarget } from '../core/types';
 
 /**
  * What the app remembers in this browser between visits: the cards you hold, cards you added yourself,
@@ -15,6 +15,10 @@ export interface Memory {
   /** Merchant keys left out of every total, from the merchant table's Remove button. */
   removed: string[];
   mode: PointMode;
+  /** Active or paused sign-up bonus spend trackers. */
+  subTargets?: SubTarget[];
+  /** Whether "Traveling abroad" FX mode is currently enabled on Home. */
+  abroad?: boolean;
 }
 
 const KEY = 'card-to-use:v1';
@@ -54,7 +58,21 @@ function asCustomCard(c: unknown): Card | null {
     color: typeof c.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(c.color) ? c.color : '#5b6b7f',
     aliases: Array.isArray(c.aliases) ? c.aliases.filter((a): a is string => str(a)) : [],
     ...(NETWORKS.includes(c.network as Network) ? { network: c.network as Network } : {}),
+    ...(num(c.ftf, 10) ? { ftf: c.ftf } : {}),
     custom: true,
+  };
+}
+
+function asSubTarget(s: unknown): SubTarget | null {
+  if (!isObject(s) || !str(s.cardId, 80) || !num(s.targetSpend) || !num(s.spentSoFar) || !num(s.bonusValueUsd)) return null;
+  const deadline = typeof s.deadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.deadline) ? s.deadline : undefined;
+  return {
+    cardId: s.cardId,
+    targetSpend: s.targetSpend,
+    spentSoFar: s.spentSoFar,
+    bonusValueUsd: s.bonusValueUsd,
+    ...(deadline ? { deadline } : {}),
+    active: s.active !== false,
   };
 }
 
@@ -78,7 +96,9 @@ export function recall(): Memory | null {
     if (isObject(m.overrides)) for (const [k, v] of Object.entries(m.overrides)) if (isCategory(v)) overrides[k] = v;
     const removed = Array.isArray(m.removed) ? m.removed.filter((x): x is string => typeof x === 'string') : [];
     const mode = asMode(m.mode);
-    return { held, custom, rotating, choices, overrides, removed, mode };
+    const subTargets = Array.isArray(m.subTargets) ? m.subTargets.map(asSubTarget).filter((x): x is SubTarget => !!x) : [];
+    const abroad = m.abroad === true;
+    return { held, custom, rotating, choices, overrides, removed, mode, ...(subTargets.length ? { subTargets } : {}), ...(abroad ? { abroad } : {}) };
   } catch {
     return null;
   }

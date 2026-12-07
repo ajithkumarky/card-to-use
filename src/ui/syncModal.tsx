@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import type { Choices } from '../core/choices';
 import { makeQrMatrix, qrSvgPath } from '../core/qr';
 import { buildSyncUrl, encodeSync, type SyncPayload } from '../core/sync';
-import type { Card, CategoryId, PointMode } from '../core/types';
+import type { Card, CategoryId, PointMode, SubTarget } from '../core/types';
 import { fullName } from './format';
 import { track } from './usage';
 import { Mini } from './views';
@@ -13,19 +13,20 @@ interface TransferProps {
   rotating: Record<string, CategoryId[]>;
   choices: Choices;
   custom: Card[];
+  subTargets?: SubTarget[];
 }
 
 /**
  * Zero-account desktop-to-phone wallet transfer (local SVG QR code + `#sync=` fragment link)
  * plus quick setup instructions for offline PWA installation & 1-tap iOS Shortcut launch.
  */
-export function TransferPanel({ held, mode, rotating, choices, custom }: TransferProps) {
+export function TransferPanel({ held, mode, rotating, choices, custom, subTargets }: TransferProps) {
   const [open, setOpen] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedShortcut, setCopiedShortcut] = useState(false);
 
   const origin = typeof window !== 'undefined' && window.location.origin !== 'null' ? window.location.origin : 'https://cards.kidiyoor.com';
-  const token = useMemo(() => (open ? encodeSync({ held, mode, rotating, choices, custom }) : ''), [open, held, mode, rotating, choices, custom]);
+  const token = useMemo(() => (open ? encodeSync({ held, mode, rotating, choices, custom, subTargets }) : ''), [open, held, mode, rotating, choices, custom, subTargets]);
   const url = token ? buildSyncUrl(origin, token) : '';
   const shortcutUrl = `${origin}/#home?focus=1`;
 

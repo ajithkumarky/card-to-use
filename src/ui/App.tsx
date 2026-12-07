@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { catalog, checkedOn } from '../core/catalog';
 import { applySyncPayload, decodeSync, type SyncPayload } from '../core/sync';
 import { missingColumns, readTable, type ColumnMap } from '../core/parse';
-import type { Card, CategoryId, PointMode } from '../core/types';
+import type { Card, CategoryId, PointMode, SubTarget } from '../core/types';
 import { BRANDS, CATEGORY_LABELS } from '../core/categories';
 import { type Choices } from '../core/choices';
 import { MODE_TEXT, usd } from './format';
@@ -77,6 +77,11 @@ export function App() {
   const [choices, setChoices] = useState<Choices>(SAVED?.choices ?? {});
   const [overrides, setOverrides] = useState<Record<string, CategoryId>>(SAVED?.overrides ?? {});
   const [removed, setRemoved] = useState<string[]>(SAVED?.removed ?? []);
+  const [subTargets, setSubTargets] = useState<SubTarget[]>(SAVED?.subTargets ?? []);
+  const [abroad, setAbroad] = useState<boolean>(() => {
+    const q = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+    return q.get('abroad') === '1' || !!SAVED?.abroad;
+  });
   const [cardLabels, setCardLabels] = useState<Record<string, string>>({});
   const [mode, setModeState] = useState<PointMode>(recallPoints() ?? SAVED?.mode ?? 'best');
   const setMode = (m: PointMode) => {
@@ -192,11 +197,19 @@ export function App() {
 
   // Remember choices once the person has made one. The sample's cards are never saved.
   useEffect(() => {
-    const used = touched || custom.length > 0 || Object.keys(overrides).length > 0 || removed.length > 0 || Object.keys(rotating).length > 0 || Object.keys(choices).length > 0;
+    const used =
+      touched ||
+      custom.length > 0 ||
+      Object.keys(overrides).length > 0 ||
+      removed.length > 0 ||
+      Object.keys(rotating).length > 0 ||
+      Object.keys(choices).length > 0 ||
+      subTargets.length > 0 ||
+      abroad;
     if (!used) return;
-    remember({ held: touched ? held : [], custom, rotating, choices, overrides, removed, mode });
+    remember({ held: touched ? held : [], custom, rotating, choices, overrides, removed, mode, subTargets, abroad });
     setRemembered(true);
-  }, [touched, held, custom, rotating, choices, overrides, removed, mode]);
+  }, [touched, held, custom, rotating, choices, overrides, removed, mode, subTargets, abroad]);
 
   function forgetMe() {
     forget();
@@ -211,6 +224,8 @@ export function App() {
     setChoices({});
     setOverrides({});
     setRemoved([]);
+    setSubTargets([]);
+    setAbroad(false);
     setCardLabels({});
     setModeState('best');
     setTheme(null);
@@ -295,15 +310,27 @@ export function App() {
 
   function importSync(strategy: 'replace' | 'merge') {
     if (!pendingSync) return;
-    const next = applySyncPayload({ held, custom, rotating, choices, mode }, pendingSync, strategy);
+    const next = applySyncPayload({ held, custom, rotating, choices, mode, subTargets }, pendingSync, strategy);
     setHeld(next.held);
     setTouched(true);
     setCustom(next.custom);
     setRotating(next.rotating);
     setChoices(next.choices);
     setMode(next.mode);
+    setSubTargets(next.subTargets ?? []);
     setPendingSync(null);
     track({ event: 'sync', detail: 'import' });
+  }
+
+  function updateSubs(next: SubTarget[]) {
+    if (next.length > subTargets.length) track({ event: 'sub', detail: 'set' });
+    else if (next.length < subTargets.length) track({ event: 'sub', detail: 'clear' });
+    setSubTargets(next);
+  }
+
+  function toggleSub(cardId: string) {
+    track({ event: 'sub', detail: 'pause' });
+    setSubTargets((all) => all.map((s) => (s.cardId === cardId ? { ...s, active: !s.active } : s)));
   }
 
   const gain = Math.max(0, plan.total - plan.baseline);
@@ -385,6 +412,8 @@ export function App() {
       onRotating={(id, cats) => setRotating((r) => ({ ...r, [tickKey(id)]: cats }))}
       choices={choices}
       onChoice={(id, picks) => setChoices((c) => ({ ...c, [id]: picks }))}
+      subTargets={subTargets}
+      onSubTargets={updateSubs}
       title={`My cards (${heldCards.length})`}
     />
   );
@@ -452,7 +481,7 @@ export function App() {
                 <ThisQuarter held={heldCards} feed={feed} />
                 {wallet}
                 <ValuesDrawer held={heldCards} values={values} onChange={setValue} />
-                <TransferPanel held={held} mode={mode} rotating={rotating} choices={choices} custom={custom} />
+                <TransferPanel held={held} mode={mode} rotating={rotating} choices={choices} custom={custom} subTargets={subTargets} />
                 <p className="note cards-foot-note">
                   <button className="linkish" onClick={() => setChangingCards(true)}>Pick my cards from the full list</button>
                   {' · '}
@@ -500,6 +529,10 @@ export function App() {
                 onMerchant={setStore}
                 forced={pickCat}
                 autoFocus={focusSearch}
+                abroad={abroad}
+                onAbroad={setAbroad}
+                subTargets={subTargets}
+                onToggleSub={toggleSub}
                 picker={<CardPicker cards={allCards} held={held} doneLabel="Save my cards" onCustom={addCustom} onDone={(ids) => { changeHeld(ids); setChangingCards(false); }} />}
               />
               <RatesChecked />

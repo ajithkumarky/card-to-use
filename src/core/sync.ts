@@ -1,5 +1,5 @@
 import type { Choices } from './choices';
-import { CATEGORY_IDS, PROGRAM_IDS, type Card, type CategoryId, type Network, type PointMode, type ProgramId } from './types';
+import { CATEGORY_IDS, PROGRAM_IDS, type Card, type CategoryId, type Network, type PointMode, type ProgramId, type SubTarget } from './types';
 
 /**
  * Zero-account cross-device wallet transfer via URL fragment (`#sync=...`).
@@ -18,6 +18,8 @@ export interface SyncPayload {
   c?: Choices;
   /** User-added custom cards. */
   u?: Card[];
+  /** Active sign-up bonus targets. */
+  s?: SubTarget[];
 }
 
 const MAX_TOKEN_LEN = 4096;
@@ -44,7 +46,21 @@ function sanitizeCustomCard(c: unknown): Card | null {
     color: typeof c.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(c.color) ? c.color : '#5b6b7f',
     aliases: Array.isArray(c.aliases) ? c.aliases.filter((a): a is string => str(a)) : [],
     ...(NETWORKS.includes(c.network as Network) ? { network: c.network as Network } : {}),
+    ...(num(c.ftf, 10) ? { ftf: c.ftf } : {}),
     custom: true,
+  };
+}
+
+function sanitizeSub(s: unknown): SubTarget | null {
+  if (!isObject(s) || !str(s.cardId, 80) || !num(s.targetSpend) || !num(s.spentSoFar) || !num(s.bonusValueUsd)) return null;
+  const deadline = typeof s.deadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.deadline) ? s.deadline : undefined;
+  return {
+    cardId: s.cardId,
+    targetSpend: s.targetSpend,
+    spentSoFar: s.spentSoFar,
+    bonusValueUsd: s.bonusValueUsd,
+    ...(deadline ? { deadline } : {}),
+    active: s.active !== false,
   };
 }
 
@@ -74,6 +90,7 @@ export function encodeSync(input: {
   rotating?: Record<string, CategoryId[]>;
   choices?: Choices;
   custom?: Card[];
+  subTargets?: SubTarget[];
 }): string {
   const payload: SyncPayload = { v: 1, h: [...new Set(input.held)] };
   if (input.mode && input.mode !== 'best') payload.m = input.mode;
@@ -88,6 +105,7 @@ export function encodeSync(input: {
     if (Object.keys(c).length) payload.c = c;
   }
   if (input.custom?.length) payload.u = input.custom;
+  if (input.subTargets?.length) payload.s = input.subTargets;
   return toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
 }
 
@@ -140,6 +158,10 @@ export function decodeSync(hashOrToken: string, knownIds?: Set<string>): SyncPay
     if (Object.keys(c).length) out.c = c;
   }
   if (custom.length) out.u = custom;
+  if (Array.isArray(parsed.s)) {
+    const subs = parsed.s.map(sanitizeSub).filter((x): x is SubTarget => !!x && held.includes(x.cardId));
+    if (subs.length) out.s = subs;
+  }
   return out;
 }
 
@@ -149,6 +171,7 @@ export interface WalletSyncState {
   rotating: Record<string, CategoryId[]>;
   choices: Choices;
   mode: PointMode;
+  subTargets?: SubTarget[];
 }
 
 /** Applies a decoded sync payload by replacing or merging with existing local wallet state. */
@@ -160,15 +183,19 @@ export function applySyncPayload(current: WalletSyncState, incoming: SyncPayload
       rotating: incoming.r ? { ...incoming.r } : {},
       choices: incoming.c ? { ...incoming.c } : {},
       mode: incoming.m ?? 'best',
+      subTargets: incoming.s ? [...incoming.s] : [],
     };
   }
   const customById = new Map<string, Card>(current.custom.map((c) => [c.id, c]));
   for (const c of incoming.u ?? []) customById.set(c.id, c);
+  const subsById = new Map<string, SubTarget>((current.subTargets ?? []).map((s) => [s.cardId, s]));
+  for (const s of incoming.s ?? []) subsById.set(s.cardId, s);
   return {
     held: [...new Set([...current.held, ...incoming.h])],
     custom: [...customById.values()],
     rotating: { ...current.rotating, ...(incoming.r ?? {}) },
     choices: { ...current.choices, ...(incoming.c ?? {}) },
     mode: incoming.m ?? current.mode,
+    subTargets: [...subsById.values()],
   };
 }
