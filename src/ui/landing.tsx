@@ -1,13 +1,14 @@
-import { useState, type DragEvent, type ReactNode } from 'react';
+import { useMemo, useState, type DragEvent, type ReactNode } from 'react';
 import { CATEGORY_LABELS, brandOf, categorize } from '../core/categories';
 import { findMerchant, type Merchant } from '../core/merchants';
 import { buildCheatSheet, foldCheatRows } from '../core/labs';
-import type { Card, CategoryId, PointMode } from '../core/types';
+import type { Card, CategoryId, PointMode, Transaction } from '../core/types';
 import { rank, type Ranked } from '../seo/pages';
 import { CardArt, Mini } from './views';
 import { GuideTiles } from './guides';
 import { cardMeta } from './views/cardLook';
-import { multiplierText } from './format';
+import { multiplierText, usd } from './format';
+import { CheatExport } from './labsView';
 import { WalletRail } from './rail';
 
 /** Store suggestions for the hero box: the merchant directory plus the brands that carry a card bonus. */
@@ -99,8 +100,8 @@ export const PrivacyBadge = ({ text, pop }: { text: string; pop?: boolean }) => 
 function TrustBar() {
   return (
     <p className="trustbar">
-      <span aria-hidden="true">🔒</span> Your data stays on your device · No sign-up · No ads or affiliate links · Anonymous usage stats (Cloudflare Web Analytics) ·{' '}
-      <a href="/legal/privacy">Read the privacy policy →</a>
+      <span aria-hidden="true">🔒</span> Your data stays on your device · No sign-up · No ads or affiliate links ·{' '}
+      <a href="#privacy">Verify live</a> · <a href="/legal/privacy">Read the privacy policy →</a>
     </p>
   );
 }
@@ -125,6 +126,9 @@ interface LandingProps {
   onToggleCard?: (id: string) => void;
   /** A cheat-sheet tile was tapped: open that category's ranking in the search above. */
   onCategory?: (c: CategoryId) => void;
+  /** Statement transactions when loaded, so Home's cheat sheet can also list the person's top merchants. */
+  transactions?: Transaction[];
+  months?: number;
 }
 
 function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onPick' | 'onFile' | 'onSample' | 'onDropFile'>) {
@@ -185,15 +189,64 @@ function ProofTile({ l, onExample }: { l: Lookup; onExample: (s: string) => void
 
 const STRIP = ['Costco', 'Starbucks', 'Uber'].map((s) => lookupAnywhere(s)!).filter(Boolean);
 
-/** The cheat sheet from TapRight Labs, trimmed to one line per category for a quick look at the register. */
-function CheatGlance({ held, mode, overrides, onCategory }: { held: Card[]; mode: PointMode; overrides: Record<string, CategoryId>; onCategory?: (c: CategoryId) => void }) {
-  const rows = foldCheatRows(buildCheatSheet({ held, mode, overrides }).categories);
+/** Personal cheat sheet on Home: folded by category, with top merchants once a statement is loaded, plus local Save image / Print. */
+function CheatGlance({
+  held,
+  mode,
+  overrides,
+  onCategory,
+  onExample,
+  transactions = [],
+  months = 1,
+}: {
+  held: Card[];
+  mode: PointMode;
+  overrides: Record<string, CategoryId>;
+  onCategory?: (c: CategoryId) => void;
+  onExample?: (store: string) => void;
+  transactions?: Transaction[];
+  months?: number;
+}) {
+  const sheet = useMemo(() => buildCheatSheet({ held, mode, transactions, months, overrides }), [held, mode, transactions, months, overrides]);
+  const rows = useMemo(() => foldCheatRows(sheet.categories), [sheet.categories]);
+  const personal = sheet.merchants.length > 0;
+  const imageRows = useMemo(() => {
+    const wanted = ['Restaurants', 'Groceries', 'Gas and EV charging', 'Flights', 'Hotels', 'Rideshare and transit', 'Online shopping', 'Costco in store (Visa only)', 'Everything else'];
+    return [...sheet.merchants.slice(0, 5), ...sheet.categories.filter((c) => wanted.includes(c.label))];
+  }, [sheet]);
   const [all, setAll] = useState(false);
   return (
-    <section className="glance" aria-labelledby="glance-h">
+    <section className="glance" id="cheatsheet" aria-labelledby="glance-h">
       <details open>
-        <summary><h2 id="glance-h">Your cheat sheet</h2></summary>
-        <p className="note glance-sub">From your {held.length} {held.length === 1 ? 'card' : 'cards'} · {mode === 'cash' ? 'Cash back' : 'Points value'}</p>
+        <summary className="glance-head">
+          <h2 id="glance-h">Your cheat sheet</h2>
+        </summary>
+        <div className="glance-bar">
+          <p className="note glance-sub">From your {held.length} {held.length === 1 ? 'card' : 'cards'} · {mode === 'cash' ? 'Cash back' : 'Points value'}</p>
+          <CheatExport rows={imageRows} personal={personal} />
+        </div>
+        {personal && (
+          <>
+            <h3 className="glance-kicker">Your top merchants</h3>
+            <ul className="cheat open">
+              {sheet.merchants.slice(0, 6).map((r) => (
+                <li key={r.label}>
+                  <button type="button" className="cheat-btn" onClick={() => onExample?.(r.label)} aria-label={`${r.label}: ${r.pick.card.name}. Look up this store`}>
+                    <span className="cheat-top">
+                      <span className="cheat-name">{r.label}{r.spend ? <small> {usd(r.spend)}/yr</small> : null}</span>
+                      <small className="cheat-pct">{pct(r.pick.cents)} {r.pick.card.program === 'cash' || mode === 'cash' ? 'cash' : 'pts'}</small>
+                    </span>
+                    <span className="cheat-who">
+                      <Mini card={r.pick.card} />
+                      <span className="cheat-card"><b>{r.pick.card.name}</b><em className="meta">{cardMeta(r.pick.card)}</em></span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <h3 className="glance-kicker">By category</h3>
+          </>
+        )}
         <ul className={`cheat${all ? ' open' : ''}`}>
           {rows.map((r) => (
             <li key={r.label}>
@@ -219,7 +272,9 @@ function CheatGlance({ held, mode, overrides, onCategory }: { held: Card[]; mode
             {all ? 'Fewer categories ▴' : `All ${rows.length} categories ▾`}
           </button>
         )}
-        <p className="note">Counts your rotating categories. Add a statement to see your own top stores, or save this as a phone image in <a href="#labs">TapRight Labs</a>.</p>
+        {!personal && (
+          <p className="note">Counts your rotating categories. <a href="#plan">Add a statement</a> to include your own top stores.</p>
+        )}
       </details>
     </section>
   );
@@ -239,7 +294,15 @@ export function Landing(props: LandingProps) {
             <div className="rail-main">
               <h1 className="sr-only">Use the right card, every time</h1>
               <div className="lb-search">{props.search}</div>
-              <CheatGlance held={props.held.filter((c) => !props.paused?.includes(c.id))} mode={props.mode ?? 'best'} overrides={props.overrides ?? {}} onCategory={props.onCategory} />
+              <CheatGlance
+                held={props.held.filter((c) => !props.paused?.includes(c.id))}
+                mode={props.mode ?? 'best'}
+                overrides={props.overrides ?? {}}
+                onCategory={props.onCategory}
+                onExample={props.onExample}
+                transactions={props.transactions}
+                months={props.months}
+              />
               <p className="new-card-link">Thinking of a new card? <a href="/best/">Compare the best cards across every issuer →</a></p>
             </div>
           </div>

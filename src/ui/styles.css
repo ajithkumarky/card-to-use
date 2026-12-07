@@ -303,7 +303,7 @@ td select:hover,td select:focus-visible{border-color:var(--line);background:var(
 .lb-logo{display:block;margin:0 auto 10px}
 .lb-strip{align-items:start;display:grid;grid-template-columns:repeat(3,minmax(0,250px));justify-content:center;gap:20px;margin:36px auto 10px;text-align:left}
 .proof{color:inherit;text-decoration:none;background:var(--bg);border-radius:18px;padding:16px;box-shadow:0 14px 30px -14px rgba(19,32,58,.35);display:flex;flex-direction:column;gap:12px}
-.proof:nth-child(1){transform:rotate(-2deg)}.proof:nth-child(3){transform:rotate(2deg)}.proof:nth-child(2){transform:translateY(-10px)}
+.lb-strip .proof:nth-child(1){transform:rotate(-2deg)}.lb-strip .proof:nth-child(3){transform:rotate(2deg)}.lb-strip .proof:nth-child(2){transform:translateY(-10px)}
 .proof-card .cc{transform:rotate(-5deg);margin:4px 8px}
 .proof-rate{margin:0}
 .proof-rate b{display:block;font-family:Outfit,sans-serif;font-size:26px;color:var(--gain);line-height:1.1}
@@ -412,7 +412,7 @@ button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;
 .cheat-name small,.cheat-card small{display:block;color:var(--mut);font-size:13px}
 .cheat-card{text-align:right}
 .remind{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px;font-size:15px}
-.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0}
+.priv-proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:14px 0;transform:none}
 .proof-n{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--soft)}
 .proof-n b{display:block;font:600 36px/1.1 Outfit,Inter,sans-serif;color:var(--gain)}
 .proof-n.bad b{color:var(--bad)}
@@ -423,7 +423,7 @@ button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;
 .credits .ck{min-height:36px;align-items:flex-start}
 .credits small{display:block;color:var(--mut)}
 .sug-v.mid{color:var(--warn)}
-@media print{.topnav,.foot,.labs-nav,.labs .row-btns,.labs .switch,.labs-sec:not(#cheatsheet),.labs .lede,.labs .eyebrow,.labs h1,.labs>.wrap>.note{display:none!important}.labs-sec#cheatsheet{border:0;margin:0;padding:0}.labs-sec#cheatsheet .row-btns{display:none}}
+@media print{.topnav,.foot,.labs-nav,.labs .row-btns,.labs .switch,.labs-sec:not(#cheatsheet),.labs .lede,.labs .eyebrow,.labs h1,.labs>.wrap>.note,.rail-wallet,.lb-search,.new-card-link,.cheat-export,.cheat-more{display:none!important}.labs-sec#cheatsheet,.glance{border:0;margin:0;padding:0;max-width:none}.glance .cheat li{display:block!important}}
 
 /* Outside UX review: scroll cues, compact home, tags, sticky search */
 .scrollcue{position:relative;min-width:0}
@@ -778,3 +778,12 @@ label.find.big{margin:0}
 .glance .cheat-card .meta{font-size:11px;overflow:visible;text-overflow:clip}
 .glance .cheat-top{align-items:flex-start}
 .glance .cheat-name{flex:1}
+.glance-bar{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:-2px 0 6px}
+.glance-bar .glance-sub{margin:0}
+.cheat-export{font-size:13px;color:var(--mut);white-space:nowrap}
+.cheat-export .linkish{min-height:32px;font-size:13px}
+.cheat-saved{margin-left:8px;color:var(--gain);font-weight:600}
+.glance-kicker{margin:12px 0 6px;font-size:12.5px;font-family:Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.reminders-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.reminders-bar .note{margin:0}
+.reminders-bar .btn{min-height:36px;padding:6px 12px;font-size:14px}

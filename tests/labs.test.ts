@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { libraryCards, programs } from '../src/core/catalog';
-import { buildCheatSheet, foldCheatRows, buildIcs, creditKey, creditsFor, kindFor, leakNeedles, PERIODIC, reminderEvents, verdicts } from '../src/core/labs';
+import { libraryCards, programs, checkedOn } from '../src/core/catalog';
+import { buildCheatSheet, foldCheatRows, buildIcs, creditKey, creditsAsOf, creditsFor, kindFor, leakNeedles, PERIODIC, reminderEvents, verdicts } from '../src/core/labs';
 import type { RotatingFeed } from '../src/core/rotating';
 import type { Transaction } from '../src/core/types';
 
@@ -16,6 +16,7 @@ describe('credits data', () => {
       expect(list.length).toBeGreaterThan(0);
       expect(new Set(list.map((c) => c.id)).size).toBe(list.length);
     }
+    expect(creditsAsOf).toBe(checkedOn);
   });
 });
 
