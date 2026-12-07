@@ -34,6 +34,7 @@ import { forgetTodo, recallTodo, rememberTodo } from './todoState';
 import { periodTodos } from '../core/todos';
 import { PrivacyPage, VerdictView } from './labsView';
 import { SyncImportBanner, TransferPanel } from './syncModal';
+import { ShareSetupButton } from './setupCard';
 import { startNetLog } from './netlog';
 
 type Page = 'home' | 'plan' | 'cards' | 'privacy';
@@ -457,6 +458,8 @@ export function App() {
                 <TransferPanel held={held} mode={mode} rotating={rotating} choices={choices} custom={custom} />
                 <p className="note cards-foot-note">
                   <button className="linkish" onClick={() => setChangingCards(true)}>Pick my cards from the full list</button>
+                  {' · '}
+                  <ShareSetupButton cards={heldCards} mode={mode} label="Share setup PNG" compact />
                   {remembered && ' · '}
                   {remembered && <button className="linkish" onClick={forgetMe}>Forget me</button>}
                 </p>
