@@ -22,14 +22,14 @@ export const fullName = (c: Card) => (c.name.startsWith(c.issuer) ? c.name : `${
 
 /** How each point value reads in a sentence, and in the picker. Amex and Bilt cash out below 1¢. */
 export const MODE_TEXT: Record<PointMode, string> = {
-  best: 'typical transfer-partner value (about 1.25–1.5¢ per point on the big bank programs)',
+  best: 'typical transfer-partner value (about 1.25–1.8¢ per point on the big bank programs)',
   cash: 'cash-out value (1¢ each or less)',
-  both: 'typical transfer-partner value (about 1.25–1.5¢ per point), with cash-out value shown beside it',
+  both: 'typical transfer-partner value (about 1.25–1.8¢ per point), with cash-out value shown beside it',
 };
 /** Plain-language labels for the toggle, shared with the guide pages (src/seo/pages.ts). */
 export const POINT_LABEL: Record<PointMode, string> = { best: 'Typical points value', cash: 'Cash back', both: 'Both' };
 export const POINT_HELP =
-  'Points values points at typical transfer-partner value (about 1.25–1.5¢ each for the big bank programs, and only if a card in your wallet can transfer them). Cash values them at cash-out value (1¢ or less). You can set your own values under Advanced on My cards.';
+  'Points values points at typical transfer-partner value (about 1.25–1.8¢ each for the big bank programs, and only if a card in your wallet can transfer them). Cash values them at cash-out value (1¢ or less). You can set your own values under Advanced on My cards.';
 export const POINT_MODES: PointMode[] = ['best', 'cash', 'both'];
 
 /** A bank's merchant text without store numbers and reference codes: "Amazon.com*2K4L1" → "Amazon.com", "Shell Oil 5744" → "Shell Oil". */

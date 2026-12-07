@@ -25,7 +25,7 @@ describe('per-currency point values', () => {
   it('ships typical, conservative defaults for the big bank programs', () => {
     for (const id of ['ur', 'mr', 'ty', 'c1', 'bilt'] as const) {
       expect(defaultCents(id)).toBeGreaterThanOrEqual(1.25);
-      expect(defaultCents(id)).toBeLessThanOrEqual(1.5);
+      expect(defaultCents(id)).toBeLessThanOrEqual(1.8);
     }
   });
 
@@ -54,12 +54,12 @@ describe('wallet-aware point values', () => {
     expect(baseCents('ur', ['chase-ink-preferred'])).toBe(typical('ur'));
   });
   it('tiers Sapphire Reserve above Preferred', () => {
-    expect(baseCents('ur', ['chase-sapphire-reserve'])).toBe(1.7);
-    expect(baseCents('ur', ['chase-sapphire-reserve', 'chase-sapphire-preferred'])).toBe(1.7);
+    expect(baseCents('ur', ['chase-sapphire-reserve'])).toBe(1.6);
+    expect(baseCents('ur', ['chase-sapphire-reserve', 'chase-sapphire-preferred'])).toBe(1.6);
   });
   it('gates Citi ThankYou on Strata Premier or Elite', () => {
-    expect(baseCents('ty', ['citi-strata'])).toBe(1);
-    expect(baseCents('ty', ['citi-strata-premier'])).toBe(typical('ty'));
+    expect(baseCents('ty', ['citi-strata'])).toBe(typical('ty'));
+    expect(baseCents('ty', ['citi-strata-premier'])).toBe(1.7);
   });
   it('keeps typical values with no wallet and for currencies that always transfer', () => {
     expect(baseCents('ur', [])).toBe(typical('ur'));
@@ -71,7 +71,7 @@ describe('wallet-aware point values', () => {
     expect(programs.ur.bestCents).toBe(2);
     applyValues({}, ['chase-freedom-flex']);
     expect(programs.ur.bestCents).toBe(1);
-    expect(valueHint('ur', ['chase-sapphire-reserve'], () => 'Sapphire Reserve')).toBe('1.7¢ because you hold Sapphire Reserve');
+    expect(valueHint('ur', ['chase-sapphire-reserve'], () => 'Sapphire Reserve')).toBe('1.6¢ because you hold Sapphire Reserve');
     expect(valueHint('ur', ['chase-freedom-flex'], () => 'x')).toContain('cash-out only');
     expect(valueHint('mr', ['amex-gold'], () => 'x')).toBeNull();
   });

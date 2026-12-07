@@ -11,14 +11,16 @@ const DEFAULTS: Record<string, number> = Object.fromEntries(Object.entries(progr
 export const defaultCents = (id: string) => DEFAULTS[id];
 
 /**
- * Points are only worth the typical transfer value if you hold a card that unlocks transfers or portal boosts. Chase UR from a
- * Freedom card alone, or Citi ThankYou from a Strata card alone, can only be cashed out. Currencies not listed here (Amex MR,
- * Capital One, Bilt, airline and hotel programs) transfer from every card in the catalog, so they keep the typical value.
+ * Which cards in your wallet change what a currency is worth. Chase UR from a Freedom card alone can only be cashed out
+ * (1¢); a Sapphire Preferred or Ink Preferred transfers at the typical value and a Sapphire Reserve is a notch higher
+ * (NerdWallet Nov 2026: 1.4¢ Preferred and Ink Preferred, 1.6¢ Reserve). Citi ThankYou from a plain Strata still transfers
+ * but at 0.7:1, so it keeps the lower typical value; Strata Premier and Elite transfer 1:1 (NerdWallet 1.9¢, rounded down to
+ * 1.7¢). Currencies not listed (Amex MR, Capital One, Bilt, airline and hotel programs) transfer from every card in the
+ * catalog, so they keep the typical value.
  */
-export const UNLOCKS: Record<string, { cards: Record<string, number | undefined>; names: string }> = {
-  // Reserve's Points Boost reaches up to 2¢ (NerdWallet, The Points Guy, Chase); 1.7¢ is a conservative step above Preferred's 1.5¢.
-  ur: { cards: { 'chase-sapphire-preferred': undefined, 'chase-sapphire-reserve': 1.7, 'chase-ink-preferred': undefined }, names: 'Sapphire Preferred, Sapphire Reserve or Ink Business Preferred' },
-  ty: { cards: { 'citi-strata-premier': undefined, 'citi-strata-elite': undefined }, names: 'Strata Premier or Strata Elite' },
+export const UNLOCKS: Record<string, { cards: Record<string, number | undefined>; names: string; locked?: 'cash' }> = {
+  ur: { cards: { 'chase-sapphire-preferred': undefined, 'chase-sapphire-reserve': 1.6, 'chase-ink-preferred': undefined }, names: 'Sapphire Preferred, Sapphire Reserve or Ink Business Preferred', locked: 'cash' },
+  ty: { cards: { 'citi-strata-premier': 1.7, 'citi-strata-elite': 1.7 }, names: 'Strata Premier or Strata Elite' },
 };
 const CASH: Record<string, number> = Object.fromEntries(Object.entries(programs).map(([id, p]) => [id, p.cashCents]));
 
@@ -40,7 +42,8 @@ function unlockedCents(id: string, heldIds: string[]): number {
 /** The value before any override: typical transfer value, or the cash-out value when your wallet can't transfer. No wallet keeps typical. */
 export function baseCents(id: string, heldIds: string[]): number {
   if (!heldIds.length) return DEFAULTS[id];
-  return unlockingCard(id, heldIds) === null ? CASH[id] : unlockedCents(id, heldIds);
+  if (unlockingCard(id, heldIds) === null) return UNLOCKS[id].locked === 'cash' ? CASH[id] : DEFAULTS[id];
+  return unlockedCents(id, heldIds);
 }
 
 /** A short reason shown beside a currency's value, or null when the plain default applies. */
@@ -48,7 +51,8 @@ export function valueHint(id: string, heldIds: string[], cardName: (cardId: stri
   const u = unlockingCard(id, heldIds);
   if (u === undefined || !heldIds.length) return null;
   if (u) return `${unlockedCents(id, heldIds)}¢ because you hold ${cardName(u)}`;
-  return `${CASH[id]}¢ cash-out only: add ${UNLOCKS[id].names} to transfer to partners (${DEFAULTS[id]}¢)`;
+  if (UNLOCKS[id].locked === 'cash') return `${CASH[id]}¢ cash-out only: add ${UNLOCKS[id].names} to transfer to partners (${DEFAULTS[id]}¢ or more)`;
+  return `${DEFAULTS[id]}¢: add ${UNLOCKS[id].names} for ${Math.max(...Object.values(UNLOCKS[id].cards).map((c) => c ?? 0))}¢`;
 }
 
 export function recallValues(): Record<string, number> {

@@ -15,7 +15,7 @@ export function ValuesDrawer({ held, values, onChange }: { held: Card[]; values:
       <summary>Advanced: point values</summary>
       <p className="note">
         Points mode counts each currency at these cents per point. The defaults are typical transfer-partner values, rounded down from published estimates
-        (NerdWallet, November 2026). A currency only gets that value if a card in your wallet can transfer or boost it; otherwise it counts at cash-out value. Change one to match how you actually redeem. Saved only in this browser. The guide pages use the defaults.
+        (the lower of NerdWallet, November 2026, and The Points Guy, December 2026). A currency only gets that value if a card in your wallet can transfer or boost it; otherwise it counts at cash-out value. Change one to match how you actually redeem. Saved only in this browser. The guide pages use the defaults.
       </p>
       <ul className="values-list">
         {ids.map((id) => {
