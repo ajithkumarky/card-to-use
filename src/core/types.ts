@@ -91,6 +91,30 @@ export interface Bonus {
   source: string;
 }
 
+export interface CardProtections {
+  /** Primary rental car CDW waives filing with personal auto insurance; secondary covers deductibles. */
+  rentalCdw?: 'primary' | 'secondary';
+  /** Max reimbursement in USD per claim when paying your monthly wireless bill with this card. */
+  cellPhone?: number;
+  /** Adds +1 year to eligible U.S. manufacturer warranties. */
+  extendedWarranty?: boolean;
+  /** Covers accidental damage or theft shortly after purchase. */
+  purchaseProtection?: boolean;
+  /** Reimburses meals/lodging after qualifying flight or carrier delays. */
+  tripDelay?: boolean;
+}
+
+/** Active sign-up bonus (welcome offer) spend tracker for a held card. */
+export interface SubTarget {
+  cardId: string;
+  targetSpend: number;
+  spentSoFar: number;
+  bonusValueUsd: number;
+  /** Optional ISO YYYY-MM-DD deadline to calculate weekly pace. */
+  deadline?: string;
+  active: boolean;
+}
+
 export interface Card {
   id: string;
   name: string;
@@ -111,6 +135,10 @@ export interface Card {
   pickedTiers?: CategoryId[][];
   /** Payment network, where it is the same for every cardholder. */
   network?: Network;
+  /** Foreign transaction fee percentage (e.g. 0 for no FTF, 2.7 or 3 for typical domestic cards). */
+  ftf?: number;
+  /** Key travel & purchase protections from issuer Guide to Benefits. */
+  protections?: CardProtections;
   /** Categories whose bonus rate applies to online purchases only (online groceries), so it is flagged as conditional. */
   onlineOnly?: CategoryId[];
   color: string;
