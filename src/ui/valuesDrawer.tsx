@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { programs } from '../core/catalog';
 import type { Card } from '../core/types';
-import { defaultCents } from './valueOverrides';
+import { baseCents, valueHint } from './valueOverrides';
 
 /** My cards, collapsed by default: cents per point for each points currency you hold, for Points mode. */
 export function ValuesDrawer({ held, values, onChange }: { held: Card[]; values: Record<string, number>; onChange: (id: string, cents: number | null) => void }) {
   const ids = [...new Set(held.map((c) => c.program))].filter((id) => id !== 'cash');
+  const heldIds = held.map((c) => c.id);
+  const nameOf = (cardId: string) => held.find((c) => c.id === cardId)?.name ?? cardId;
   const [draft, setDraft] = useState<Record<string, string>>({});
   if (!ids.length) return null;
   return (
@@ -13,7 +15,7 @@ export function ValuesDrawer({ held, values, onChange }: { held: Card[]; values:
       <summary>Advanced: point values</summary>
       <p className="note">
         Points mode counts each currency at these cents per point. The defaults are typical transfer-partner values, rounded down from published estimates
-        (NerdWallet, November 2026). Change one to match how you actually redeem. Saved only in this browser. The guide pages use the defaults.
+        (NerdWallet, November 2026). A currency only gets that value if a card in your wallet can transfer or boost it; otherwise it counts at cash-out value. Change one to match how you actually redeem. Saved only in this browser. The guide pages use the defaults.
       </p>
       <ul className="values-list">
         {ids.map((id) => {
@@ -35,13 +37,14 @@ export function ValuesDrawer({ held, values, onChange }: { held: Card[]; values:
                     const t = e.target.value;
                     setDraft({ ...draft, [id]: t });
                     const n = Number(t);
-                    if (t !== '' && Number.isFinite(n) && n >= 0.1 && n <= 10) onChange(id, n === defaultCents(id) ? null : n);
+                    if (t !== '' && Number.isFinite(n) && n >= 0.1 && n <= 10) onChange(id, n === baseCents(id, heldIds) ? null : n);
                   }}
                   onBlur={() => setDraft((d) => { const { [id]: _drop, ...rest } = d; return rest; })}
                 />
                 <span>¢</span>
               </span>
-              <small>{overridden ? `Default ${defaultCents(id)}¢` : 'Default'}</small>
+              {!overridden && valueHint(id, heldIds, nameOf) && <small className="cpp-hint">{valueHint(id, heldIds, nameOf)}</small>}
+              <small>{overridden ? `Default ${baseCents(id, heldIds)}¢` : 'Default'}</small>
               {overridden && (
                 <button type="button" className="linkish" onClick={() => { setDraft((d) => { const { [id]: _drop, ...rest } = d; return rest; }); onChange(id, null); }}>
                   Reset

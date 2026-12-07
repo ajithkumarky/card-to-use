@@ -837,3 +837,4 @@ label.find.big{margin:0}
 .cpp-field{display:inline-flex;align-items:center;gap:4px}
 .cpp-field input{width:78px;min-height:40px;font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--canvas);color:var(--ink)}
 @media(max-width:520px){.values-list li{grid-template-columns:minmax(0,1fr) auto}.values-list small,.values-list .linkish{grid-column:1/-1}}
+.values-list .cpp-hint { display: block; grid-column: 1 / -1; color: var(--muted, inherit); }

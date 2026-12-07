@@ -88,7 +88,7 @@ export function App() {
     else next[id] = cents;
     setValues(next);
     rememberValues(next);
-    applyValues(next);
+    applyValues(next, held);
   };
   const setLabs = (next: LabsState) => {
     setLabsState(next);
@@ -140,6 +140,7 @@ export function App() {
   const setCols = (c: ColumnMap) => editCurrent({ cols: c });
   const setNegative = (v: boolean) => editCurrent({ negative: v });
   const missing = missingColumns(cols);
+  applyValues(values, held);
   const { allCards, combined, allTransactions, fileRows, transactions, heldCards, months, yearlySpend, plan, otherMode, otherPlan, adds } = useAnalysis({
     statements, held, custom, rotating, choices, overrides, removed, cardLabels, mode, monthsOverride, feed, values,
   });

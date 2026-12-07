@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { programs } from '../src/core/catalog';
-import { applyValues, defaultCents, forgetValues, recallValues, rememberValues } from '../src/ui/valueOverrides';
+import { applyValues, baseCents, defaultCents, forgetValues, recallValues, rememberValues, valueHint } from '../src/ui/valueOverrides';
 
 function fakeStorage() {
   const data = new Map<string, string>();
@@ -43,5 +43,36 @@ describe('per-currency point values', () => {
     expect(recallValues()).toEqual({ bilt: 1.2 });
     forgetValues();
     expect(window.localStorage.getItem('card-to-use:cpp')).toBeNull();
+  });
+});
+
+describe('wallet-aware point values', () => {
+  const typical = (id: string) => defaultCents(id);
+  it('values Chase UR at cash-out when no card can transfer, and at typical with a Sapphire', () => {
+    expect(baseCents('ur', ['chase-freedom-flex'])).toBe(1);
+    expect(baseCents('ur', ['chase-freedom-flex', 'chase-sapphire-preferred'])).toBe(typical('ur'));
+    expect(baseCents('ur', ['chase-ink-preferred'])).toBe(typical('ur'));
+  });
+  it('tiers Sapphire Reserve above Preferred', () => {
+    expect(baseCents('ur', ['chase-sapphire-reserve'])).toBe(1.7);
+    expect(baseCents('ur', ['chase-sapphire-reserve', 'chase-sapphire-preferred'])).toBe(1.7);
+  });
+  it('gates Citi ThankYou on Strata Premier or Elite', () => {
+    expect(baseCents('ty', ['citi-strata'])).toBe(1);
+    expect(baseCents('ty', ['citi-strata-premier'])).toBe(typical('ty'));
+  });
+  it('keeps typical values with no wallet and for currencies that always transfer', () => {
+    expect(baseCents('ur', [])).toBe(typical('ur'));
+    expect(baseCents('mr', ['amex-gold'])).toBe(typical('mr'));
+    expect(baseCents('c1', ['capital-one-venture'])).toBe(typical('c1'));
+  });
+  it('lets an override win and explains the value', () => {
+    applyValues({ ur: 2 }, ['chase-freedom-flex']);
+    expect(programs.ur.bestCents).toBe(2);
+    applyValues({}, ['chase-freedom-flex']);
+    expect(programs.ur.bestCents).toBe(1);
+    expect(valueHint('ur', ['chase-sapphire-reserve'], () => 'Sapphire Reserve')).toBe('1.7¢ because you hold Sapphire Reserve');
+    expect(valueHint('ur', ['chase-freedom-flex'], () => 'x')).toContain('cash-out only');
+    expect(valueHint('mr', ['amex-gold'], () => 'x')).toBeNull();
   });
 });
