@@ -927,3 +927,18 @@ label.find.big{margin:0}
 .sub-fields input{font:400 14px/1.2 Inter,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
 .sub-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
 .sub-actions .btn{min-height:34px;padding:4px 12px;font-size:13.5px}
+
+/* Household P1 + P2 mode */
+.hh-bar{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin:10px 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.hh-bar .note{margin:0;font-size:13px}
+.hh-name{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink2)}
+.hh-name input{width:130px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:400 13.5px/1.2 Inter,sans-serif}
+.hh-owner{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:6px 0 8px}
+.seg-sm button{padding:5px 10px;min-height:30px;font-size:12.5px}
+.hh-dup{font-size:12.5px;color:var(--mut)}
+.hh-filter{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.hh-filter .note{margin:0;font-size:13px}
+.hh-overlaps{margin:0 0 18px;padding:12px 16px;border-radius:12px;background:rgba(245,158,11,.12);border:1px solid rgba(217,119,6,.35)}
+.hh-overlaps h3{margin:0 0 8px;font-size:16px}
+.hh-overlaps ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.hh-overlaps li+li{margin-top:4px}

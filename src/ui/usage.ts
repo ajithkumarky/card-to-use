@@ -22,6 +22,7 @@ export type UsageEvent =
   | { event: 'abroad'; detail: 'on' | 'off' }
   | { event: 'protection'; detail: 'prioritize' }
   | { event: 'sub'; detail: 'set' | 'pause' | 'clear' }
+  | { event: 'household'; detail: 'enable' | 'disable' | 'filter' | 'swap_qr' }
   | { event: 'pwa'; detail: 'standalone' }
   | { event: 'upload' | 'sample' | 'lookup' | 'reminders' | 'credit_tick' | 'custom_card' | 'cards_saved' | 'forget' | 'feedback' };
 
