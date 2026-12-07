@@ -33,10 +33,10 @@ describe('cleanMerchant', () => {
 });
 
 describe('rateText', () => {
-  it('leads with percent back for points and cash cards', () => {
+  it('labels the unit: pts, or cash', () => {
     const gold = libraryCards.find((c) => c.program === 'mr')!;
-    expect(rateText(gold, 4, programs, 'best')).toBe('8% back · 4x points');
+    expect(rateText(gold, 4, programs, 'best')).toBe('8% pts · 4x points'); expect(rateText(gold, 4, programs, 'cash')).toMatch(/% cash · 4x points/);
     const cash = libraryCards.find((c) => c.program === 'cash')!;
-    expect(rateText(cash, 2, programs, 'best')).toBe('2% back');
+    expect(rateText(cash, 2, programs, 'best')).toBe('2% cash');
   });
 });
