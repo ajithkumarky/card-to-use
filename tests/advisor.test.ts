@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advise, isBusinessCard, welcomeValue } from '../src/core/advisor';
+import { advise, isBusinessCard, solveMinimalistWallets, welcomeValue } from '../src/core/advisor';
 import { libraryCards, programs } from '../src/core/catalog';
 import { earnedWith } from '../src/core/recommend';
 
@@ -51,5 +51,34 @@ describe('advisor', () => {
       expect(c.bonus!.source, c.id).toMatch(/^https:\/\//);
       expect(c.bonus!.months, c.id).toBeGreaterThan(0);
     }
+  });
+
+  it('solves 1-, 2-, and 3-card minimalist subsets of held cards and respects fee budgets', () => {
+    const held = [
+      card('citi-double-cash'),
+      card('amex-gold'),
+      card('chase-sapphire-preferred'),
+      card('amex-platinum'),
+    ];
+    const fromHeld = solveMinimalistWallets({ spend, held, library: libraryCards, programs, mode: 'best', scope: 'held', maxFee: null });
+    expect(fromHeld.rows.map((r) => r.size)).toEqual([1, 2, 3]);
+    const two = fromHeld.rows.find((r) => r.size === 2)!;
+    // Dropping Platinum should produce big fee savings and higher net than carrying all 4 cards
+    expect(two.dropped.some((c) => c.id === 'amex-platinum')).toBe(true);
+    expect(two.net).toBeGreaterThan(fromHeld.current.net);
+    expect(two.feeSavings).toBeGreaterThan(0);
+    expect(two.capturePct).toBeGreaterThan(0);
+    expect(two.capturePct).toBeLessThanOrEqual(100);
+
+    // $0 fee budget on full catalog must only return $0-fee cards
+    const zeroFee = solveMinimalistWallets({ spend, held, library: libraryCards, programs, mode: 'cash', scope: 'catalog', maxFee: 0 });
+    expect(zeroFee.rows).toHaveLength(3);
+    for (const row of zeroFee.rows) {
+      expect(row.fees).toBe(0);
+      for (const c of row.cards) expect(c.annualFee).toBe(0);
+    }
+    // $150 fee budget must keep total fees <= 150
+    const cap150 = solveMinimalistWallets({ spend, held, library: libraryCards, programs, mode: 'best', scope: 'catalog', maxFee: 150 });
+    for (const row of cap150.rows) expect(row.fees).toBeLessThanOrEqual(150);
   });
 });

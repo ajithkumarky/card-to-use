@@ -132,6 +132,9 @@ interface LandingProps {
   /** Statement transactions when loaded, so Home's cheat sheet can also list the person's top merchants. */
   transactions?: Transaction[];
   months?: number;
+  /** Optional custom heading & filename for Home's cheat sheet (used in Household P1/P2 filter mode). */
+  cheatTitle?: string;
+  cheatFilename?: string;
 }
 
 function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onPick' | 'onFile' | 'onSample' | 'onDropFile'>) {
@@ -210,6 +213,8 @@ function CheatGlance({
   onExample,
   transactions = [],
   months = 1,
+  cheatTitle,
+  cheatFilename,
 }: {
   held: Card[];
   mode: PointMode;
@@ -218,6 +223,8 @@ function CheatGlance({
   onExample?: (store: string) => void;
   transactions?: Transaction[];
   months?: number;
+  cheatTitle?: string;
+  cheatFilename?: string;
 }) {
   const sheet = useMemo(() => buildCheatSheet({ held, mode, transactions, months, overrides }), [held, mode, transactions, months, overrides]);
   const rows = useMemo(() => foldCheatRows(sheet.categories), [sheet.categories]);
@@ -231,11 +238,11 @@ function CheatGlance({
     <section className="glance" id="cheatsheet" aria-labelledby="glance-h">
       <details open>
         <summary className="glance-head">
-          <h2 id="glance-h">Your cheat sheet</h2>
+          <h2 id="glance-h">{cheatTitle ?? 'Your cheat sheet'}</h2>
         </summary>
         <div className="glance-bar">
-          <p className="note glance-sub">From your {held.length} {held.length === 1 ? 'card' : 'cards'} · {mode === 'cash' ? 'Cash back' : 'Points value'}</p>
-          <CheatExport rows={imageRows} personal={personal} />
+          <p className="note glance-sub">From {held.length} {held.length === 1 ? 'card' : 'cards'} · {mode === 'cash' ? 'Cash back' : 'Points value'}</p>
+          <CheatExport rows={imageRows} personal={personal} title={cheatTitle} filename={cheatFilename} />
         </div>
         {personal && (
           <>
@@ -322,6 +329,8 @@ export function Landing(props: LandingProps) {
                 onExample={props.onExample}
                 transactions={props.transactions}
                 months={props.months}
+                cheatTitle={props.cheatTitle}
+                cheatFilename={props.cheatFilename}
               />
               <p className="new-card-link">Thinking of a new card? <a href="/best/">Compare the best cards across every issuer →</a></p>
             </div>
