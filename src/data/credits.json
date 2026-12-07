@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11",
+  "asOf": "December 2026",
   "note": "Yearly dollar value of each card's recurring credits, as the issuers describe them. Credits change often: check the card's own page (docs/card-check.md). Only credits that can be spotted in a statement have keywords or categories; the rest are ticked by the person.",
   "cards": {
     "amex-platinum": [

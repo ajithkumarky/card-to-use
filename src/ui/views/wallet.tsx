@@ -8,6 +8,9 @@ import { officialSite } from '../../core/issuers';
 import { rateText, usd } from '../format';
 import { StaleNotice } from '../rotatingNotice';
 import { Choices } from '../../core/choices';
+import { reminderEvents } from '../../core/labs';
+import type { RotatingFeed } from '../../core/rotating';
+import { RemindersBar } from '../labsView';
 import { label, shortDate, Mini, CardArt, OnlineOnly } from './shared';
 import { CardPicker } from './picker';
 import { CustomCardForm } from '../customCard';
@@ -62,14 +65,16 @@ function ChoicePicker({ card, picks, onChoice }: { card: Card; picks: CategoryId
   );
 }
 
-/** At the top of My cards: this quarter's rotating categories and your chosen categories, one line per card. */
-export function ThisQuarter({ held }: { held: Card[] }) {
+/** At the top of My cards: this quarter's rotating categories, chosen categories, and contextual calendar reminders (.ics). */
+export function ThisQuarter({ held, feed = null }: { held: Card[]; feed?: RotatingFeed | null }) {
   const rot = held.filter((c) => c.rotating);
   const picks = held.filter((c) => c.choice && c.picked?.length);
-  if (!rot.length && !picks.length) return null;
+  const hasReminders = reminderEvents(held, feed).length > 0;
+  if (!rot.length && !picks.length && !hasReminders) return null;
   return (
     <section className="form quarter">
-      <h3>Bonus categories right now</h3>
+      <h3>{rot.length || picks.length ? 'Bonus categories right now' : 'Category reminders'}</h3>
+      {(rot.length > 0 || picks.length > 0) && (
       <ul>
         {rot.map((c) => {
           const r = c.rotating!;
@@ -105,6 +110,8 @@ export function ThisQuarter({ held }: { held: Card[] }) {
           </li>
         ))}
       </ul>
+      )}
+      <RemindersBar held={held} feed={feed} />
     </section>
   );
 }

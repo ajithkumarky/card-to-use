@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { buildCheatSheet, buildIcs, creditKey, creditsAsOf, reminderEvents, verdicts, type CheatRow, type Verdict } from '../core/labs';
+import { buildIcs, creditKey, creditsAsOf, reminderEvents, verdicts, type CheatRow, type Verdict } from '../core/labs';
 import type { RotatingFeed } from '../core/rotating';
-import type { Card, CategoryId, PointMode, Transaction } from '../core/types';
+import type { Card, CategoryId, Transaction } from '../core/types';
 import headers from '../../public/_headers?raw';
 import { fullName, usd } from './format';
 import { loadedResources, requestsContaining, startNetLog, useNetLog, watching } from './netlog';
@@ -20,12 +20,7 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (on: bo
 
 const pct = (cents: number) => `${Math.round(cents * 10) / 10}%`;
 
-function rowDetail(r: CheatRow): string {
-  const p = r.pick;
-  return p.source === 'rotating' ? `${pct(p.cents)} back this quarter` : `${pct(p.cents)} back`;
-}
-
-// ---------- Cheat sheet ----------
+// ---------- Cheat sheet export (lock-screen PNG & print) ----------
 
 /** Draws the cheat sheet as a phone-wallpaper-sized image, with the list starting below where a lock screen puts its clock. */
 function drawSheet(canvas: HTMLCanvasElement, rows: CheatRow[], title: string) {
@@ -78,20 +73,15 @@ function drawSheet(canvas: HTMLCanvasElement, rows: CheatRow[], title: string) {
   g.fillText('Made on this device. cards.kidiyoor.com', 90, 980 + Math.min(rows.length, 14) * gap + 40);
 }
 
-function CheatSheetSection({ held, mode, transactions, months, overrides }: { held: Card[]; mode: PointMode; transactions: Transaction[]; months: number; overrides: Record<string, CategoryId> }) {
-  const sheet = useMemo(() => buildCheatSheet({ held, mode, transactions, months, overrides }), [held, mode, transactions, months, overrides]);
+/** Compact Save image + Print buttons for Home's cheat sheet. Everything is drawn locally on a hidden canvas. */
+export function CheatExport({ rows, personal }: { rows: CheatRow[]; personal: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const personal = sheet.merchants.length > 0;
-  const imageRows = useMemo(() => {
-    const wanted = ['Restaurants', 'Groceries', 'Gas and EV charging', 'Flights', 'Hotels', 'Rideshare and transit', 'Online shopping', 'Everything else'];
-    return [...sheet.merchants.slice(0, 5), ...sheet.categories.filter((c) => wanted.includes(c.label))];
-  }, [sheet]);
   const [saved, setSaved] = useState(false);
 
   function save() {
     const c = canvas.current;
     if (!c) return;
-    drawSheet(c, imageRows, personal ? 'Where I spend' : 'My card cheat sheet');
+    drawSheet(c, rows, personal ? 'Where I spend' : 'My card cheat sheet');
     c.toBlob((blob) => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
@@ -104,56 +94,23 @@ function CheatSheetSection({ held, mode, transactions, months, overrides }: { he
     }, 'image/png');
   }
 
-  if (!held.length)
-    return (
-      <section className="labs-sec">
-        <h2>Your cheat sheet</h2>
-        <p className="sub">Pick the cards you hold on <a href="#cards">My cards</a> and this page lists the one to use for each place you pay.</p>
-      </section>
-    );
-
-  const table = (title: string, rows: CheatRow[], showSpend: boolean) => (
-    <div className="cheat-col">
-      <h3>{title}</h3>
-      <ul className="cheat">
-        {rows.map((r) => (
-          <li key={r.label}>
-            <Mini card={r.pick.card} />
-            <span className="cheat-name">{r.label}{showSpend && r.spend ? <small> {usd(r.spend)} a year</small> : null}</span>
-            <span className="cheat-card"><b>{fullName(r.pick.card)}</b> <small>{rowDetail(r)}</small></span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-
   return (
-    <section className="labs-sec" id="cheatsheet">
-      <h2>Your cheat sheet</h2>
-      <p className="sub">
-        {personal
-          ? 'Built from your statement: the card to tap at the places you spend most, then by category.'
-          : 'The card to tap in each category. Add a statement on the Statement page and this adds your own top merchants.'}{' '}
-        Rotating categories you’ve set count. Save it as an image for your phone’s lock screen or print it.
-      </p>
-      <div className="cheat-grid">
-        {personal && table('Your top merchants', sheet.merchants, true)}
-        {table('By category', sheet.categories, false)}
-      </div>
-      <div className="row-btns">
-        <button className="btn" onClick={save}>Save as phone image</button>
-        <button className="btn ghost" onClick={() => window.print()}>Print</button>
-      </div>
-      {saved && <p className="note" role="status">Saved to your downloads. The picture was drawn on this device; nothing was uploaded.</p>}
+    <span className="cheat-export">
+      <button type="button" className="linkish" onClick={save}>Save image</button>
+      {' · '}
+      <button type="button" className="linkish" onClick={() => window.print()}>Print</button>
+      {saved && <span className="cheat-saved" role="status">Saved</span>}
       <canvas ref={canvas} hidden aria-hidden="true" />
-    </section>
+    </span>
   );
 }
 
-// ---------- Reminders ----------
+// ---------- Reminders (contextual on My cards) ----------
 
-function RemindersSection({ held, feed }: { held: Card[]; feed: RotatingFeed }) {
+/** Inline calendar reminder download shown only when the user holds a rotating or pick-your-category card. */
+export function RemindersBar({ held, feed }: { held: Card[]; feed: RotatingFeed | null }) {
   const events = useMemo(() => reminderEvents(held, feed), [held, feed]);
+  if (!events.length) return null;
   function download() {
     const blob = new Blob([buildIcs(events)], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
@@ -163,28 +120,14 @@ function RemindersSection({ held, feed }: { held: Card[]; feed: RotatingFeed }) 
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
+  const next = events[0];
   return (
-    <section className="labs-sec">
-      <h2>Activation reminders</h2>
-      <p className="sub">
-        Some cards only pay their bonus rate when you act: rotating 5% cards need activating each quarter, and pick-your-category cards (U.S. Bank Cash+, Bank of America
-        Customized Cash and others) need their categories chosen again each quarter, month or year. Download a calendar file and open it in Google, Apple or Outlook
-        Calendar. It’s made on this device, with no account or email.
-      </p>
-      {!events.length ? (
-        <p className="note">None of your saved cards needs a regular action. Cards like the Chase Freedom Flex, Discover it, U.S. Bank Cash+ and Bank of America Customized Cash do; add one on <a href="#cards">My cards</a>. Citi Custom Cash picks your category by itself, so it needs none.</p>
-      ) : (
-        <>
-          <ul className="remind">
-            {events.slice(0, 8).map((e) => (
-              <li key={e.uid}><b>{shortDate(e.date)}</b> {e.title}</li>
-            ))}
-          </ul>
-          <p className="note">{events.length} reminders in the file. Quarterly ones cover the next four quarters; monthly and yearly ones repeat. Where an issuer hasn’t published a deadline, the reminder is for the first day of the period; check the issuer’s page for the exact last day.</p>
-          <button className="btn" onClick={download}>Download calendar file (.ics)</button>
-        </>
-      )}
-    </section>
+    <div className="reminders-bar">
+      <span className="note">
+        Next reminder: <b>{shortDate(next.date)}</b> — {next.title} ({events.length} total)
+      </span>
+      <button type="button" className="btn ghost" onClick={download}>Add to calendar (.ics)</button>
+    </div>
   );
 }
 
@@ -215,12 +158,12 @@ function PrivacySection({ secrets }: { secrets: string[] }) {
   }
   return (
     <section className="labs-sec" id="privacy-check">
-      <h2>Privacy check</h2>
-      <p className="sub">
-        “Nothing leaves your device” is easy to say. Here’s the proof, live, from this tab. This list starts when Labs is turned on, so load your statement after that and
+      <h1>Live privacy check</h1>
+      <p className="lede">
+        “Nothing leaves your device” is easy to say. Here’s the proof, live, from this tab. Monitoring runs from the moment this page opens, so load your statement and
         watch it.
       </p>
-      <div className="proof">
+      <div className="priv-proof">
         <div className={`proof-n${leaked ? ' bad' : ''}`}>
           <b>{leaked}</b>
           <span>requests carried text from your statement{secrets.length ? ` (checked against ${new Set(secrets).size} merchant names)` : ' (load a statement to test)'}</span>
@@ -314,17 +257,22 @@ export function VerdictView(props: {
 }
 
 function VerdictRow({ v, confirmed, onConfirm }: { v: Verdict; confirmed: string[]; onConfirm: (key: string, on: boolean) => void }) {
+  const unticked = v.credits.filter((r) => !r.def.auto && r.counted < r.def.amount).reduce((s, r) => s + (r.def.amount - r.counted), 0);
+  const dependsOnCredits = v.kind !== 'keep' && unticked > 0 && v.net + unticked >= 0;
+  const badgeLabel = dependsOnCredits ? 'Depends on credits' : KIND_TEXT[v.kind];
+  const badgeTone = v.kind === 'keep' ? 'pos' : dependsOnCredits || v.kind === 'close' ? 'mid' : 'neg';
   return (
     <li className={`sug verdict-${v.kind}`}>
       <Mini card={v.card} />
       <div>
         <p className="sug-head">
           <b>{fullName(v.card)}</b>
-          <span className={`sug-v ${v.kind === 'keep' ? 'pos' : v.kind === 'rethink' ? 'neg' : 'mid'}`}>{KIND_TEXT[v.kind]}</span>
+          <span className={`sug-v ${badgeTone}`}>{badgeLabel}</span>
         </p>
         <p className="sug-why">
           Adds <b>{usd(v.adds)}</b> in rewards{v.creditsValue ? <> and <b>{usd(v.creditsValue)}</b> in credits</> : null}; the fee is <b>{usd(v.fee)}</b>. That’s{' '}
           <b>{v.net >= 0 ? `+${usd(v.net)}` : `−${usd(-v.net)}`}</b> a year.
+          {dependsOnCredits && ' Tick the credits below that you actually use.'}
         </p>
         {v.credits.length > 0 && (
           <ul className="credits">
@@ -359,8 +307,12 @@ function VerdictRow({ v, confirmed, onConfirm }: { v: Verdict; confirmed: string
         )}
         {v.kind !== 'keep' && (
           <p className="sug-why">
-            {v.kind === 'close' ? 'It about breaks even. ' : 'It costs more than it returns on your spending. '}
-            Before you cancel, ask the issuer about a <b>product change to a no-fee card</b>, which keeps the account open. Closing it outright can lower your credit score (see the note above).
+            {dependsOnCredits
+              ? 'If you don’t use those credits, '
+              : v.kind === 'close'
+                ? 'It about breaks even. '
+                : 'It costs more than it returns on your spending. '}
+            {dependsOnCredits ? 'ask' : 'Before you cancel, ask'} the issuer about a <b>product change to a no-fee card</b>, which keeps the account open. Closing it outright can lower your credit score (see the note above).
           </p>
         )}
       </div>
@@ -368,48 +320,22 @@ function VerdictRow({ v, confirmed, onConfirm }: { v: Verdict; confirmed: string
   );
 }
 
-// ---------- The Labs page ----------
+// ---------- Live privacy check page (#privacy and legacy #labs) ----------
 
-export function LabsPage(props: {
-  on: boolean;
-  onToggle: (on: boolean) => void;
-  held: Card[];
-  mode: PointMode;
-  transactions: Transaction[];
-  months: number;
-  overrides: Record<string, CategoryId>;
-  feed: RotatingFeed;
-  hasStatement: boolean;
-}): ReactNode {
-  const { on, onToggle, held, mode, transactions, months, overrides, feed, hasStatement } = props;
+export function PrivacyPage({ transactions, hasStatement }: { transactions: Transaction[]; hasStatement: boolean }): ReactNode {
   const secrets = useMemo(() => transactions.map((t) => t.description), [transactions]);
-  if (on && !watching()) startNetLog();
+  if (!watching()) startNetLog();
   return (
     <main className="band labs">
       <div className="wrap">
-        <p className="eyebrow">Preview</p>
-        <h1>TapRight Labs</h1>
-        <p className="lede">
-          Early versions of new tools: a cheat sheet built from your own spending, a keep-or-cancel check for annual fees, activation reminders and a live privacy check. They
-          stay off until you turn them on, and everything still runs on your device.
+        <p className="note">
+          <a href={hasStatement ? '#plan' : '#home'}>← Back to {hasStatement ? 'Statement' : 'Home'}</a>
         </p>
-        <Switch on={on} onChange={onToggle} label={on ? 'Labs is on' : 'Labs is off'} />
-        {!on ? (
-          <p className="note">Turning it on adds a Labs link to the menu and a Keep or cancel tab to your statement results. Turn it off any time to get the usual site back. The setting is saved in this browser only.</p>
-        ) : (
-          <>
-            <nav className="labs-nav" aria-label="Labs sections">
-              <a href="#cheatsheet">Cheat sheet</a>
-              <a href="#reminders">Reminders</a>
-              <a href="#privacy-check">Privacy check</a>
-              <a href="#plan">Keep or cancel</a>
-            </nav>
-            {!hasStatement && <p className="note">Add a statement on the <a href="#plan">Statement page</a> to personalize the cheat sheet and unlock Keep or cancel.</p>}
-            <CheatSheetSection held={held} mode={mode} transactions={transactions} months={months} overrides={overrides} />
-            <div id="reminders"><RemindersSection held={held} feed={feed} /></div>
-            <PrivacySection secrets={secrets} />
-          </>
-        )}
+        <PrivacySection secrets={secrets} />
+        <p className="note">
+          Looking for the other former Labs tools? They’re now built into the main site: <b>Save image</b> is on Home’s cheat sheet, <b>Keep or cancel</b> is a tab on{' '}
+          <a href="#plan">Statement</a>, and <b>activation reminders (.ics)</b> appear on <a href="#cards">My cards</a> when you hold a rotating or pick-your-category card.
+        </p>
       </div>
     </main>
   );

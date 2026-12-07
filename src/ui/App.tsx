@@ -24,21 +24,19 @@ import { useAnalysis, tickKey } from './useAnalysis';
 import { useRotatingFeed } from './useRotatingFeed';
 import { statementFrom, type Statement } from './statements';
 import { forgetLabs, recallLabs, rememberLabs, type LabsState } from './labsState';
-import { LabsPage, VerdictView } from './labsView';
+import { PrivacyPage, VerdictView } from './labsView';
 import { startNetLog } from './netlog';
 
-type Page = 'home' | 'plan' | 'cards' | 'labs';
-type Tab = 'plan' | 'suggest' | 'wallet' | 'merchants' | 'columns' | 'verdict';
+type Page = 'home' | 'plan' | 'cards' | 'privacy';
+type Tab = 'plan' | 'suggest' | 'wallet' | 'verdict' | 'merchants' | 'columns';
 const TABS: [Tab, string][] = [
   ['plan', 'Which card where'],
   ['suggest', 'Cards to consider'],
   ['wallet', 'Card values'],
+  ['verdict', 'Keep or cancel'],
   ['merchants', 'Merchants'],
   ['columns', 'File columns'],
 ];
-
-/** TapRight Labs preview tools. Only offered once the person turns Labs on. */
-const LABS_TAB: [Tab, string] = ['verdict', 'Keep or cancel'];
 
 const SAMPLE = readTable(sampleTable());
 /** $30.2k for big figures, whole dollars otherwise. */
@@ -46,8 +44,8 @@ const usdShort = (n: number) => (n >= 10000 ? `$${(n / 1000).toFixed(1)}k` : usd
 const EMPTY = readTable([['Date', 'Description', 'Amount']]);
 const SAVED = recall();
 const SAVED_LABS = recallLabs();
-// Labs' network log has to be watching before the first request to be complete, so it starts here when Labs is already on.
-if (SAVED_LABS.on) startNetLog();
+// Start the in-tab network observer at load so Privacy check can verify every request from the start.
+startNetLog();
 
 type Source = 'none' | 'sample' | 'file';
 
@@ -80,12 +78,11 @@ export function App() {
     setLabsState(next);
     rememberLabs(next);
   };
-  const tabs: [Tab, string][] = labs.on ? [...TABS.slice(0, 3), LABS_TAB, ...TABS.slice(3)] : TABS;
-  // Three pages, one job each: Home (the store lookup, answered in place), My cards at #cards, and Check my statement at
-  // #plan (statements only). Old #use links open Home.
+  const tabs: [Tab, string][] = TABS;
+  // Three main pages (Home, My cards, Statement) plus live Privacy check (#privacy; old #labs links also open it).
   const pageFor = (hash: string): Page => {
     const h = hash.split('?')[0];
-    return h === '#cards' ? 'cards' : h === '#plan' ? 'plan' : h === '#labs' ? 'labs' : 'home';
+    return h === '#cards' ? 'cards' : h === '#plan' ? 'plan' : h === '#privacy' || h === '#privacy-check' || h === '#labs' ? 'privacy' : 'home';
   };
   // The store typed into Home's search; #home?q=Costco or #use?q=Costco opens it filled in.
   const [store, setStore] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q') ?? '');
@@ -110,7 +107,7 @@ export function App() {
     if (t !== 'verdict') track({ event: 'tab', detail: t });
   };
   // Counts which page was opened, by name only (see usage.ts).
-  useEffect(() => { if (page !== 'labs') track({ event: 'open', detail: page }); }, [page]);
+  useEffect(() => { if (page !== 'privacy') track({ event: 'open', detail: page }); }, [page]);
   useEffect(() => { countVisit(); }, []);
   const [readError, setReadError] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -186,6 +183,7 @@ export function App() {
     }
     setGuiding(added.some((s) => missingColumns(s.cols).length > 0));
     setTabState('plan');
+    if (page === 'home') window.location.hash = '#plan';
     track({ event: 'upload' });
   }
 
@@ -212,6 +210,7 @@ export function App() {
     setAsking(false);
     setReadError('');
     if (!touched) setHeld(SAMPLE_HELD);
+    if (page === 'home') window.location.hash = '#plan';
   }
 
   // A card made inside a picker is only added to the catalog; the picker keeps it ticked and saves it with the rest.
@@ -239,8 +238,6 @@ export function App() {
   const unmatched = plan.baselineKind === 'actual' ? Math.round((1 - plan.matchedShare) * 100) : 0;
   const looksHigh = plan.yearlySpend > 500000 || (plan.yearlySpend > 0 && plan.total / plan.yearlySpend > 0.08);
   const loaded = source !== 'none';
-  // Loading a statement from Home moves to the Check my statement page, where the plan shows.
-  useEffect(() => { if (loaded && page === 'home') window.location.hash = '#plan'; }, [loaded, page]);
   const showNumbers = loaded && !guiding && !missing.length && !asking && heldCards.length > 0;
 
   let headline = 'Add the cards you hold to see where each one fits';
@@ -268,7 +265,6 @@ export function App() {
           <a href="#home" aria-current={page === 'home' ? 'page' : undefined}>Home</a>
           <a href="#cards" aria-current={page === 'cards' ? 'page' : undefined}>My cards</a>
           <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Statement</a>
-          {labs.on && <a href="#labs" aria-current={page === 'labs' ? 'page' : undefined}>Labs</a>}
           <a href="/best/">Guides</a>
         </div>
         <ModeToggle mode={mode} onMode={setMode} />
@@ -321,7 +317,7 @@ export function App() {
         </nav>
         <Feedback page={page} />
         <p className="foot-links">
-          <a href="#labs">TapRight Labs{labs.on ? ' (on)' : ''}</a>
+          <a href="#privacy">Privacy check</a>
           {remembered && <button className="linkish foot-forget" onClick={forgetMe}>Forget me</button>}
           <a href="/legal/privacy">Privacy policy</a>
           <a href="/legal/terms">Terms of use</a>
@@ -330,21 +326,11 @@ export function App() {
     </footer>
   );
 
-  if (page === 'labs')
+  if (page === 'privacy')
     return (
       <>
         {topnav}
-        <LabsPage
-          on={labs.on}
-          onToggle={(on) => { setLabs({ ...labs, on }); if (!on) setTabState('plan'); }}
-          held={heldCards}
-          mode={mode}
-          transactions={transactions}
-          months={months}
-          overrides={overrides}
-          feed={feed}
-          hasStatement={showNumbers}
-        />
+        <PrivacyPage transactions={transactions} hasStatement={showNumbers} />
         {footer}
       </>
     );
@@ -358,7 +344,7 @@ export function App() {
             {!(heldCards.length && !changingCards) && <h1>My cards</h1>}
             {heldCards.length && !changingCards ? (
               <>
-                <ThisQuarter held={heldCards} />
+                <ThisQuarter held={heldCards} feed={feed} />
                 {wallet}
                 <p className="note">
                   <button className="linkish" onClick={() => setChangingCards(true)}>Pick my cards from the full list</button>
@@ -376,8 +362,8 @@ export function App() {
       </>
     );
 
-  // Home: the store lookup (saved cards if any, else all cards), examples, how it works. Once a file is loaded, the plan shows.
-  if (page === 'home' && !loaded)
+  // Home: the store lookup (saved cards if any, else all cards) and personal cheat sheet (enriched with top merchants once a statement is loaded).
+  if (page === 'home')
     return (
       <>
         {topnav}
@@ -388,6 +374,8 @@ export function App() {
           onToggleCard={togglePaused}
           onCategory={(id) => setPickCat((p) => ({ id, n: (p?.n ?? 0) + 1 }))}
           overrides={overrides}
+          transactions={showNumbers ? transactions : undefined}
+          months={months}
           typed={!!store.trim()}
           onExample={setStore}
           search={
@@ -603,7 +591,7 @@ export function App() {
                   )}
                 </p>
                 <p className="privacy privacy-line">
-                  Statement stays on your device
+                  Statement stays on your device · <a href="#privacy">Verify live</a>
                   {remembered && (
                     <>
                       {' · '}<button className="linkish" onClick={forgetMe}>Forget me</button>
@@ -638,7 +626,8 @@ export function App() {
                   <button className="btn ghost" onClick={loadSample}>{source === 'sample' ? 'Reload sample data' : 'Try sample data'}</button>
                 </div>
                 <p className="privacy">
-                  <PrivacyBadge pop text="Parsed 100% locally in this tab: your statement is never uploaded or saved." />
+                  <PrivacyBadge pop text="Parsed 100% locally in this tab: your statement is never uploaded or saved." />{' '}
+                  <a href="#privacy">Verify live →</a>
                   {remembered ? (
                     <>
                       {' '}Your cards, merchant fixes and settings are remembered in this browser.{' '}
@@ -717,7 +706,7 @@ export function App() {
               <PlanView plan={plan} held={heldCards} mode={mode} versus={versus} onRotating={() => setTab('wallet')} />
             ))}
           {loaded && tab === 'wallet' && wallet}
-          {loaded && labs.on && tab === 'verdict' &&
+          {loaded && tab === 'verdict' &&
             (showNumbers ? (
               <VerdictView
                 held={heldCards}
