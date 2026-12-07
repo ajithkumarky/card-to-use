@@ -105,6 +105,8 @@ export function verdicts(input: {
 
 export interface CheatRow {
   label: string;
+  /** The category a row stands for, when it is one (so a tile can open that category's ranking). */
+  cat?: CategoryId;
   pick: PurchasePick;
   /** Yearly spend at this merchant or category, when it comes from a statement. */
   spend?: number;
@@ -163,11 +165,11 @@ export function buildCheatSheet(input: {
       return { label, pick: rankForPurchase(held, cat, brand, programs, mode)[0], spend: g.spend * yearly };
     });
   const categories = CHEAT_CATEGORIES.flatMap((cat): CheatRow[] => {
-    const row: CheatRow = { label: CHEAT_LABELS[cat] ?? cat, pick: rankForPurchase(held, cat, undefined, programs, mode)[0] };
+    const row: CheatRow = { label: CHEAT_LABELS[cat] ?? cat, cat, pick: rankForPurchase(held, cat, undefined, programs, mode)[0] };
     if (cat !== 'wholesale' || row.pick.card.network === 'visa') return [row];
     // US Costco warehouses take Visa only, so when the best warehouse card isn't a Visa, say which card to hand over there.
     const visa = rankForPurchase(held, cat, undefined, programs, mode, ['visa']).find((p) => p.accepted !== false);
-    return visa ? [row, { label: 'Costco in store (Visa only)', pick: visa }] : [row];
+    return visa ? [row, { label: 'Costco in store (Visa only)', cat, pick: visa }] : [row];
   });
   return { merchants, categories };
 }

@@ -30,8 +30,8 @@ export function PlanView({ plan, held, mode, versus, onRotating }: { plan: Plan;
   const rotators = held.filter((c) => c.rotating);
   return (
     <section>
-      <h2>Which card to use for each category</h2>
-      <p className="sub">Biggest spending first. Each row shows the card that earns most, where caps run out, what it earns a year, and the gain compared with {versus}.</p>
+      <h2 className="hide-phone">Which card to use for each category</h2>
+      <p className="sub hide-phone">Biggest spending first. Each row shows the card that earns most, where caps run out, what it earns a year, and the gain compared with {versus}.</p>
       {rotators.map((c) => {
         const r = c.rotating!;
         if (r.stale && !r.categories.length) return <StaleNotice key={c.id} card={c} onSet={onRotating} />;

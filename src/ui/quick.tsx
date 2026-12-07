@@ -43,10 +43,10 @@ function why(p: PurchasePick, cat: CategoryId, brand?: BrandId): string {
 }
 
 /** Kinds of purchase as pills that wrap. On a phone only the first eight show, with the rest one tap away, instead of a strip that clips at the edge. */
-function CatChips({ cat, onPick }: { cat: CategoryId | null; onPick: (k: CategoryId) => void }) {
+function CatChips({ cat, onPick, idle }: { cat: CategoryId | null; onPick: (k: CategoryId) => void; idle?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className={`chips cat-wrap${open ? ' open' : ''}`} role="group" aria-label="Kind of purchase">
+    <div className={`chips cat-wrap${open ? ' open' : ''}${idle ? ' idle' : ''}`} role="group" aria-label="Kind of purchase">
       {CATEGORY_IDS.map((k) => (
         <button key={k} className="pill" aria-pressed={cat === k} onClick={() => onPick(k)}>
           {CATEGORY_LABELS[k]}
@@ -72,14 +72,24 @@ interface QuickProps {
   /** The typed store, kept by the page so Home's example buttons can fill it in. */
   merchant: string;
   onMerchant: (v: string) => void;
+  /** A category chosen elsewhere on the page (a cheat-sheet tile). `n` changes on every tap so the same category can be chosen again. */
+  forced?: { id: CategoryId; n: number } | null;
 }
 
 /** The store lookup on Home: type where you're about to pay and see which of your cards earns most there. No file needed. */
-export function QuickPick({ held, all, picking, mode, onMode, overrides, picker, merchant, onMerchant }: QuickProps) {
+export function QuickPick({ held, all, picking, mode, onMode, overrides, picker, merchant, onMerchant, forced }: QuickProps) {
   const saved = held.length > 0;
   const pool = saved ? held : all;
   const [chosen, setChosen] = useState<CategoryId | null>(null);
   const [changing, setChanging] = useState(false);
+  useEffect(() => {
+    if (!forced) return;
+    onMerchant('');
+    setChosen(forced.id);
+    setChanging(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [forced?.n]);
   const typed = merchant.trim();
   const guessed = typed ? categorize(typed, '', overrides) : null;
   const cat = chosen ?? guessed;
@@ -109,7 +119,7 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
     );
 
   return (
-    <section className="quick">
+    <section className={`quick${saved ? ' saved' : ''}`}>
       <label className="find big">
         Where are you paying?
         <input
@@ -140,14 +150,17 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
               ) : (
                 <>
                   <b>{known && !chosen ? known.name : typed || CATEGORY_LABELS[cat]}</b>
-                  <span className="matched-cat">{known && !chosen ? 'counts as ' : chosen && typed ? 'treated as ' : ''}{where(cat, brand, known?.name)}</span>
+                  <span className="matched-cat"><span className="matched-pre">{known && !chosen ? 'counts as ' : chosen && typed ? 'treated as ' : ''}</span>{where(cat, brand, known?.name)}</span>
+                  {known?.accepts && known.accepts.length < 4 && !chosen && (
+                    <span className="matched-accepts">{known.accepts.map((n) => NETWORK_NAMES[n]).join(', ')} only</span>
+                  )}
                 </>
               )}
             </div>
             <div className="matched-actions">
-              <button className="linkish" aria-expanded={changing} onClick={() => setChanging((v) => !v)}>Change category</button>
+              <button className="linkish" aria-expanded={changing} onClick={() => setChanging((v) => !v)}><span className="long">Change category</span><span className="short">Change</span></button>
               {(typed || chosen) && (
-                <button className="linkish" onClick={() => { onMerchant(''); setChosen(null); setChanging(false); }}>Clear</button>
+                <button className="linkish clear" onClick={() => { onMerchant(''); setChosen(null); setChanging(false); }}>Clear</button>
               )}
             </div>
           </div>
@@ -158,8 +171,8 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
         </div>
       ) : (
         <>
-          <p className="note">{unsure ? `I don’t know “${typed}”. Pick what you’re buying for a better answer:` : 'Type a store, or pick what you’re buying:'}</p>
-          <CatChips cat={cat} onPick={setChosen} />
+          <p className={`note${unsure ? '' : ' idle-hint'}`}>{unsure ? `I don’t know “${typed}”. Pick what you’re buying for a better answer:` : 'Type a store, or pick what you’re buying:'}</p>
+          <CatChips cat={cat} onPick={setChosen} idle />
         </>
       )}
       {best && saved && held.filter((c) => c.rotating?.stale).map((c) => <StaleNotice key={c.id} card={c} />)}

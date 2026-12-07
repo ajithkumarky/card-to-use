@@ -252,7 +252,7 @@ function table(all: Ranked[], bizDefault = false): string {
   // A few more than the ten shown, so the filters (business cards, annual fee, my cards) still have a full list to draw from.
   const rows = all.filter((p, i) => i < TOP + 8 || p.cashRank < TOP + 8);
   const worthToggle = differs(all.slice(0, TOP), asCash(all).slice(0, TOP)) || all.slice(0, TOP).some((p) => pts(p) && Math.abs(p.cashCents - p.cents) > 0.005);
-  const filters = `<div class="fchips" data-filters${bizDefault ? ' data-biz-default="1"' : ''} role="group" aria-label="Filter the list" hidden><button type="button" data-f="biz" aria-pressed="false">Hide business cards</button><button type="button" data-f="nofee" aria-pressed="false">No annual fee</button><button type="button" data-f="mine" aria-pressed="false" hidden>My cards</button></div>`;
+  const filters = `<div class="fchips" data-filters${bizDefault ? ' data-biz-default="1"' : ''} role="group" aria-label="Filter the list" hidden><button type="button" data-f="biz" aria-pressed="false"><span class="long">Hide business cards</span><span class="short">Hide business</span></button><button type="button" data-f="nofee" aria-pressed="false"><span class="long">No annual fee</span><span class="short">No fee</span></button><button type="button" data-f="mine" aria-pressed="false" hidden>My cards</button></div>`;
   return `<div class="tbar">${worthToggle ? POINTS_TOGGLE : ''}${filters}</div><div class="scroll"><table data-top="${TOP}">
 <thead><tr><th>Card</th><th>Earns</th><th>Per $100</th></tr></thead>
 <tbody>
@@ -303,7 +303,7 @@ function summaries(rows: Ranked[], what: string): string {
 
 /** Pages that share a merchant but differ by how you pay (in store, online, at the pump), shown as tabs. */
 const CHANNELS: { group: string; tabs: [string, string][] }[] = [
-  { group: 'Costco', tabs: [['Costco', 'In-warehouse (Visa only)'], ['Costco.com', 'Costco.com'], ['Costco gas', 'Costco gas']] },
+  { group: 'Costco', tabs: [['Costco', 'Warehouse (Visa)'], ['Costco.com', 'Costco.com'], ['Costco gas', 'Costco gas']] },
   { group: 'Walmart', tabs: [['Walmart', 'In store'], ['Walmart.com', 'Walmart.com']] },
   { group: 'Target', tabs: [['Target', 'In store'], ['Target.com', 'Target.com']] },
 ];
@@ -314,6 +314,13 @@ function channelTabs(m: Merchant): string {
   if (!g) return '';
   const link = ([n, label]: [string, string]) => `<a href="/best/${slugify(n)}"${n === m.name ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
   return `<nav class="tabs" aria-label="Where you shop at ${esc(g.group)}">${g.tabs.map(link).join('')}</nav>`;
+}
+
+/** One line for phones: the first sentence of the note, plus which network the store takes when it takes only one. */
+function shortNote(m: Merchant): string {
+  const first = (m.note ?? '').split(/(?<=\.)\s/)[0].replace(/\.$/, '');
+  const only = m.accepts?.length === 1 ? ` ${m.accepts[0] === 'visa' ? 'Visa' : m.accepts[0]} only.` : '';
+  return `${first}.${only}`;
 }
 
 /** The three quick picks for one valuation: best overall, best with no annual fee, best simple cash back. Personal cards only, so a business card doesn't lead. */
@@ -425,7 +432,7 @@ function merchantPage(m: Merchant): Page {
       title: `Best credit card for ${esc(m.name)}`,
       kicker: `<p class="kicker">Card issuers count ${esc(m.name)} as <a href="/best/${CATEGORY_SLUGS[m.category]}">${esc(CATEGORY_LABELS[m.category].toLowerCase())}</a>.</p>`,
       tabs: channelTabs(m),
-      note: m.note ? `<p class="callout">${esc(m.note)}</p>` : '',
+      note: m.note ? `<p class="callout hide-phone">${esc(m.note)}</p><p class="callout-short">${esc(shortNote(m))}</p>` : '',
       all,
       what: m.name,
       refused: m.accepts ? libraryCards.filter((c) => !all.some((p) => p.card.id === c.id)) : [],

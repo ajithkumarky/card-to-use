@@ -469,15 +469,23 @@ button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;
 }
 .lhero{overflow:clip}
 
-/* Option A, phones: the checkout cheat sheet is a grid of big tiles you can read at a glance. */
+/* Option A, phones: the checkout cheat sheet is a grid of big tiles you can tap to open that category's ranking. */
+.cheat li{padding:0}
+.cheat-btn{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;width:100%;padding:9px 0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.cheat-more{display:none}
 @media(max-width:640px){
-.glance .cheat{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
-.glance .cheat li{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"mini name" "card card";align-items:center;gap:6px 8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.glance .cheat li .mini{grid-area:mini}
-.glance .cheat-name{grid-area:name;font-size:13px;color:var(--mut);font-weight:400}
-.glance .cheat-card{grid-area:card;text-align:left;font-size:14px;line-height:1.3}
+.glance .cheat{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.glance .cheat li{border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.glance .cheat li:hover{border-color:var(--primary)}
+.glance .cheat-btn{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"mini name" "card card";gap:4px 8px;padding:9px 11px}
+.glance .cheat-btn .mini{grid-area:mini}
+.glance .cheat-name{grid-area:name;font-size:12px;color:var(--mut);font-weight:400;line-height:1.2}
+.glance .cheat-card{grid-area:card;text-align:left;font-size:14px;line-height:1.25}
 .glance .cheat-card small{color:var(--gain);font-weight:600;font-size:14px;display:inline}
-.glance{max-width:none}
+.glance .cheat:not(.open) li:nth-child(n+9){display:none}
+.cheat-more{display:inline-flex;align-items:center;min-height:36px;color:var(--primary);font-weight:600}
+.glance{max-width:none;margin-bottom:16px}
+.glance summary h2{font-size:18px}
 }
 /* Option B, desktop: your wallet and the value setting stay docked beside the lookup. */
 .rail-wallet{display:none}
@@ -519,3 +527,93 @@ button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;
 .apr{margin:6px 0 10px;font-size:14px}
 .apr summary{cursor:pointer;color:var(--primary);font-weight:600;min-height:32px;display:flex;align-items:center;width:max-content}
 .apr .note{margin:4px 0 0}
+
+/* ---- Mobile density (phones): the answer first, the chrome last ---- */
+.phone-only{display:none}
+.long{display:inline}.short{display:none}
+.foot-forget{margin-left:8px}
+@media(max-width:640px){
+.hide-phone{display:none!important}
+.phone-only{display:block}
+.long{display:none}.short{display:inline}
+.rates-checked{display:none}
+.saved-note{display:none}
+.band{padding-top:14px;padding-bottom:14px}
+.lhero.lb{padding-top:8px;padding-bottom:6px}
+h1{font-size:26px;margin-bottom:8px}
+
+/* Home, idle: the search, then the cheat sheet. The category pills would repeat the tiles. */
+.quick.saved .idle-hint,.quick.saved .cat-wrap.idle{display:none}
+label.find.big{margin:0}
+
+/* Home, searching: the winner sits right under the search, with a one-line strip about the store after it. */
+.quick{display:flex;flex-direction:column}
+.quick>*{order:6}
+.quick>label.find{order:0}
+.quick .answer{display:contents}
+.quick .answer>*{order:6}
+.quick .answer-card{order:1;grid-template-columns:116px minmax(0,1fr);gap:12px;padding:12px;margin-top:10px}
+.quick .answer-card .cc{padding:8px 9px;border-radius:9px}
+.quick .answer-card .cc .nm{font-size:11px}
+.quick .answer-card .cc .is{font-size:9px}
+.quick .answer-card .chip{width:20px;height:14px}
+.quick .answer-card h2{font-size:22px;margin:0}
+.quick .answer-rate{font-size:16px;white-space:nowrap;margin:0 0 4px}
+.quick .answer-card .note{font-size:13px;margin:0 0 4px}
+.quick .matched{order:2;display:block;padding:6px 10px;margin:8px 0}
+.quick .matched-main{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.quick .matched-tick,.quick .matched-note,.quick .matched-actions .clear{display:none}
+.quick .matched-main>div:nth-child(2){flex:1;min-width:0;flex-wrap:nowrap;gap:0;font-size:14px;white-space:nowrap;overflow:hidden}
+.quick .matched-main b{font-size:15px;font-weight:600}
+.quick .matched-main b:has(+ .matched-cat){display:none}
+.quick .matched-pre{display:none}
+.quick .matched-cat{font-size:14px;color:var(--ink)}
+.quick .matched-cat,.quick .matched-accepts{overflow:hidden;text-overflow:ellipsis}
+.quick .matched-accepts::before{content:"\00a0·\00a0"}
+.quick .matched-accepts{color:var(--warn)}
+.quick .matched-actions{flex:none;width:auto;padding-left:0;gap:0}
+.quick .matched-actions .linkish{min-height:36px;font-size:14px}
+.quick .also{order:3;margin:0}
+.quick .also li{padding:6px 0}
+.guide-link{display:none}
+
+/* My cards: one row per card, tap to open */
+.wallet-intro{display:none}
+.addbar{flex-wrap:nowrap;gap:8px;margin-bottom:12px}
+.addbar .btn{min-height:40px;padding:6px 10px;font-size:15px;flex:1}
+.tiles{grid-template-columns:minmax(0,1fr);gap:8px}
+.tile{padding:0;gap:0;overflow:hidden}
+.tile>.cc{display:none}
+.tile:not(.open)>*:not(.tile-head){display:none}
+.tile.open>*:not(.tile-head){margin:0 14px}
+.tile.open>:last-child{margin-bottom:14px}
+.tile.open>.tile-head+*{margin-top:4px}
+.tile>*:not(.tile-head)+*:not(.tile-head){margin-top:10px}
+.tile-head{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 14px;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.tile-head .mini{width:42px;height:28px}
+.th-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.th-text b{font-size:16px}
+.th-text small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th-chev{flex:none;color:var(--mut);transition:transform .15s}
+.tile.open .th-chev{transform:rotate(180deg)}
+
+/* Statement: a short header with three numbers, then the tabs */
+.stmt-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 6px;font-size:14px;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;margin:0 0 6px}
+.kpis>div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.kpis dt{font-size:12px;color:var(--mut)}
+.kpis dd{margin:0;font:600 18px/1.2 Outfit,Inter,sans-serif;white-space:nowrap}
+.kpis dd small{font:400 12px Inter,sans-serif;color:var(--mut)}
+.kpis .best{border-color:var(--gain)}
+.kpis .best dd{color:var(--gain)}
+.kpis .best dd small{color:var(--gain)}
+.stmt-net{margin:0 0 6px;font-size:13px;color:var(--mut)}
+.stmt-warn{margin:0 0 4px;font-size:13px;padding:6px 10px;border-radius:8px;background:var(--warn-bg);color:var(--warn);border-left:4px solid var(--warn)}
+.top .grid{gap:8px}
+}
+
+@media(max-width:640px){
+.top .pts-toggle>span{display:none}
+.top .modebar{margin-top:6px}
+.top .seg button{min-height:34px;padding:4px 10px;font-size:14px}
+}

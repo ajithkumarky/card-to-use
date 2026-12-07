@@ -39,20 +39,22 @@
     // The box under the heading
     box.textContent = '';
     box.classList.add('ready');
+    var g = document.querySelector('.guide');
+    if (g) g.classList.add('has-wallet');
     box.appendChild(el('p', 'mt', 'Your best card here'));
     if (mine.length) {
       var w = mine[0];
       var line = el('p', 'win');
+      line.appendChild(el('span', 'lead', 'Your best: '));
       line.appendChild(el('a', null, w.n, '/cards/' + w.id));
-      line.appendChild(el('span', null, ' · ' + w.r + ' · '));
-      var v = el('b', null, money(w[key]));
-      line.appendChild(v);
-      line.appendChild(el('span', null, ' per $100'));
+      line.appendChild(el('span', 'rate', ' · ' + w.r));
+      line.appendChild(el('span', null, ' · '));
+      line.appendChild(el('b', null, money(w[key]) + '/$100'));
       box.appendChild(line);
     } else {
       box.appendChild(el('p', 'win', 'None of your saved cards are accepted here.'));
     }
-    if (names) box.appendChild(el('p', 'ms', 'Not accepted here: ' + names + '.'));
+    if (names) box.appendChild(el('p', 'ms', 'Not taken: ' + names));
     box.appendChild(el('a', 'edit', 'Change my cards', '/#cards'));
 
     // The side rail (wide screens)

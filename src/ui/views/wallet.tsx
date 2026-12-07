@@ -128,15 +128,23 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
   const ids = held.map((c) => c.id);
   const [picking, setPicking] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  // Phones show each card as one row; tapping opens the rest. Wide screens show every tile in full.
+  const [open, setOpen] = useState<string[]>([]);
+  const toggle = (id: string) => setOpen((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
+  const subline = (c: Card) => {
+    const top = (Object.entries(c.rates) as [CategoryId, { rate: number }][]).sort((a, b) => b[1].rate - a[1].rate).slice(0, 3);
+    const rates = top.length ? top.map(([cat, r]) => `${r.rate}${c.program === 'cash' ? '%' : 'x'} ${label(cat)}`).join(', ') : `${c.base}${c.program === 'cash' ? '%' : 'x'} on everything`;
+    return `${c.issuer} · ${c.annualFee ? `$${c.annualFee}/yr` : 'no fee'} · ${rates}`;
+  };
   return (
     <section>
-      <p className="sub">Each tile shows the rates, caps and fee, and whether the card pays for itself at your spending.</p>
+      <p className="sub wallet-intro">Each tile shows the rates, caps and fee, and whether the card pays for itself at your spending.</p>
       {picking ? (
         <CardPicker cards={all} held={ids} doneLabel="Save my cards" onCustom={onCustom} onDone={(x) => { onHeld(x); setPicking(false); }} />
       ) : (
         <div className="addbar">
-          <button className="btn" onClick={() => setPicking(true)}>Add or remove cards</button>
-          <button className="btn ghost" onClick={() => setShowForm(true)}>Add a card that isn’t listed</button>
+          <button className="btn" onClick={() => setPicking(true)}><span className="long">Add or remove cards</span><span className="short">+ Add / remove</span></button>
+          <button className="btn ghost" onClick={() => setShowForm(true)}><span className="long">Add a card that isn’t listed</span><span className="short">+ Custom card</span></button>
         </div>
       )}
       {showForm && <CustomCardForm onSave={(c) => { onCustom(c); setShowForm(false); }} onCancel={() => setShowForm(false)} count={all.filter((c) => c.custom).length} />}
@@ -145,7 +153,15 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
           const sum = plan?.cards.find((s) => s.card.id === c.id);
           const program = programs[c.program];
           return (
-            <article className="tile" key={c.id}>
+            <article className={`tile${open.includes(c.id) ? ' open' : ''}`} key={c.id}>
+              <button type="button" className="tile-head" aria-expanded={open.includes(c.id)} onClick={() => toggle(c.id)}>
+                <Mini card={c} />
+                <span className="th-text">
+                  <b>{c.name}</b>
+                  <small>{subline(c)}</small>
+                </span>
+                <span className="th-chev" aria-hidden="true">▾</span>
+              </button>
               <CardArt card={c} />
               <dl className="kv">
                 <dt>Annual fee</dt>

@@ -125,3 +125,35 @@ tr.is-yours td{background:color-mix(in srgb,var(--primary) 8%,var(--bg))}
 .nomatch{padding:10px 0}
 /* Wide screens: the side rail already names your best card, so the box above the picks would say the same thing twice. */
 @media(min-width:900px){.guide.has-rail .mine{display:none}}
+
+.callout-short{display:none}
+.mine .win .lead,.mine .win .rate{display:inline}
+@media(max-width:899px){.rail{display:none}}
+@media(max-width:640px){
+.hide-phone{display:none!important}
+.checked{display:none}
+.callout-short{display:block;margin:0 0 8px;font-size:14px;color:var(--mut)}
+.tabs{margin:2px -16px 10px;padding:0 16px}
+.tabs a{min-height:40px;padding:2px 12px;font-size:14px}
+/* A saved card makes a two-line banner; the pick cards would repeat it above the table. */
+.mine.ready{padding:8px 12px;margin:6px 0 8px}
+.mine.ready .mt,.mine .edit{display:none}
+.mine .win{font-size:15px;margin:0}
+.mine .win .rate{display:none}
+.mine .ms{margin:2px 0 0;font-size:13px}
+.guide.has-wallet .picks{display:none}
+.tbar{gap:0 8px}
+.pts{margin:6px 0 4px;gap:4px 8px}
+.pts #pts-label{display:none}
+.pts button{padding:4px 10px;min-height:32px;font-size:13px}
+.pts .help{width:24px;height:24px;font-size:12px}
+.fchips{gap:4px;margin:6px 0 6px}
+.fchips button{min-height:32px;padding:2px 10px;font-size:13px}
+}
+
+.short{display:none}
+@media(max-width:640px){
+.long{display:none}.short{display:inline}
+.tabs a{padding:2px 10px;font-size:13.5px}
+.tabs{gap:5px}
+}
