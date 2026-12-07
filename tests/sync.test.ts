@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { catalog } from '../src/core/catalog';
+import jsQR from 'jsqr';
 import { makeQrMatrix, qrSvgPath } from '../src/core/qr';
 import { applySyncPayload, buildSyncUrl, decodeSync, encodeSync } from '../src/core/sync';
 import type { Card } from '../src/core/types';
@@ -68,7 +69,33 @@ describe('zero-account #sync transfer', () => {
   });
 });
 
+function scan(text: string): string | null {
+  const m = makeQrMatrix(text)!;
+  const scale = 4, quiet = 4, w = (m.length + quiet * 2) * scale;
+  const px = new Uint8ClampedArray(w * w * 4).fill(255);
+  for (let r = 0; r < m.length; r++)
+    for (let c = 0; c < m.length; c++)
+      if (m[r][c])
+        for (let y = 0; y < scale; y++)
+          for (let x = 0; x < scale; x++) {
+            const i = (((r + quiet) * scale + y) * w + (c + quiet) * scale + x) * 4;
+            px[i] = px[i + 1] = px[i + 2] = 0;
+          }
+  return jsQR(px, w, w)?.data ?? null;
+}
+
 describe('local SVG QR generator', () => {
+  // Regression: the format-info bits were transposed, so every code looked fine but no phone could read it.
+  it('produces codes a real QR reader decodes, at every version up to V15', () => {
+    for (const len of [5, 20, 40, 60, 80, 100, 130, 170, 210, 250, 290, 340, 380, 412]) {
+      const text = 'https://cards.kidiyoor.com/#sync=' + 'aB3-_'.repeat(100).slice(0, Math.max(0, len - 33));
+      expect(scan(text.slice(0, len)), `length ${len}`).toBe(text.slice(0, len));
+    }
+    const token = encodeSync({ held: ['chase-sapphire-preferred', 'amex-gold'], mode: 'cash' });
+    const url = buildSyncUrl('https://cards.kidiyoor.com', token);
+    expect(scan(url)).toBe(url);
+  });
+
   it('encodes short and typical sync URLs into valid square QR matrices with finder patterns', () => {
     const token = encodeSync({ held: ['chase-sapphire-preferred', 'amex-gold', 'citi-double-cash', 'capital-one-savor'] });
     const url = buildSyncUrl('https://cards.kidiyoor.com', token);
