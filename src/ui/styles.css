@@ -825,3 +825,16 @@ label.find.big{margin:0}
 .foot .fb{margin:4px 0}
 .foot .foot-links{margin:6px 0 0;font-size:12.5px;gap:4px 12px}
 }
+
+/* My cards: Advanced point values drawer */
+.values-drawer{margin:18px 0 6px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px}
+.values-drawer summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.values-drawer .note{margin:0 0 8px;font-size:13px}
+.values-list{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.values-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:6px 10px}
+.values-list label{font-size:14px}
+.values-list small{color:var(--mut);font-size:12px}
+.cpp-field{display:inline-flex;align-items:center;gap:4px}
+.cpp-field input{width:78px;min-height:40px;font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:var(--canvas);color:var(--ink)}
+@media(max-width:520px){.values-list li{grid-template-columns:minmax(0,1fr) auto}.values-list small,.values-list .linkish{grid-column:1/-1}}
+.values-list .cpp-hint { display: block; grid-column: 1 / -1; color: var(--muted, inherit); }

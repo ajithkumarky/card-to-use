@@ -264,7 +264,7 @@ ${rows
   .join('\n')}
 </tbody></table></div>
 <p class="note nomatch" hidden>No cards match these filters.</p>
-<p class="note" data-pm="best both">“Per $100” counts points at a realistic best value (transfers or award bookings); the smaller figure is what they’re worth as cash. Welcome offers and credits aren’t included.</p>
+<p class="note" data-pm="best both">“Per $100” counts points at a typical transfer-partner value (about 1.25–1.8¢ per point on the big bank programs); the smaller figure is what they’re worth as cash. Welcome offers and credits aren’t included.</p>
 <p class="note" data-pm="cash" hidden>“Per $100” counts points at what they’re worth as cash (a statement credit or cash out, 1¢ a point or less). Welcome offers and credits aren’t included.</p>`;
 }
 
@@ -587,7 +587,7 @@ function comparePage(pair: [string, string], a: Card, b: Card): Page {
 <tr><td>APR</td><td>${esc(a.apr)}</td><td>${esc(b.apr)}</td></tr>
 ${cats.map((x) => `<tr><td><a href="/best/${CATEGORY_SLUGS[x.cat]}">${esc(CATEGORY_LABELS[x.cat])}</a></td><td>${cell(x.ra)}</td><td>${cell(x.rb)}</td></tr>`).join('\n')}
 </tbody></table></div>
-<p class="note">Per $100 counts points at a realistic best value; welcome offers and credits are not included. Rates checked ${CHECKED}.</p>
+<p class="note">Per $100 counts points at a typical transfer-partner value (about 1.25–1.8¢ per point on the big bank programs); welcome offers and credits are not included. Rates checked ${CHECKED}.</p>
 <p>Read each card in full: <a href="/cards/${a.id}">${esc(na)}</a> and <a href="/cards/${b.id}">${esc(nb)}</a>.</p>
 ${cta('See which one fits your spending')}`,
   };

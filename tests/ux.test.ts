@@ -35,7 +35,7 @@ describe('cleanMerchant', () => {
 describe('rateText', () => {
   it('labels the unit: pts, or cash', () => {
     const gold = libraryCards.find((c) => c.program === 'mr')!;
-    expect(rateText(gold, 4, programs, 'best')).toBe('8% pts · 4x points'); expect(rateText(gold, 4, programs, 'cash')).toMatch(/% cash · 4x points/);
+    expect(rateText(gold, 4, programs, 'best')).toBe('5.2% pts · 4x points'); expect(rateText(gold, 4, programs, 'cash')).toMatch(/% cash · 4x points/);
     const cash = libraryCards.find((c) => c.program === 'cash')!;
     expect(rateText(cash, 2, programs, 'best')).toBe('2% cash');
   });
