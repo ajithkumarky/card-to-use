@@ -510,7 +510,7 @@ function bestHub(merchants: Merchant[]): Page {
     crumbs: [['Best cards', '/best/']],
     filter: true,
     body: `<h1>Best credit card for every purchase</h1>
-<p class="lede">Rankings of about 100 US credit cards by what they earn per dollar, with caps and annual fees.</p>
+<p class="lede"><b>Best cards across every issuer.</b> Compare all 100+ cards to see if you’re leaving rewards on the table. Ranked by what they earn per dollar, with caps and annual fees.</p>
 ${findBox('Find a store or category', 'Like Costco, groceries or Delta')}
 <h2>By category</h2><p class="links">${CATEGORY_IDS.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>
 <h2>By store</h2><p class="links">${merchants.map((m) => `<a href="/best/${slugify(m.name)}">${esc(m.name)}</a>`).join('')}</p>

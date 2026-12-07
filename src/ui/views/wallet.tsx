@@ -24,6 +24,8 @@ interface WalletProps {
   onRotating: (id: string, cats: CategoryId[]) => void;
   choices: Choices;
   onChoice: (id: string, picks: CategoryId[][]) => void;
+  /** The page heading, shown on one row with the add buttons. */
+  title?: string;
 }
 
 /** Category pickers for a pick-your-category card (Cash+, Customized Cash, Custom Cash). */
@@ -124,7 +126,7 @@ function WalletVerdict({ card, earned, adds }: { card: Card; earned: number; add
   );
 }
 
-export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRotating, choices, onChoice }: WalletProps) {
+export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRotating, choices, onChoice, title }: WalletProps) {
   const ids = held.map((c) => c.id);
   const [picking, setPicking] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -146,15 +148,17 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
   };
   return (
     <section>
-      <p className="sub wallet-intro">Each tile shows the rates, caps and fee, and whether the card pays for itself at your spending.</p>
+      <div className="wallet-head">
+        {title && <h1>{title}</h1>}
       {picking ? (
         <CardPicker cards={all} held={ids} doneLabel="Save my cards" onCustom={onCustom} onDone={(x) => { onHeld(x); setPicking(false); }} />
       ) : (
         <div className="addbar">
-          <button className="btn" onClick={() => setPicking(true)}><span className="long">Add or remove cards</span><span className="short">+ Add / remove</span></button>
-          <button className="btn ghost" onClick={() => setShowForm(true)}><span className="long">Add a card that isn’t listed</span><span className="short">+ Custom card</span></button>
+          <button className="btn" onClick={() => setPicking(true)}><span className="long">+ Add or remove cards</span><span className="short">+ Add / remove</span></button>
+          <button className="btn ghost" onClick={() => setShowForm(true)}><span className="long">+ Custom card</span><span className="short">+ Custom card</span></button>
         </div>
       )}
+      </div>
       {showForm && <CustomCardForm onSave={(c) => { onCustom(c); setShowForm(false); }} onCancel={() => setShowForm(false)} count={all.filter((c) => c.custom).length} />}
       <div className="tiles">
         {held.map((c) => {
@@ -170,19 +174,14 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                 </span>
                 <span className="th-chev" aria-hidden="true">▾</span>
               </button>
+              <div className="tile-bar">
+                <Mini card={c} />
+                <span className="tb-name"><b>{c.name}</b> <small>{c.issuer}</small></span>
+                <span className="fee-pill">{c.annualFee ? `${usd(c.annualFee)}/yr` : 'No fee'}</span>
+                <button type="button" className="linkish tb-remove" onClick={() => onHeld(ids.filter((x) => x !== c.id))}>Remove</button>
+              </div>
               <CardArt card={c} />
-              <dl className="kv">
-                <dt>Annual fee</dt>
-                <dd>{usd(c.annualFee)}</dd>
-                <dt>Rewards</dt>
-                <dd>{program.name}</dd>
-                {c.program !== 'cash' && (
-                  <>
-                    <dt>Point value (our estimate)</dt>
-                    <dd>{program.bestCents}¢ best, {program.cashCents}¢ cash</dd>
-                  </>
-                )}
-              </dl>
+              <p className="kvline">{program.name}{c.program !== 'cash' ? ` · ${program.bestCents}¢ best / ${program.cashCents}¢ cash` : ''}</p>
               <details className="apr">
                 <summary>APR &amp; terms</summary>
                 <p className="note">APR: {c.apr}. Check {c.issuer}’s current terms before you rely on it.</p>
@@ -260,7 +259,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                   <WalletVerdict card={c} earned={sum.earned} adds={adds?.get(c.id)} />
                 </>
               )}
-              <button className="btn ghost" onClick={() => onHeld(ids.filter((x) => x !== c.id))}>Remove</button>
+              <button className="btn ghost tile-remove" onClick={() => onHeld(ids.filter((x) => x !== c.id))}>Remove</button>
             </article>
           );
         })}
