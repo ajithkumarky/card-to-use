@@ -110,6 +110,8 @@ export interface CheatRow {
   pick: PurchasePick;
   /** Yearly spend at this merchant or category, when it comes from a statement. */
   spend?: number;
+  /** On the folded "Everything else" row: the categories it stands in for, because the same card wins them at the same rate. */
+  folds?: string[];
 }
 
 export interface CheatSheet {
@@ -172,6 +174,18 @@ export function buildCheatSheet(input: {
     return visa ? [row, { label: 'Costco in store (Visa only)', cat, pick: visa }] : [row];
   });
   return { merchants, categories };
+}
+
+/**
+ * Folds the category rows around the catch-all card. A category the same card wins at the same rate as "Everything else" says nothing new,
+ * so it joins that row; a category with a different winner (a bonus card, or a network restriction like Costco's Visa-only) keeps its own.
+ */
+export function foldCheatRows(rows: CheatRow[]): CheatRow[] {
+  const other = rows.find((r) => r.cat === 'other');
+  if (!other) return rows;
+  const same = (r: CheatRow) => !!r.cat && r.cat !== 'other' && r.pick.card.id === other.pick.card.id && Math.abs(r.pick.cents - other.pick.cents) < 0.005;
+  const folded = rows.filter(same).map((r) => r.label);
+  return rows.filter((r) => !same(r)).map((r) => (r === other ? { ...r, folds: folded } : r));
 }
 
 // ---------- Activation reminders (.ics) ----------

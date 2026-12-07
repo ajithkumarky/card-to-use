@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BRANDS } from '../../core/categories';
 import { programs } from '../../core/catalog';
-import { type Plan } from '../../core/recommend';
+import { rankForPurchase, type Plan } from '../../core/recommend';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode } from '../../core/types';
 import { officialSite } from '../../core/issuers';
 import { rateText, usd } from '../format';
@@ -130,6 +130,14 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
   const [showForm, setShowForm] = useState(false);
   // Phones show each card as one row; tapping opens the rest. Wide screens show every tile in full.
   const [open, setOpen] = useState<string[]>([]);
+  // The card that wins everyday spending. Where it wins only at its base rate, the list says "Everything else" instead of naming each category.
+  const catchAll = held.length ? rankForPurchase(held, 'other', undefined, programs, mode)[0]?.card.id : undefined;
+  const useFor = (c: Card, cats: CategoryId[]) => {
+    if (!cats.length) return 'nothing at your current spending';
+    if (c.id !== catchAll) return cats.map(label).join(', ');
+    const atBase = (k: CategoryId) => k === 'other' || (c.rates[k]?.rate ?? c.base) <= c.base;
+    return [...cats.filter((k) => !atBase(k)).map(label), ...(cats.some(atBase) ? ['Everything else'] : [])].join(', ');
+  };
   const toggle = (id: string) => setOpen((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
   const subline = (c: Card) => {
     const top = (Object.entries(c.rates) as [CategoryId, { rate: number }][]).sort((a, b) => b[1].rate - a[1].rate).slice(0, 3);
@@ -247,7 +255,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
               {sum && (
                 <>
                   <p style={{ fontSize: 14 }}>
-                    <b>Use for:</b> {sum.categories.length ? sum.categories.map(label).join(', ') : 'nothing at your current spending'}
+                    <b>Use for:</b> {useFor(c, sum.categories)}
                   </p>
                   <WalletVerdict card={c} earned={sum.earned} adds={adds?.get(c.id)} />
                 </>
