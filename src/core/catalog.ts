@@ -1,7 +1,9 @@
 import raw from '../data/cards.json';
+import { withPerks } from './perks';
 import type { Card, Catalog, ProgramId, Program } from './types';
 
-export const catalog = raw as Catalog;
+const baseCatalog = raw as Catalog;
+export const catalog: Catalog = { ...baseCatalog, cards: baseCatalog.cards.map(withPerks) };
 export const programs = Object.fromEntries(catalog.programs.map((p) => [p.id, p])) as Record<ProgramId, Program>;
 export const libraryCards: Card[] = catalog.cards;
 

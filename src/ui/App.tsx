@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { catalog, checkedOn } from '../core/catalog';
+import { cardsForPerson, DEFAULT_HOUSEHOLD, type HouseholdConfig, type HouseholdView } from '../core/household';
 import { applySyncPayload, decodeSync, type SyncPayload } from '../core/sync';
 import { missingColumns, readTable, type ColumnMap } from '../core/parse';
-import type { Card, CategoryId, PointMode } from '../core/types';
+import type { Card, CategoryId, PointMode, SubTarget } from '../core/types';
 import { BRANDS, CATEGORY_LABELS } from '../core/categories';
 import { unmatchedLabels } from '../core/recommend';
 import { type Choices } from '../core/choices';
@@ -34,6 +35,7 @@ import { forgetTodo, recallTodo, rememberTodo } from './todoState';
 import { periodTodos } from '../core/todos';
 import { PrivacyPage, VerdictView } from './labsView';
 import { SyncImportBanner, TransferPanel } from './syncModal';
+import { ShareSetupButton } from './setupCard';
 import { startNetLog } from './netlog';
 
 type Page = 'home' | 'plan' | 'cards' | 'privacy';
@@ -77,6 +79,13 @@ export function App() {
   const [choices, setChoices] = useState<Choices>(SAVED?.choices ?? {});
   const [overrides, setOverrides] = useState<Record<string, CategoryId>>(SAVED?.overrides ?? {});
   const [removed, setRemoved] = useState<string[]>(SAVED?.removed ?? []);
+  const [subTargets, setSubTargets] = useState<SubTarget[]>(SAVED?.subTargets ?? []);
+  const [household, setHouseholdState] = useState<HouseholdConfig>(SAVED?.household ?? DEFAULT_HOUSEHOLD);
+  const [who, setWho] = useState<HouseholdView>('all');
+  const [abroad, setAbroad] = useState<boolean>(() => {
+    const q = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+    return q.get('abroad') === '1' || !!SAVED?.abroad;
+  });
   const [cardLabels, setCardLabels] = useState<Record<string, string>>({});
   const [mode, setModeState] = useState<PointMode>(recallPoints() ?? SAVED?.mode ?? 'best');
   const setMode = (m: PointMode) => {
@@ -192,11 +201,20 @@ export function App() {
 
   // Remember choices once the person has made one. The sample's cards are never saved.
   useEffect(() => {
-    const used = touched || custom.length > 0 || Object.keys(overrides).length > 0 || removed.length > 0 || Object.keys(rotating).length > 0 || Object.keys(choices).length > 0;
+    const used =
+      touched ||
+      custom.length > 0 ||
+      Object.keys(overrides).length > 0 ||
+      removed.length > 0 ||
+      Object.keys(rotating).length > 0 ||
+      Object.keys(choices).length > 0 ||
+      subTargets.length > 0 ||
+      household.enabled ||
+      abroad;
     if (!used) return;
-    remember({ held: touched ? held : [], custom, rotating, choices, overrides, removed, mode });
+    remember({ held: touched ? held : [], custom, rotating, choices, overrides, removed, mode, subTargets, abroad, ...(household.enabled ? { household } : {}) });
     setRemembered(true);
-  }, [touched, held, custom, rotating, choices, overrides, removed, mode]);
+  }, [touched, held, custom, rotating, choices, overrides, removed, mode, subTargets, household, abroad]);
 
   function forgetMe() {
     forget();
@@ -211,6 +229,10 @@ export function App() {
     setChoices({});
     setOverrides({});
     setRemoved([]);
+    setSubTargets([]);
+    setHouseholdState(DEFAULT_HOUSEHOLD);
+    setWho('all');
+    setAbroad(false);
     setCardLabels({});
     setModeState('best');
     setTheme(null);
@@ -295,15 +317,36 @@ export function App() {
 
   function importSync(strategy: 'replace' | 'merge') {
     if (!pendingSync) return;
-    const next = applySyncPayload({ held, custom, rotating, choices, mode }, pendingSync, strategy);
+    const next = applySyncPayload({ held, custom, rotating, choices, mode, subTargets, household: household.enabled ? household : undefined }, pendingSync, strategy);
     setHeld(next.held);
     setTouched(true);
     setCustom(next.custom);
     setRotating(next.rotating);
     setChoices(next.choices);
     setMode(next.mode);
+    setSubTargets(next.subTargets ?? []);
+    if (next.household) setHouseholdState(next.household);
+    else if (strategy === 'replace') setHouseholdState(DEFAULT_HOUSEHOLD);
+    setWho('all');
     setPendingSync(null);
     track({ event: 'sync', detail: 'import' });
+  }
+
+  function updateHousehold(next: HouseholdConfig) {
+    if (next.enabled !== household.enabled) track({ event: 'household', detail: next.enabled ? 'enable' : 'disable' });
+    if (!next.enabled) setWho('all');
+    setHouseholdState(next);
+  }
+
+  function updateSubs(next: SubTarget[]) {
+    if (next.length > subTargets.length) track({ event: 'sub', detail: 'set' });
+    else if (next.length < subTargets.length) track({ event: 'sub', detail: 'clear' });
+    setSubTargets(next);
+  }
+
+  function toggleSub(cardId: string) {
+    track({ event: 'sub', detail: 'pause' });
+    setSubTargets((all) => all.map((s) => (s.cardId === cardId ? { ...s, active: !s.active } : s)));
   }
 
   const gain = Math.max(0, plan.total - plan.baseline);
@@ -387,6 +430,10 @@ export function App() {
       onRotating={(id, cats) => setRotating((r) => ({ ...r, [tickKey(id)]: cats }))}
       choices={choices}
       onChoice={(id, picks) => setChoices((c) => ({ ...c, [id]: picks }))}
+      subTargets={subTargets}
+      onSubTargets={updateSubs}
+      household={household}
+      onHousehold={updateHousehold}
       title={`My cards (${heldCards.length})`}
     />
   );
@@ -454,9 +501,11 @@ export function App() {
                 <ThisQuarter held={heldCards} feed={feed} />
                 {wallet}
                 <ValuesDrawer held={heldCards} values={values} onChange={setValue} />
-                <TransferPanel held={held} mode={mode} rotating={rotating} choices={choices} custom={custom} />
+                <TransferPanel held={held} mode={mode} rotating={rotating} choices={choices} custom={custom} subTargets={subTargets} household={household} />
                 <p className="note cards-foot-note">
                   <button className="linkish" onClick={() => setChangingCards(true)}>Pick my cards from the full list</button>
+                  {' · '}
+                  <ShareSetupButton cards={heldCards} mode={mode} label="Share setup PNG" compact />
                   {remembered && ' · '}
                   {remembered && <button className="linkish" onClick={forgetMe}>Forget me</button>}
                 </p>
@@ -472,12 +521,16 @@ export function App() {
     );
 
   // Home: the store lookup (saved cards if any, else all cards) and personal cheat sheet (enriched with top merchants once a statement is loaded).
-  if (page === 'home')
+  if (page === 'home') {
+    const p2 = household.partnerLabel.trim() || 'Partner';
+    const homeCards = household.enabled ? cardsForPerson(heldCards, household, who) : heldCards;
+    const cheatTitle = household.enabled ? (who === 'me' ? 'My cheat sheet' : who === 'partner' ? `${p2}’s cheat sheet` : 'Household cheat sheet') : undefined;
+    const cheatFilename = household.enabled && who !== 'all' ? `tapright-${who === 'me' ? 'my' : p2.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-cheat-sheet.png` : undefined;
     return (
       <>
         {topnav}
         <Landing
-          held={changingCards ? undefined : heldCards}
+          held={changingCards ? undefined : heldCards.length ? homeCards : heldCards}
           mode={mode}
           paused={paused}
           onToggleCard={togglePaused}
@@ -485,13 +538,35 @@ export function App() {
           overrides={overrides}
           transactions={showNumbers ? transactions : undefined}
           months={months}
+          cheatTitle={cheatTitle}
+          cheatFilename={cheatFilename}
           typed={!!store.trim()}
           todo={!changingCards && heldCards.length ? <TodoCard items={todos} done={todoDone} onToggle={toggleTodo} /> : undefined}
           onExample={setStore}
           search={
             <>
+              {household.enabled && heldCards.length > 0 && !changingCards && (
+                <div className="hh-filter" role="group" aria-label="Whose wallet">
+                  <div className="seg seg-sm">
+                    {([['all', 'Household'], ['me', 'Me'], ['partner', p2]] as [HouseholdView, string][]).map(([val, lbl]) => (
+                      <button
+                        key={val}
+                        type="button"
+                        className={who === val ? 'on' : ''}
+                        onClick={() => {
+                          setWho(val);
+                          track({ event: 'household', detail: 'filter' });
+                        }}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="note">{homeCards.length} card{homeCards.length === 1 ? '' : 's'}</span>
+                </div>
+              )}
               <QuickPick
-                held={heldCards.filter((c) => !paused.includes(c.id))}
+                held={homeCards.filter((c) => !paused.includes(c.id))}
                 all={allCards}
                 picking={changingCards}
                 mode={mode}
@@ -500,12 +575,16 @@ export function App() {
                 onMerchant={setStore}
                 forced={pickCat}
                 autoFocus={focusSearch}
+                abroad={abroad}
+                onAbroad={setAbroad}
+                subTargets={subTargets}
+                onToggleSub={toggleSub}
                 picker={<CardPicker cards={allCards} held={held} doneLabel="Save my cards" onCustom={addCustom} onDone={(ids) => { changeHeld(ids); setChangingCards(false); }} />}
               />
               <RatesChecked />
               {heldCards.length > 0 && !changingCards && (
                 <p className="note saved-note">
-                  Using your {heldCards.length} saved card{heldCards.length === 1 ? '' : 's'}.{' '}
+                  Using {household.enabled && who !== 'all' ? `${who === 'me' ? 'your' : `${p2}’s`} ${homeCards.length}` : `your ${heldCards.length}`} saved card{(household.enabled && who !== 'all' ? homeCards.length : heldCards.length) === 1 ? '' : 's'}.{' '}
                   <button className="linkish" onClick={() => setChangingCards(true)}>Change my cards</button>
                   {remembered && ' · '}
                   {remembered && <button className="linkish" onClick={forgetMe}>Forget me</button>}
@@ -522,6 +601,7 @@ export function App() {
         {footer}
       </>
     );
+  }
 
   return (
     <>
@@ -841,7 +921,7 @@ export function App() {
             ))}
           {loaded && tab === 'suggest' &&
             (showNumbers ? (
-              <SuggestionsView spend={yearlySpend} held={heldCards} library={allCards} mode={mode} />
+              <SuggestionsView spend={yearlySpend} held={heldCards} library={allCards} mode={mode} household={household} />
             ) : (
               <p>Load a file and pick your cards to see which cards would add the most.</p>
             ))}

@@ -75,20 +75,20 @@ function drawSheet(canvas: HTMLCanvasElement, rows: CheatRow[], title: string) {
 }
 
 /** Compact Save image + Print buttons for Home's cheat sheet. Everything is drawn locally on a hidden canvas. */
-export function CheatExport({ rows, personal }: { rows: CheatRow[]; personal: boolean }) {
+export function CheatExport({ rows, personal, title, filename }: { rows: CheatRow[]; personal: boolean; title?: string; filename?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [saved, setSaved] = useState(false);
 
   function save() {
     const c = canvas.current;
     if (!c) return;
-    drawSheet(c, rows, personal ? 'Where I spend' : 'My card cheat sheet');
+    drawSheet(c, rows, title ?? (personal ? 'Where I spend' : 'My card cheat sheet'));
     c.toBlob((blob) => {
       if (!blob) return;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'tapright-cheat-sheet.png';
+      a.download = filename ?? 'tapright-cheat-sheet.png';
       a.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 2000);
       track({ event: 'cheat', detail: 'image' });
