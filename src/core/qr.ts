@@ -240,13 +240,14 @@ export function makeQrMatrix(text: string): boolean[][] | null {
 
   // Reserve format info + dark module
   const drawFormat = (bitsVal: number) => {
-    for (let i = 0; i <= 5; i++) setFn(8, i, ((bitsVal >>> i) & 1) !== 0);
-    setFn(8, 7, ((bitsVal >>> 6) & 1) !== 0);
+    // setFn takes (row, col). ISO 18004 numbers format bits from the LSB: bits 0-5 run down column 8 (rows 0-5).
+    for (let i = 0; i <= 5; i++) setFn(i, 8, ((bitsVal >>> i) & 1) !== 0);
+    setFn(7, 8, ((bitsVal >>> 6) & 1) !== 0);
     setFn(8, 8, ((bitsVal >>> 7) & 1) !== 0);
-    setFn(7, 8, ((bitsVal >>> 8) & 1) !== 0);
-    for (let i = 9; i < 15; i++) setFn(14 - i, 8, ((bitsVal >>> i) & 1) !== 0);
-    for (let i = 0; i < 8; i++) setFn(size - 1 - i, 8, ((bitsVal >>> i) & 1) !== 0);
-    for (let i = 8; i < 15; i++) setFn(8, size - 15 + i, ((bitsVal >>> i) & 1) !== 0);
+    setFn(8, 7, ((bitsVal >>> 8) & 1) !== 0);
+    for (let i = 9; i < 15; i++) setFn(8, 14 - i, ((bitsVal >>> i) & 1) !== 0);
+    for (let i = 0; i < 8; i++) setFn(8, size - 1 - i, ((bitsVal >>> i) & 1) !== 0);
+    for (let i = 8; i < 15; i++) setFn(size - 15 + i, 8, ((bitsVal >>> i) & 1) !== 0);
     setFn(size - 8, 8, true);
   };
   drawFormat(0);
@@ -258,8 +259,8 @@ export function makeQrMatrix(text: string): boolean[][] | null {
       const bit = ((vb >>> i) & 1) !== 0;
       const a = size - 11 + (i % 3);
       const b = Math.floor(i / 3);
-      setFn(a, b, bit);
       setFn(b, a, bit);
+      setFn(a, b, bit);
     }
   }
 
@@ -291,13 +292,13 @@ export function makeQrMatrix(text: string): boolean[][] | null {
   for (let mask = 0; mask < 8; mask++) {
     const cand = grid.map((row, r) => row.map((v, c) => (fn[r][c] ? v : v !== MASKS[mask](r, c))));
     const fb = formatBits(mask);
-    for (let i = 0; i <= 5; i++) cand[8][i] = ((fb >>> i) & 1) !== 0;
-    cand[8][7] = ((fb >>> 6) & 1) !== 0;
+    for (let i = 0; i <= 5; i++) cand[i][8] = ((fb >>> i) & 1) !== 0;
+    cand[7][8] = ((fb >>> 6) & 1) !== 0;
     cand[8][8] = ((fb >>> 7) & 1) !== 0;
-    cand[7][8] = ((fb >>> 8) & 1) !== 0;
-    for (let i = 9; i < 15; i++) cand[14 - i][8] = ((fb >>> i) & 1) !== 0;
-    for (let i = 0; i < 8; i++) cand[size - 1 - i][8] = ((fb >>> i) & 1) !== 0;
-    for (let i = 8; i < 15; i++) cand[8][size - 15 + i] = ((fb >>> i) & 1) !== 0;
+    cand[8][7] = ((fb >>> 8) & 1) !== 0;
+    for (let i = 9; i < 15; i++) cand[8][14 - i] = ((fb >>> i) & 1) !== 0;
+    for (let i = 0; i < 8; i++) cand[8][size - 1 - i] = ((fb >>> i) & 1) !== 0;
+    for (let i = 8; i < 15; i++) cand[size - 15 + i][8] = ((fb >>> i) & 1) !== 0;
     cand[size - 8][8] = true;
 
     const s = penalty(cand);
