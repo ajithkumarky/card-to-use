@@ -97,7 +97,11 @@ const BANK_RULES: [RegExp, CategoryId][] = [
   [/travel/, 'travel'],
   [/entertain/, 'entertainment'],
   [/pharma|drug/, 'drugstore'],
-  [/utilit|bills|phone|internet|cable/, 'utilities'],
+  [/utilit|bills|phone|internet|cable|telecom|wireless|electric|water\b/, 'utilities'],
+  [/warehouse/, 'wholesale'],
+  [/car rental|cruise|vacation|rail|bus\b|travel agenc/, 'travel'],
+  [/streaming|subscription|music|video/, 'streaming'],
+  [/amusement|movie|theat|recreation|sporting event/, 'entertainment'],
 ];
 
 export const PAYMENT_PATTERN = /payment|autopay|thank you|pymt|\bpmt\b|balance transfer/i;
@@ -137,6 +141,26 @@ export function brandOf(description: string, category: CategoryId): BrandId | un
   return undefined;
 }
 
+/**
+ * A statement line without the processor noise in front of and behind the merchant name:
+ * "SQ *BLUE BOTTLE COFFEE", "TST* PIZZERIA 12", "PAYPAL *SPOTIFY", "APLPAY SHELL OIL 5744 SAN JOSE CA", "POS DEBIT WAL-MART #1234".
+ * Returns the original text too, so a pattern that wants the prefix ("sq *") still sees it.
+ */
+export function cleanDescriptor(description: string): string {
+  let d = description.toLowerCase().replace(/\s+/g, ' ').trim();
+  // Wallet, point-of-sale and payment-processor prefixes.
+  d = d.replace(/^(aplpay|apple pay|google pay|gpay|pos debit|pos purchase|pos|debit card purchase|recurring payment|checkcard|visa purchase)\s+/, '');
+  d = d.replace(/^(sq|tst|sp|pp|paypal|py|dd|ic|sumup|zettle|bt|gf)\s*\*\s*/, '').replace(/^(paypal|sq|tst)\s+(?=[a-z])/, '');
+  // Trailing store numbers, phone numbers, "CITY ST" and card reference numbers.
+  d = d
+    .replace(/\s+(#|no\.?\s*|store\s*)\d+.*$/, '')
+    .replace(/\s+\d{3,}$/, '')
+    .replace(/\s+\d{3}[- .]?\d{3}[- .]?\d{4}.*$/, '')
+    .replace(/\s+\d{4,}(\s+[a-z .'-]+)?\s+[a-z]{2}$/, '')
+    .replace(/\s+[a-z .'-]{3,}\s+[a-z]{2}$/, (m) => (/\b(ca|ny|tx|fl|wa|il|pa|oh|ga|nc|nj|va|ma|az|co|mi|tn|mo|md|wi|mn|or|sc|al|la|ky|ok|ct|ut|ia|nv|ar|ks|ms|nm|ne|id|hi|me|nh|ri|mt|de|sd|nd|ak|dc|vt|wv|wy)$/.test(m) ? '' : m));
+  return d.trim();
+}
+
 export function categorize(
   description: string,
   bankCategory: string,
@@ -144,11 +168,16 @@ export function categorize(
 ): CategoryId {
   const key = merchantKey(description);
   if (overrides[key]) return overrides[key];
-  const d = description.toLowerCase();
-  for (const b of Object.values(BRANDS)) if (isBrand(b, d)) return b.category;
-  const known = findMerchant(d);
-  if (known) return known.category;
-  for (const [re, cat] of MERCHANT_RULES) if (re.test(d)) return cat;
+  const raw = description.toLowerCase();
+  // Try the line as written, then without processor prefixes and city/state suffixes.
+  for (const d of new Set([raw, cleanDescriptor(description)])) {
+    for (const b of Object.values(BRANDS)) if (isBrand(b, d)) return b.category;
+    const known = findMerchant(d);
+    if (known) return known.category;
+    for (const [re, cat] of MERCHANT_RULES) if (re.test(d)) return cat;
+  }
+  // Toast point-of-sale is restaurants, and nearly every "TST*" line is one.
+  if (/^tst\s*\*/.test(raw)) return 'dining';
   const b = bankCategory.toLowerCase();
   for (const [re, cat] of BANK_RULES) if (re.test(b)) return cat;
   return 'other';
