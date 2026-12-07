@@ -470,6 +470,10 @@ function cardPage(card: Card): Page {
   const feeText = (() => {
     if (!card.annualFee) return `The ${esc(name)} has no annual fee, so there is no minimum spend to make it worth keeping.`;
     const gain = bestRow ? bestRow.p.cents - flatCents : 0;
+    if (isFlat(card) && bestRow && gain > 0) {
+      const needFlat = Math.ceil((card.annualFee / (gain / 100)) / 100) * 100;
+      return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat 2% card, you would need to spend about ${money(needFlat)} a year on everyday purchases (${rateText({ card, rate: card.base } as PurchasePick)}, worth about ${bestRow.p.cents.toFixed(1)}¢ per dollar) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
+    }
     if (!bestRow || gain <= 0) return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. At its rewards rates it does not beat a flat 2% card on rewards alone, so its value comes from perks and credits rather than everyday earning.`;
     const need = Math.ceil((card.annualFee / (gain / 100)) / 100) * 100;
     return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat 2% card, you would need to spend about ${money(need)} a year on ${esc(CATEGORY_PHRASE[bestRow.cat])} (its best category, worth about ${bestRow.p.cents.toFixed(1)}¢ per dollar) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
