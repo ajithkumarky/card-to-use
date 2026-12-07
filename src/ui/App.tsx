@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { checkedOn } from '../core/catalog';
 import { missingColumns, readTable, type ColumnMap } from '../core/parse';
 import type { Card, CategoryId, PointMode } from '../core/types';
@@ -27,6 +27,9 @@ import { statementFrom, type Statement } from './statements';
 import { forgetLabs, recallLabs, rememberLabs, type LabsState } from './labsState';
 import { applyValues, forgetValues, recallValues, rememberValues } from './valueOverrides';
 import { ValuesDrawer } from './valuesDrawer';
+import { TodoCard } from './todoCard';
+import { forgetTodo, recallTodo, rememberTodo } from './todoState';
+import { periodTodos } from '../core/todos';
 import { PrivacyPage, VerdictView } from './labsView';
 import { startNetLog } from './netlog';
 
@@ -90,6 +93,7 @@ export function App() {
     rememberValues(next);
     applyValues(next, held);
   };
+  const [todoDone, setTodoDone] = useState<string[]>(() => recallTodo());
   const setLabs = (next: LabsState) => {
     setLabsState(next);
     rememberLabs(next);
@@ -144,6 +148,15 @@ export function App() {
   const { allCards, combined, allTransactions, fileRows, transactions, heldCards, months, yearlySpend, plan, otherMode, otherPlan, adds } = useAnalysis({
     statements, held, custom, rotating, choices, overrides, removed, cardLabels, mode, monthsOverride, feed, values,
   });
+  const todos = useMemo(() => periodTodos(heldCards, feed), [heldCards, feed]);
+  const toggleTodo = (key: string) => {
+    const on = todoDone.includes(key);
+    // Keep only ticks for items in this period's list, so last quarter's disappear on their own.
+    const live = new Set(todos.map((t) => t.key));
+    const next = (on ? todoDone.filter((k) => k !== key) : [...todoDone, key]).filter((k) => live.has(k));
+    setTodoDone(next);
+    rememberTodo(next);
+  };
 
   // Remember choices once the person has made one. The sample's cards are never saved.
   useEffect(() => {
@@ -171,6 +184,8 @@ export function App() {
     setTheme(null);
     applyTheme(null);
     forgetLabs();
+    forgetTodo();
+    setTodoDone([]);
     setLabsState({ on: false, credits: [] });
   }
 
@@ -411,6 +426,7 @@ export function App() {
           transactions={showNumbers ? transactions : undefined}
           months={months}
           typed={!!store.trim()}
+          todo={!changingCards && heldCards.length ? <TodoCard items={todos} done={todoDone} onToggle={toggleTodo} /> : undefined}
           onExample={setStore}
           search={
             <>
