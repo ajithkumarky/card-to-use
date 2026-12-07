@@ -6,7 +6,6 @@ import { findMerchant, MERCHANTS } from '../core/merchants';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode } from '../core/types';
 import { fullName, rateText, usd } from './format';
 import { cardMeta } from './views/cardLook';
-import { PointsToggle } from './pointsToggle';
 import { Mini, OnlineOnly } from './views';
 import { StaleNotice } from './rotatingNotice';
 import { track } from './usage';
@@ -67,7 +66,6 @@ interface QuickProps {
   /** Show the card picker in place of the lookup. */
   picking: boolean;
   mode: PointMode;
-  onMode: (m: PointMode) => void;
   overrides: Record<string, CategoryId>;
   picker: ReactNode;
   /** The typed store, kept by the page so Home's example buttons can fill it in. */
@@ -78,9 +76,10 @@ interface QuickProps {
 }
 
 /** The store lookup on Home: type where you're about to pay and see which of your cards earns most there. No file needed. */
-export function QuickPick({ held, all, picking, mode, onMode, overrides, picker, merchant, onMerchant, forced }: QuickProps) {
+export function QuickPick({ held, all, picking, mode, overrides, picker, merchant, onMerchant, forced }: QuickProps) {
   const saved = held.length > 0;
-  const pool = saved ? held : all;
+  const [peekAll, setPeekAll] = useState(false);
+  const pool = saved && !peekAll ? held : all;
   const [chosen, setChosen] = useState<CategoryId | null>(null);
   const [changing, setChanging] = useState(false);
   useEffect(() => {
@@ -190,6 +189,14 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
           <div className="answer-card">
             <Mini card={best.card} lg />
             <div>
+              <p className="scope">
+                <span className="scope-pill">{saved && !peekAll ? `From your ${held.length} ${held.length === 1 ? 'card' : 'cards'}` : `Best overall · ${all.length} cards`}</span>
+                {saved && (
+                  <button type="button" className="linkish" onClick={() => setPeekAll(!peekAll)}>
+                    {peekAll ? 'Back to your cards' : 'See all cards'}
+                  </button>
+                )}
+              </p>
               <p className="eyebrow">{unsure ? (saved ? 'Use for everyday spending' : 'Best everyday card') : saved ? 'Use' : 'Best card'}</p>
               <h2>{fullName(best.card)}</h2>
               <p className="answer-rate">{rateText(best.card, best.rate, programs, mode)}{onlineOnly(best) && <OnlineOnly />}</p>
@@ -226,7 +233,6 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
             Thinking of a new card? See the <a href={`/best/${CATEGORY_SLUGS[cat!]}`}>best cards for {CATEGORY_LABELS[cat!].toLowerCase()}</a> across every
             issuer.
           </p>
-          <PointsToggle mode={mode} onMode={onMode} />
           <p className="note">
             Rates are per dollar, before caps you may already have used this year. Some places take only certain networks (Costco stores take only Visa),
             so have a second card ready.

@@ -213,7 +213,7 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(
 </head>
 <body>
 <nav class="topnav" aria-label="Pages"><div class="wrap"><a class="brand" href="/#home"><img src="/logo-on-dark.svg" alt="" width="24" height="24">TapRight</a>
-<div class="navtabs"><a href="/#home">Home</a><a href="/#cards">My cards</a><a href="/#plan">Statement</a><a href="/best/" aria-current="page">Guides</a></div></div></nav>
+<div class="navtabs"><a href="/#home">Home</a><a href="/#cards">My cards</a><a href="/#plan">Statement</a><a href="/best/" aria-current="page">Guides</a></div>${points ? HEADER_MODE : ''}</div></nav>
 <main class="wrap">
 ${crumbs.length > 1 ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
 ${/^\/(best|cards|compare)(\/|$)/.test(path) ? body.replace('</h1>', `</h1>\n<p class="note checked">Rates checked ${CHECKED}</p>`) : body}
@@ -236,7 +236,8 @@ const cta = (text = 'See which of your own cards wins', store?: string) =>
  * The point-value choice: best value (the default), cash-out value or both. Hidden until public/seo/points.js runs,
  * since without the script there is nothing to switch.
  */
-const POINTS_TOGGLE = `<div class="pts" data-pts-toggle hidden><span id="pts-label">Show</span><div role="group" aria-labelledby="pts-label"><button type="button" data-pts="best" aria-pressed="true">Points value</button><button type="button" data-pts="cash" aria-pressed="false">Cash back</button></div><button type="button" class="help" aria-expanded="false" aria-label="What’s the difference?" title="${esc(POINT_HELP)}">?</button><p class="note tip" hidden>${esc(POINT_HELP)}</p></div>`;
+/** The Points | Cash choice, in the top header of pages that re-rank (public/seo/points.js shows it and keeps it in sync). */
+const HEADER_MODE = `<div class="hdr-mode" data-pts-toggle hidden><div class="seg" role="group" aria-label="Value points as"><button type="button" data-pts="best" aria-pressed="true">Points</button><button type="button" data-pts="cash" aria-pressed="false">Cash</button></div><button type="button" class="help" aria-expanded="false" aria-label="What’s the difference?" title="${esc(POINT_HELP)}">?</button><p class="tip hdr-tip" hidden>${esc(POINT_HELP)}</p></div>`;
 
 /** Whether two rankings list different cards in a different order. */
 const differs = (a: Ranked[], b: Ranked[]) => a.map((p) => p.card.id).join() !== b.map((p) => p.card.id).join();
@@ -251,9 +252,8 @@ function table(all: Ranked[], bizDefault = false): string {
   const fee = (c: Card) => (c.annualFee ? `${money(c.annualFee)} annual fee` : 'No annual fee');
   // A few more than the ten shown, so the filters (business cards, annual fee, my cards) still have a full list to draw from.
   const rows = all.filter((p, i) => i < TOP + 8 || p.cashRank < TOP + 8);
-  const worthToggle = differs(all.slice(0, TOP), asCash(all).slice(0, TOP)) || all.slice(0, TOP).some((p) => pts(p) && Math.abs(p.cashCents - p.cents) > 0.005);
   const filters = `<div class="fchips" data-filters${bizDefault ? ' data-biz-default="1"' : ''} role="group" aria-label="Filter the list" hidden><button type="button" data-f="biz" aria-pressed="false"><span class="long">Hide business cards</span><span class="short">Hide business</span></button><button type="button" data-f="nofee" aria-pressed="false"><span class="long">No annual fee</span><span class="short">No fee</span></button><button type="button" data-f="mine" aria-pressed="false" hidden>My cards</button></div>`;
-  return `<div class="tbar">${worthToggle ? POINTS_TOGGLE : ''}${filters}</div><div class="scroll"><table data-top="${TOP}">
+  return `<p class="scope-label" data-scope>All cards (overall)</p><div class="tbar">${filters}</div><div class="scroll"><table data-top="${TOP}">
 <thead><tr><th>Card</th><th>Earns</th><th>Per $100</th></tr></thead>
 <tbody>
 ${rows
@@ -470,6 +470,10 @@ function cardPage(card: Card): Page {
   const feeText = (() => {
     if (!card.annualFee) return `The ${esc(name)} has no annual fee, so there is no minimum spend to make it worth keeping.`;
     const gain = bestRow ? bestRow.p.cents - flatCents : 0;
+    if (isFlat(card) && bestRow && gain > 0) {
+      const needFlat = Math.ceil((card.annualFee / (gain / 100)) / 100) * 100;
+      return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat 2% card, you would need to spend about ${money(needFlat)} a year on everyday purchases (${rateText({ card, rate: card.base } as PurchasePick)}, worth about ${bestRow.p.cents.toFixed(1)}¢ per dollar) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
+    }
     if (!bestRow || gain <= 0) return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. At its rewards rates it does not beat a flat 2% card on rewards alone, so its value comes from perks and credits rather than everyday earning.`;
     const need = Math.ceil((card.annualFee / (gain / 100)) / 100) * 100;
     return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat 2% card, you would need to spend about ${money(need)} a year on ${esc(CATEGORY_PHRASE[bestRow.cat])} (its best category, worth about ${bestRow.p.cents.toFixed(1)}¢ per dollar) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
@@ -484,7 +488,7 @@ function cardPage(card: Card): Page {
     title: `${name}: annual fee, rewards rates and caps (${AS_OF})`,
     description: `${name} earns ${lines.length > 1 ? 'bonus rewards on ' + Object.keys(card.rates).slice(0, 3).map((c) => CATEGORY_PHRASE[c as CategoryId]).join(', ') : `${unit(card.base)} on everything`}. Annual fee ${card.annualFee ? money(card.annualFee) : 'none'}. See where it beats other cards.`,
     crumbs: [['All cards', '/cards/'], [name, `/cards/${card.id}`]],
-    points: topDiffers,
+    points: true,
     jsonLd: [{ '@context': 'https://schema.org', '@type': 'FinancialProduct', name, provider: { '@type': 'Organization', name: card.issuer }, feesAndCommissionsSpecification: card.annualFee ? `${money(card.annualFee)} annual fee` : 'No annual fee', url: `${SITE}/cards/${card.id}` }],
     body: `<h1>${esc(name)}</h1>
 <p class="kicker">${esc(card.issuer)}${card.network ? ` · ${card.network === 'amex' ? 'American Express' : card.network[0].toUpperCase() + card.network.slice(1)}` : ''} · ${esc(prog.name)}</p>
@@ -495,7 +499,7 @@ ${card.notes ? `<p class="callout">${esc(card.notes)}</p>` : ''}
 ${feeSection}
 ${officialSite(card) ? `<p class="official"><a href="${officialSite(card)}" rel="noopener nofollow" target="_blank">Check current rates, fees and offers on ${esc(card.issuer)}’s site ↗</a><br><small>TapRight isn’t affiliated with ${esc(card.issuer)} and earns nothing from this link.</small></p>` : ''}
 ${card.bonus ? `<p>Welcome offer seen ${monthYear(card.bonus.asOf)}: ${card.bonus.unit === 'match' ? 'cash back matched at the end of the first year' : card.bonus.unit === 'dollars' ? `${money(card.bonus.amount)}` : `${card.bonus.amount.toLocaleString('en-US')} bonus ${MILES.has(card.program) ? 'miles' : 'points'}`}${card.bonus.spend ? ` after ${money(card.bonus.spend)} in purchases in ${card.bonus.months} months` : ''}. Offers change often; check the issuer.</p>` : ''}
-${topDiffers ? POINTS_TOGGLE : ''}${topDiffers ? `${topSection(best, ' data-pm="best both"')}${topSection(bestCash, ' data-pm="cash" hidden')}${bestCash.length ? '' : '<p class="note" data-pm="cash" hidden>Valued as cash, this card isn’t a top-3 pick in any category.</p>'}` : topSection(best, '')}
+${topDiffers ? `${topSection(best, ' data-pm="best both"')}${topSection(bestCash, ' data-pm="cash" hidden')}${bestCash.length ? '' : '<p class="note" data-pm="cash" hidden>Valued as cash, this card isn’t a top-3 pick in any category.</p>'}` : topSection(best, '')}
 ${compareSection}
 ${alsoSection}
 ${cta('See if it fits your spending')}`,

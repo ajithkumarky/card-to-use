@@ -9,11 +9,10 @@ const pctNum = (n: number) => (Math.round(n * 10) / 10).toString();
 
 /** A rate as money back per dollar, the one unit every card shares: "8% back · 4x points", or "2% back" for cash back. */
 export function rateText(card: Card, rate: number, programs: Programs, mode: PointMode): string {
-  if (card.program === 'cash') return `${pctNum(rate)}% back`;
+  if (card.program === 'cash') return `${pctNum(rate)}% cash`;
   const best = rate * centsPerPoint(card, programs, 'best');
   const cash = rate * centsPerPoint(card, programs, 'cash');
-  if (mode === 'both' && pctNum(best) !== pctNum(cash)) return `${pctNum(best)}% back at best value · ${pctNum(cash)}% as cash · ${rate}x points`;
-  return `${pctNum(mode === 'cash' ? cash : best)}% back · ${rate}x points`;
+  return mode === 'cash' ? `${pctNum(cash)}% cash · ${rate}x points` : `${pctNum(best)}% pts · ${rate}x points`;
 }
 
 /** "4x points" under a percent, so "8% back" on a points card isn't mistaken for cash back. Empty for cash-back cards. */
@@ -30,7 +29,7 @@ export const MODE_TEXT: Record<PointMode, string> = {
 /** Plain-language labels for the toggle, shared with the guide pages (src/seo/pages.ts). */
 export const POINT_LABEL: Record<PointMode, string> = { best: 'Max points value', cash: 'Cash back', both: 'Both' };
 export const POINT_HELP =
-  'Max points value counts points at what they are worth when used well, such as on travel. Cash back counts them at what you get by cashing out, usually 1¢ or less. Both shows the two side by side.';
+  'Points values points at transfer-partner value (about 2¢ each). Cash values them at cash-out value (1¢ or less).';
 export const POINT_MODES: PointMode[] = ['best', 'cash', 'both'];
 
 /** A bank's merchant text without store numbers and reference codes: "Amazon.com*2K4L1" → "Amazon.com", "Shell Oil 5744" → "Shell Oil". */

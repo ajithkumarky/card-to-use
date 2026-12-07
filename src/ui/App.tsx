@@ -5,7 +5,7 @@ import type { Card, CategoryId, PointMode } from '../core/types';
 import { BRANDS, CATEGORY_LABELS } from '../core/categories';
 import { type Choices } from '../core/choices';
 import { MODE_TEXT, usd } from './format';
-import { PointsToggle } from './pointsToggle';
+import { ModeToggle } from './pointsToggle';
 import { forget, recall, recallPoints, remember, rememberPoints } from './memory';
 import { QuickPick } from './quick';
 import { SuggestionsView } from './suggest';
@@ -271,6 +271,7 @@ export function App() {
           {labs.on && <a href="#labs" aria-current={page === 'labs' ? 'page' : undefined}>Labs</a>}
           <a href="/best/">Guides</a>
         </div>
+        <ModeToggle mode={mode} onMode={setMode} />
       </div>
     </nav>
   );
@@ -383,7 +384,6 @@ export function App() {
         <Landing
           held={changingCards ? undefined : heldCards}
           mode={mode}
-          onMode={setMode}
           paused={paused}
           onToggleCard={togglePaused}
           onCategory={(id) => setPickCat((p) => ({ id, n: (p?.n ?? 0) + 1 }))}
@@ -397,7 +397,6 @@ export function App() {
                 all={allCards}
                 picking={changingCards}
                 mode={mode}
-                onMode={setMode}
                 overrides={overrides}
                 merchant={store}
                 onMerchant={setStore}
@@ -444,7 +443,6 @@ export function App() {
                   <div className="dash-actions">
                     <button className="linkish" onClick={() => input.current?.click()}>{source === 'file' ? 'Add more files' : 'Use your own file'}</button>
                     {source === 'sample' && <button className="linkish" onClick={loadSample}>Reload sample</button>}
-                    <PointsToggle mode={mode} onMode={setMode} />
                   </div>
                 </div>
                 <dl className="kpis">
@@ -535,7 +533,6 @@ export function App() {
                   These figures value points at {MODE_TEXT[mode]}. At {MODE_TEXT[otherMode]} they’d be {usd(otherPlan.total)} ({pct(otherPlan.total)} back)
                   {otherPlan.total - otherPlan.baseline >= 1 ? `, +${usd(otherPlan.total - otherPlan.baseline)} a year` : ''}.
                 </p>
-                <div className="hide-wide"><PointsToggle mode={mode} onMode={setMode} /></div>
                 {undated && (
                   <p className="flag" role="alert">
                     <b>⚠ Couldn’t read dates</b> for most purchases, so the app assumed the file covers {months} month{months === 1 ? '' : 's'}. If it covers

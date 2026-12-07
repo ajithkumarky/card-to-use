@@ -154,7 +154,6 @@ interface LandingProps {
   /** The cards saved in this browser. With any, Home becomes a compact lookup instead of the marketing page. */
   held?: Card[];
   mode?: PointMode;
-  onMode?: (m: PointMode) => void;
   overrides?: Record<string, CategoryId>;
   /** Cards switched off in the wide-screen wallet rail, and the switch. */
   paused?: string[];
@@ -229,14 +228,14 @@ function CheatGlance({ held, mode, overrides, onCategory }: { held: Card[]; mode
     <section className="glance" aria-labelledby="glance-h">
       <details open>
         <summary><h2 id="glance-h">Your cheat sheet</h2></summary>
-        <p className="note glance-sub">From your saved cards</p>
+        <p className="note glance-sub">From your {held.length} {held.length === 1 ? 'card' : 'cards'} · {mode === 'cash' ? 'Cash back' : 'Points value'}</p>
         <ul className={`cheat${all ? ' open' : ''}`}>
           {rows.map((r) => (
             <li key={r.label}>
               <button type="button" className="cheat-btn" onClick={() => r.cat && onCategory?.(r.cat)} aria-label={`${r.label}: ${r.pick.card.name}. Show the ranking`}>
                 <Mini card={r.pick.card} />
                 <span className="cheat-name" title={r.folds?.length ? `Also: ${r.folds.join(', ')}` : undefined}>{r.label}{r.folds && <small>All other purchases</small>}</span>
-                <span className="cheat-card"><b>{r.pick.card.name}</b> <em className="meta">{cardMeta(r.pick.card)}</em> <small>{pct(r.pick.cents)}</small></span>
+                <span className="cheat-card"><b>{r.pick.card.name}</b> <em className="meta">{cardMeta(r.pick.card)}</em> <small>{pct(r.pick.cents)} {r.pick.card.program === 'cash' || mode === 'cash' ? 'cash' : 'pts'}</small></span>
               </button>
             </li>
           ))}
@@ -260,8 +259,8 @@ export function Landing(props: LandingProps) {
       <>
         <main className="band lb lb-compact home-saved">
           <div className="wrap split">
-            {props.onToggleCard && props.onMode && (
-              <WalletRail held={props.held} paused={props.paused ?? []} onToggle={props.onToggleCard} mode={props.mode ?? 'best'} onMode={props.onMode} />
+            {props.onToggleCard && (
+              <WalletRail held={props.held} paused={props.paused ?? []} onToggle={props.onToggleCard} />
             )}
             <div className="rail-main">
               <h1 className="sr-only">Use the right card, every time</h1>
