@@ -13,6 +13,7 @@ export function CustomCardForm({ onSave, onCancel, count, initialName = '' }: { 
   const [program, setProgram] = useState<ProgramId>('cash');
   const [network, setNetwork] = useState<Network | ''>('');
   const [base, setBase] = useState('1');
+  const [noFtf, setNoFtf] = useState(false);
   // Bonus categories are added one at a time; most cards have only one to three.
   const [bonus, setBonus] = useState<{ cat: CategoryId | ''; rate: string }[]>([]);
   const used = new Set(bonus.map((b) => b.cat));
@@ -32,6 +33,7 @@ export function CustomCardForm({ onSave, onCancel, count, initialName = '' }: { 
       base: Math.max(0, +base || 0),
       rates: r,
       ...(network ? { network } : {}),
+      ftf: noFtf ? 0 : 3,
       color: ['#0b7a75', '#5b6b7f', '#d64f6b', '#3d8b37'][count % 4],
       aliases: [name.trim().toLowerCase()].filter(Boolean),
       custom: true,
@@ -57,6 +59,10 @@ export function CustomCardForm({ onSave, onCancel, count, initialName = '' }: { 
         </label>
         <label>Everything else (x or %)<input type="number" id="c-base" step="0.1" min="0" value={base} onChange={(e) => setBase(e.target.value)} /></label>
       </div>
+      <label className="ck" style={{ marginBottom: 8 }}>
+        <input type="checkbox" checked={noFtf} onChange={(e) => setNoFtf(e.target.checked)} />
+        No foreign transaction fee (0% abroad)
+      </label>
       <p className="note">
         The network decides where the card works: Costco warehouses, for example, take only Visa. Then add each bonus category as points per dollar or percent cash back. Everything else earns the rate above.
       </p>

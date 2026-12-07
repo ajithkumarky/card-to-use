@@ -265,3 +265,60 @@ describe('Costco takes only Visa', () => {
     expect(plan.categories.every((c) => c.segments.length === 1)).toBe(true);
   });
 });
+
+describe('Beyond % Back: abroad FTF, protections and welcome bonus routing', () => {
+  it('subtracts foreign transaction fees abroad so a no-FTF card beats a 3% FTF card', () => {
+    // Citi Double Cash earns 2% cash but has a 3% FTF (-1% net abroad); Capital One Quicksilver earns 1.5% with 0% FTF.
+    const held = [card('citi-double-cash'), card('capital-one-quicksilver')];
+    const home = rankForPurchase(held, 'other', undefined, programs, 'cash');
+    expect(home[0].card.id).toBe('citi-double-cash');
+
+    const abroad = rankForPurchase(held, 'other', undefined, programs, 'cash', undefined, { abroad: true });
+    expect(abroad[0].card.id).toBe('capital-one-quicksilver');
+    expect(abroad[1].ftfPenalty).toBe(3);
+    expect(abroad[1].cents).toBeCloseTo(-1, 5);
+    expect(abroad[1].warnings).toContain('−3% foreign fee');
+  });
+
+  it('flags Amex and Discover for lower international acceptance abroad', () => {
+    const abroad = rankForPurchase([card('amex-gold'), card('chase-sapphire-preferred')], 'dining', undefined, programs, 'best', undefined, { abroad: true });
+    const amex = abroad.find((p) => p.card.id === 'amex-gold')!;
+    expect(amex.warnings).toContain('Lower acceptance outside the U.S.');
+  });
+
+  it('surfaces protection badges and re-ranks when prioritizeProtection is enabled', async () => {
+    const { protectionKindFor } = await import('../src/core/perks');
+    expect(protectionKindFor('Enterprise Rent-A-Car', 'travel')).toBe('rental');
+    expect(protectionKindFor('Verizon', 'utilities')).toBe('phone');
+    expect(protectionKindFor('Best Buy', 'other')).toBe('electronics');
+
+    // At Verizon (utilities), Ink Cash earns 5x (no cell phone protection) vs Freedom Flex 1x ($800 cell phone protection)
+    const held = [card('chase-ink-cash'), card('chase-freedom-flex')];
+    const normal = rankForPurchase(held, 'utilities', undefined, programs, 'cash', undefined, { protectionKind: 'phone' });
+    expect(normal[0].card.id).toBe('chase-ink-cash');
+    expect(normal[1].protection?.strong).toBe(true);
+
+    const protectedFirst = rankForPurchase(held, 'utilities', undefined, programs, 'cash', undefined, {
+      protectionKind: 'phone',
+      prioritizeProtection: true,
+    });
+    expect(protectedFirst[0].card.id).toBe('chase-freedom-flex');
+  });
+
+  it('prioritizes a card chasing an active welcome bonus until spentSoFar reaches targetSpend', () => {
+    const held = [card('amex-gold'), card('chase-sapphire-preferred')];
+    // Normally Amex Gold (4x dining) beats Sapphire Preferred (3x dining).
+    const active = rankForPurchase(held, 'dining', undefined, programs, 'best', undefined, {
+      subTargets: [{ cardId: 'chase-sapphire-preferred', targetSpend: 4000, spentSoFar: 1200, bonusValueUsd: 750, active: true }],
+    });
+    expect(active[0].card.id).toBe('chase-sapphire-preferred');
+    expect(active[0].source).toBe('sub');
+    expect(active[0].subRemaining).toBe(2800);
+
+    // Once target is met or paused, normal ranking resumes.
+    const done = rankForPurchase(held, 'dining', undefined, programs, 'best', undefined, {
+      subTargets: [{ cardId: 'chase-sapphire-preferred', targetSpend: 4000, spentSoFar: 4000, bonusValueUsd: 750, active: true }],
+    });
+    expect(done[0].card.id).toBe('amex-gold');
+  });
+});
