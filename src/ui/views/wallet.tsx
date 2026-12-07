@@ -145,7 +145,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
   const subline = (c: Card) => {
     const top = (Object.entries(c.rates) as [CategoryId, { rate: number }][]).sort((a, b) => b[1].rate - a[1].rate).slice(0, 3);
     const rates = top.length ? top.map(([cat, r]) => `${r.rate}${c.program === 'cash' ? '%' : 'x'} ${label(cat)}`).join(', ') : `${c.base}${c.program === 'cash' ? '%' : 'x'} on everything`;
-    return `${c.issuer} · ${c.annualFee ? `$${c.annualFee}/yr` : 'no fee'} · ${rates}`;
+    return rates;
   };
   return (
     <section>
@@ -173,6 +173,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                   <b>{c.name}</b>
                   <small>{subline(c)}</small>
                 </span>
+                <span className="th-fee">{c.annualFee ? `$${c.annualFee}` : '$0'}</span>
                 <span className="th-chev" aria-hidden="true">▾</span>
               </button>
               <div className="tile-bar">

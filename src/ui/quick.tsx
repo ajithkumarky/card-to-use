@@ -59,6 +59,10 @@ function CatChips({ cat, onPick, idle }: { cat: CategoryId | null; onPick: (k: C
   );
 }
 
+/** Venture X's portal rates are left out of rankings, so say so where it matters: travel lookups. */
+const PORTAL_HINT = 'Tip: 2x direct; 5x–10x via Capital One Travel.';
+const portalHint = (c: Card, cat: CategoryId | null) => c.id === 'capital-one-venture-x' && (cat === 'airfare' || cat === 'hotels' || cat === 'travel');
+
 interface QuickProps {
   held: Card[];
   /** Every card in the catalog: ranked when no cards are saved yet. */
@@ -174,12 +178,11 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
           <p className={`note${unsure ? '' : ' idle-hint'}`}>{unsure ? `I don’t know “${typed}”. Pick what you’re buying for a better answer:` : 'Type a store, or pick what you’re buying:'}</p>
           <CatChips cat={cat} onPick={setChosen} idle />
           {saved && !typed && (
-            <p className="note idle-try">
-              Try:{' '}
-              {['Costco', 'Starbucks', 'Whole Foods', 'Amazon', 'Delta'].map((n, i) => (
-                <span key={n}>{i > 0 && ' · '}<button type="button" className="linkish" onClick={() => onMerchant(n)}>{n}</button></span>
+            <div className="quick-chips" role="group" aria-label="Try a store">
+              {['Costco', 'Starbucks', 'Delta', 'Whole Foods', 'Uber', 'Amazon'].map((n) => (
+                <button key={n} type="button" className="pill" onClick={() => onMerchant(n)}>{n}</button>
               ))}
-            </p>
+            </div>
           )}
         </>
       )}
@@ -200,6 +203,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
               <p className="eyebrow">{unsure ? (saved ? 'Use for everyday spending' : 'Best everyday card') : saved ? 'Use' : 'Best card'}</p>
               <h2>{fullName(best.card)}</h2>
               <p className="answer-rate">{rateText(best.card, best.rate, programs, mode)}{onlineOnly(best) && <OnlineOnly />}</p>
+              {portalHint(best.card, cat) && <p className="note portal-hint">{PORTAL_HINT}</p>}
               {unsure && <p className="note"><b>No bonus known for “{typed}”.</b> This is the card with the best rate on anything else. Pick a kind of purchase above to see a bonus.</p>}
               <p className="note">{best.accepted === false ? `${known!.name} doesn’t take any of your cards’ networks.` : why(best, cat!, brand)}</p>
               {everyday && everyday.card.id !== best.card.id && (
@@ -218,7 +222,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
                   <Mini card={p.card} />
                   <span>
                     <b>{p.card.name}</b> <span className="meta">{cardMeta(p.card)}</span> {rateText(p.card, p.rate, programs, mode)}{onlineOnly(p) && <OnlineOnly />}
-                    <small>{p.accepted === false ? `${known!.name} doesn’t take ${NETWORK_NAMES[p.card.network!]}.` : why(p, cat!, brand)}</small>
+                    <small>{portalHint(p.card, cat) && <>{PORTAL_HINT} </>}{p.accepted === false ? `${known!.name} doesn’t take ${NETWORK_NAMES[p.card.network!]}.` : why(p, cat!, brand)}</small>
                   </span>
                 </li>
               ))}
