@@ -6,7 +6,8 @@ import { BRANDS, CATEGORY_LABELS } from '../core/categories';
 import { type Choices } from '../core/choices';
 import { MODE_TEXT, usd } from './format';
 import { ModeToggle } from './pointsToggle';
-import { forget, recall, recallPoints, remember, rememberPoints } from './memory';
+import { applyTheme, recallTheme, ThemeToggle } from './themeToggle';
+import { forget, recall, recallPoints, remember, rememberPoints, type ThemeChoice } from './memory';
 import { QuickPick } from './quick';
 import { SuggestionsView } from './suggest';
 import { ColumnGuide } from './columnGuide';
@@ -74,6 +75,7 @@ export function App() {
     track({ event: 'mode', detail: m === 'cash' ? 'cash' : 'best' });
   };
   const [remembered, setRemembered] = useState(!!SAVED);
+  const [theme, setTheme] = useState<ThemeChoice | null>(() => recallTheme());
   const [labs, setLabsState] = useState<LabsState>(SAVED_LABS);
   const setLabs = (next: LabsState) => {
     setLabsState(next);
@@ -150,6 +152,8 @@ export function App() {
     setRemoved([]);
     setCardLabels({});
     setModeState('best');
+    setTheme(null);
+    applyTheme(null);
     forgetLabs();
     setLabsState({ on: false, credits: [] });
   }
@@ -271,7 +275,10 @@ export function App() {
           <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Statement</a>
           <a href="/best/">Guides</a>
         </div>
-        <ModeToggle mode={mode} onMode={setMode} />
+        <div className="hdr-tools">
+          <ModeToggle mode={mode} onMode={setMode} />
+          <ThemeToggle theme={theme} onTheme={setTheme} />
+        </div>
       </div>
     </nav>
   );

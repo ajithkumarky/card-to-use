@@ -199,7 +199,7 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 <meta name="theme-color" content="#0f172a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/tokens.css">${path !== '/rotating-categories' ? '\n<script src="/theme.js"></script>' : ''}
 <link rel="stylesheet" href="/seo/nav.css">
 <link rel="stylesheet" href="/seo/pages.css">${filter ? '\n<script src="/seo/filter.js" defer></script>' : ''}${points ? '\n<script src="/seo/points.js"></script>' : ''}${mine ? '\n<script src="/seo/mine.js" defer></script>' : ''}
 <meta property="og:type" content="article">
@@ -213,7 +213,7 @@ ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(
 </head>
 <body>
 <nav class="topnav" aria-label="Pages"><div class="wrap"><a class="brand" href="/#home"><img src="/logo-on-dark.svg" alt="" width="24" height="24">TapRight</a>
-<div class="navtabs"><a href="/#home">Home</a><a href="/#cards">My cards</a><a href="/#plan">Statement</a><a href="/best/" aria-current="page">Guides</a></div>${points ? HEADER_MODE : ''}</div></nav>
+<div class="navtabs"><a href="/#home">Home</a><a href="/#cards">My cards</a><a href="/#plan">Statement</a><a href="/best/" aria-current="page">Guides</a></div>${points || path !== '/rotating-categories' ? `<div class="hdr-tools">${points ? HEADER_MODE : ''}${path !== '/rotating-categories' ? HEADER_THEME : ''}</div>` : ''}</div></nav>
 <main class="wrap">
 ${crumbs.length > 1 ? `<p class="crumbs">${trail.slice(0, -1).map(([n, h]) => `<a href="${h}">${esc(n)}</a>`).join(' › ')}</p>` : ''}
 ${/^\/(best|cards|compare)(\/|$)/.test(path) ? body.replace('</h1>', `</h1>\n<p class="note checked">Rates checked ${CHECKED}</p>`) : body}
@@ -238,6 +238,7 @@ const cta = (text = 'See which of your own cards wins', store?: string) =>
  */
 /** The Points | Cash choice, in the top header of pages that re-rank (public/seo/points.js shows it and keeps it in sync). */
 const HEADER_MODE = `<div class="hdr-mode" data-pts-toggle hidden><div class="seg" role="group" aria-label="Value points as"><button type="button" data-pts="best" aria-pressed="true">Points</button><button type="button" data-pts="cash" aria-pressed="false">Cash</button></div><button type="button" class="help" aria-expanded="false" aria-label="What’s the difference?" title="${esc(POINT_HELP)}">?</button><p class="tip hdr-tip" hidden>${esc(POINT_HELP)}</p></div>`;
+const HEADER_THEME = `<button type="button" class="theme-btn" data-theme-toggle data-state="light" aria-label="Switch to dark mode" title="Switch to dark mode" hidden><svg class="ic-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="ic-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>`;
 
 /** Whether two rankings list different cards in a different order. */
 const differs = (a: Ranked[], b: Ranked[]) => a.map((p) => p.card.id).join() !== b.map((p) => p.card.id).join();

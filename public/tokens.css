@@ -1,5 +1,5 @@
 /* The palette every page shares (Refined Trust): a cool canvas, white surfaces, navy ink, one cobalt color for everything you can press, and
-   green only for rewards earned. Dark colors follow the device setting. Linked before each page's own stylesheet.
+   green only for rewards earned. Dark colors follow the device setting unless overridden by the manual theme switch (data-theme).
    --bg is the surface of cards and inputs, --band the quiet fill behind them, --canvas the page itself. */
 :root{color-scheme:light dark;
 --canvas:#f6f8fb;--bg:#ffffff;--band:#eef2f7;--soft:#eef2f7;--line:#dce3ec;
@@ -10,7 +10,15 @@
 --warn:#b45309;--warn-bg:#fffbeb;--bad:#b3261e;
 --bar:color-mix(in srgb,var(--primary) 70%,var(--bg));
 --tint:color-mix(in srgb,var(--primary) 12%,var(--bg));--tint-ink:var(--primary)}
-@media(prefers-color-scheme:dark){:root{
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;
+--canvas:#0b1120;--bg:#111827;--band:#1e293b;--soft:#1e293b;--line:#243045;
+--ink:#f1f5f9;--mut:#94a3b8;
+--nav:#090e1a;--nav-ink:#f8fafc;
+--primary:#3b82f6;--primary-ink:#0b1120;
+--gain:#34d399;--gain-bg:#064e3b;
+--warn:#fbbf24;--warn-bg:#451a03;--bad:#f87171}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){
 --canvas:#0b1120;--bg:#111827;--band:#1e293b;--soft:#1e293b;--line:#243045;
 --ink:#f1f5f9;--mut:#94a3b8;
 --nav:#090e1a;--nav-ink:#f8fafc;
