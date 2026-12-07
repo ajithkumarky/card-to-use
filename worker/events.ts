@@ -32,6 +32,7 @@ export const EVENTS: Record<string, readonly string[]> = {
   abroad: ['on', 'off'], // Traveling abroad FX fee toggle on Home
   protection: ['prioritize'], // Protection smart-pick override clicked on Home
   sub: ['set', 'pause', 'clear'], // Sign-up bonus spend tracker updated
+  household: ['enable', 'disable', 'filter', 'swap_qr'], // Household P1+P2 mode enabled, filtered, or partner QR swapped
   pwa: ['standalone'], // Opened as installed Home Screen / standalone PWA
   reminders: [], // activation reminders (.ics) calendar downloaded
   credit_tick: [], // an annual-fee credit checkbox was ticked on Keep or cancel

@@ -1,4 +1,5 @@
 import type { Choices } from '../core/choices';
+import type { CardOwner, HouseholdConfig } from '../core/household';
 import { CATEGORY_IDS, PROGRAM_IDS, type Card, type CategoryId, type Network, type PointMode, type ProgramId, type SubTarget } from '../core/types';
 
 /**
@@ -19,6 +20,8 @@ export interface Memory {
   subTargets?: SubTarget[];
   /** Whether "Traveling abroad" FX mode is currently enabled on Home. */
   abroad?: boolean;
+  /** Optional Household (P1 + P2) card ownership & duplicate fee settings. */
+  household?: HouseholdConfig;
 }
 
 const KEY = 'card-to-use:v1';
@@ -76,6 +79,19 @@ function asSubTarget(s: unknown): SubTarget | null {
   };
 }
 
+function asHousehold(h: unknown): HouseholdConfig | undefined {
+  if (!isObject(h) || h.enabled !== true) return undefined;
+  const partnerLabel = str(h.partnerLabel, 20) ? h.partnerLabel.trim() : 'Partner';
+  const owners: Record<string, CardOwner> = {};
+  if (isObject(h.owners)) {
+    for (const [k, v] of Object.entries(h.owners)) {
+      if (str(k, 80) && (v === 'me' || v === 'partner' || v === 'both')) owners[k] = v;
+    }
+  }
+  const duplicates = Array.isArray(h.duplicates) ? h.duplicates.filter((x): x is string => str(x, 80)) : [];
+  return { enabled: true, partnerLabel: partnerLabel || 'Partner', owners, duplicates };
+}
+
 /** Reads saved choices, or null if there are none or storage is blocked. Anything malformed is dropped. */
 export function recall(): Memory | null {
   try {
@@ -98,7 +114,19 @@ export function recall(): Memory | null {
     const mode = asMode(m.mode);
     const subTargets = Array.isArray(m.subTargets) ? m.subTargets.map(asSubTarget).filter((x): x is SubTarget => !!x) : [];
     const abroad = m.abroad === true;
-    return { held, custom, rotating, choices, overrides, removed, mode, ...(subTargets.length ? { subTargets } : {}), ...(abroad ? { abroad } : {}) };
+    const household = asHousehold(m.household);
+    return {
+      held,
+      custom,
+      rotating,
+      choices,
+      overrides,
+      removed,
+      mode,
+      ...(subTargets.length ? { subTargets } : {}),
+      ...(abroad ? { abroad } : {}),
+      ...(household ? { household } : {}),
+    };
   } catch {
     return null;
   }

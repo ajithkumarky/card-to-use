@@ -4,6 +4,7 @@ import { BRANDS } from '../../core/categories';
 import { programs } from '../../core/catalog';
 import { rankForPurchase, type Plan } from '../../core/recommend';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode, type SubTarget } from '../../core/types';
+import { ownerOf, type CardOwner, type HouseholdConfig } from '../../core/household';
 import { officialSite } from '../../core/issuers';
 import { rateText, usd } from '../format';
 import { StaleNotice } from '../rotatingNotice';
@@ -33,6 +34,9 @@ interface WalletProps {
   /** Sign-up bonus spend trackers saved for held cards. */
   subTargets?: SubTarget[];
   onSubTargets?: (next: SubTarget[]) => void;
+  /** Optional Household (P1 + P2) configuration. */
+  household?: HouseholdConfig;
+  onHousehold?: (next: HouseholdConfig) => void;
 }
 
 /** Inline welcome-bonus tracker for a held card, pre-filled from its public offer when available. */
@@ -230,7 +234,7 @@ function WalletVerdict({ card, earned, adds }: { card: Card; earned: number; add
   );
 }
 
-export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRotating, choices, onChoice, title, subTargets = [], onSubTargets }: WalletProps) {
+export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRotating, choices, onChoice, title, subTargets = [], onSubTargets, household, onHousehold }: WalletProps) {
   const ids = held.map((c) => c.id);
   const [picking, setPicking] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -264,6 +268,32 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
       )}
       </div>
       {showForm && <CustomCardForm onSave={(c) => { onCustom(c); setShowForm(false); }} onCancel={() => setShowForm(false)} count={all.filter((c) => c.custom).length} />}
+      {household && onHousehold && held.length > 0 && (
+        <div className="hh-bar">
+          <label className="ck">
+            <input
+              type="checkbox"
+              checked={household.enabled}
+              onChange={(e) => onHousehold({ ...household, enabled: e.target.checked })}
+            />
+            <b>Household mode (2 people)</b>
+          </label>
+          {household.enabled ? (
+            <label className="hh-name">
+              Partner’s name
+              <input
+                type="text"
+                maxLength={20}
+                value={household.partnerLabel}
+                placeholder="Partner"
+                onChange={(e) => onHousehold({ ...household, partnerLabel: e.target.value })}
+              />
+            </label>
+          ) : (
+            <span className="note">Tag cards as Me, Partner or Both to split cheat sheets and spot duplicate annual fees.</span>
+          )}
+        </div>
+      )}
       <div className="tiles">
         {held.map((c) => {
           const sum = plan?.cards.find((s) => s.card.id === c.id);
@@ -287,6 +317,44 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
               </div>
               <CardArt card={c} />
               <p className="kvline">{program.name}{c.program !== 'cash' ? ` · ${program.bestCents}¢ best / ${program.cashCents}¢ cash` : ''}</p>
+              {household?.enabled && onHousehold && (() => {
+                const owner = ownerOf(household, c.id);
+                const p2 = household.partnerLabel.trim() || 'Partner';
+                const setOwner = (o: CardOwner) => {
+                  const owners = { ...household.owners, [c.id]: o };
+                  const duplicates = o === 'both' ? household.duplicates : household.duplicates.filter((x) => x !== c.id);
+                  onHousehold({ ...household, owners, duplicates });
+                };
+                const isDup = household.duplicates.includes(c.id);
+                return (
+                  <div className="hh-owner">
+                    <div className="seg seg-sm" role="group" aria-label={`Who carries ${c.name}`}>
+                      {([['me', 'Me'], ['partner', p2], ['both', 'Both']] as [CardOwner, string][]).map(([val, lbl]) => (
+                        <button key={val} type="button" className={owner === val ? 'on' : ''} onClick={() => setOwner(val)}>
+                          {lbl}
+                        </button>
+                      ))}
+                    </div>
+                    {owner === 'both' && c.annualFee > 0 && (
+                      <label className="ck hh-dup">
+                        <input
+                          type="checkbox"
+                          checked={isDup}
+                          onChange={(e) =>
+                            onHousehold({
+                              ...household,
+                              duplicates: e.target.checked
+                                ? [...new Set([...household.duplicates, c.id])]
+                                : household.duplicates.filter((x) => x !== c.id),
+                            })
+                          }
+                        />
+                        Both pay fee (2× ${c.annualFee})
+                      </label>
+                    )}
+                  </div>
+                );
+              })()}
               <details className="apr">
                 <summary>APR, foreign fee &amp; protections</summary>
                 <p className="note">APR: {c.apr}. Check {c.issuer}’s current terms before you rely on it.</p>

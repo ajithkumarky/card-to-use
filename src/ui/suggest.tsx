@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { advise, solveMinimalistWallets, type FeeCap, type Suggestion, type WalletScope } from '../core/advisor';
 import { programs } from '../core/catalog';
+import { detectHouseholdOverlaps, type HouseholdConfig } from '../core/household';
 import type { Card, PointMode } from '../core/types';
 import { fullName, usd } from './format';
 import { ShareSetupButton } from './setupCard';
@@ -57,7 +58,7 @@ function AddRow({ s, rank }: { s: Suggestion; rank: number }) {
   );
 }
 
-export function SuggestionsView({ spend, held, library, mode }: { spend: Map<string, number>; held: Card[]; library: Card[]; mode: PointMode }) {
+export function SuggestionsView({ spend, held, library, mode, household }: { spend: Map<string, number>; held: Card[]; library: Card[]; mode: PointMode; household?: HouseholdConfig }) {
   const [business, setBusiness] = useState(false);
   const [order, setOrder] = useState<'ongoing' | 'firstYear'>('ongoing');
   const [scope, setScopeState] = useState<WalletScope>(() => (held.length >= 3 ? 'held' : 'catalog'));
@@ -78,6 +79,10 @@ export function SuggestionsView({ spend, held, library, mode }: { spend: Map<str
   const minimalist = useMemo(
     () => solveMinimalistWallets({ spend, held, library, programs, mode, scope, maxFee, includeBusiness: business }),
     [spend, held, library, mode, scope, maxFee, business],
+  );
+  const overlaps = useMemo(
+    () => (household?.enabled ? detectHouseholdOverlaps(held, household, spend, programs, mode) : []),
+    [household, held, spend, mode],
   );
   const shownRows = focusSize === 'all' ? minimalist.rows : minimalist.rows.filter((r) => r.size === focusSize);
   const sweetSpot = minimalist.rows.find((r) => r.size === 2) ?? minimalist.rows[0];
@@ -112,6 +117,19 @@ export function SuggestionsView({ spend, held, library, mode }: { spend: Map<str
         </ol>
       ) : (
         <p className="note">At your spending, no listed card adds more than its annual fee to the cards you hold.</p>
+      )}
+
+      {overlaps.length > 0 && (
+        <div className="hh-overlaps" role="region" aria-label="Household annual-fee overlaps">
+          <h3>Household fee overlaps</h3>
+          <ul>
+            {overlaps.map((o, i) => (
+              <li key={`${o.kind}-${o.cards[0]?.id ?? i}`}>
+                <b>{o.kind === 'duplicate' ? 'Duplicate annual fee:' : 'Overlapping household fee:'}</b> {o.message}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <h3>Minimalist wallet solver</h3>
