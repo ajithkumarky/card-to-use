@@ -738,3 +738,7 @@ label.find.big{margin:0}
 .scope{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;margin:0 0 4px;font-size:13px}
 .scope-pill{background:var(--tint);color:var(--tint-ink);border-radius:999px;padding:2px 10px;font-weight:600}
 .scope .linkish{min-height:32px;font-size:13px}
+
+/* Privacy copy: one trust bar above the footer, one quiet line on the statement page */
+.trustbar{margin:36px 0 8px;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--mut);font-size:14px;text-align:center;line-height:1.5}
+.privacy-line{font-size:13px;color:var(--mut);margin:6px 0 0}
