@@ -12,6 +12,7 @@ export interface CardPerkEntry {
 }
 
 const FTF_3_IDS = new Set([
+  'chase-freedom',
   'chase-freedom-unlimited',
   'chase-freedom-flex',
   'chase-freedom-rise',
@@ -48,6 +49,7 @@ const FTF_27_IDS = new Set([
 export const CARD_PROTECTIONS: Record<string, CardProtections> = {
   'chase-sapphire-preferred': { rentalCdw: 'primary', extendedWarranty: true, purchaseProtection: true, tripDelay: true },
   'chase-sapphire-reserve': { rentalCdw: 'primary', extendedWarranty: true, purchaseProtection: true, tripDelay: true },
+  'chase-freedom': { rentalCdw: 'secondary', extendedWarranty: true, purchaseProtection: true },
   'chase-freedom-unlimited': { rentalCdw: 'secondary', extendedWarranty: true, purchaseProtection: true },
   'chase-freedom-flex': { cellPhone: 800, rentalCdw: 'secondary', extendedWarranty: true, purchaseProtection: true },
   'chase-prime-visa': { rentalCdw: 'secondary', extendedWarranty: true, purchaseProtection: true },

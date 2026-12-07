@@ -790,8 +790,8 @@ label.find.big{margin:0}
 .glance .cheat-pct{font-size:12.5px}
 .glance .cheat-card b{white-space:normal;overflow:visible;font-size:13px;line-height:1.15}
 .glance .cheat-card .meta{font-size:11px;overflow:visible;text-overflow:clip}
-.glance .cheat-top{align-items:flex-start}
-.glance .cheat-name{flex:1}
+.glance .cheat-top{align-items:flex-start;gap:6px}
+.glance .cheat-name{flex:1;min-width:0;overflow-wrap:anywhere}
 .glance-bar{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:-2px 0 6px}
 .glance-bar .glance-sub{margin:0}
 .cheat-export{font-size:13px;color:var(--mut);white-space:nowrap}
