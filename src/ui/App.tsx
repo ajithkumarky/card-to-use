@@ -245,6 +245,7 @@ export function App() {
   // Purchases whose card couldn't be matched count at 1% in "rewards now", which makes the gain look bigger than it is.
   const unmatched = plan.baselineKind === 'actual' ? Math.round((1 - plan.matchedShare) * 100) : 0;
   const looksHigh = plan.yearlySpend > 500000 || (plan.yearlySpend > 0 && plan.total / plan.yearlySpend > 0.08);
+  const hasPdf = statements.some((s) => /\.pdf$/i.test(s.name));
   const loaded = source !== 'none';
   const showNumbers = loaded && !guiding && !missing.length && !asking && heldCards.length > 0;
 
@@ -423,7 +424,7 @@ export function App() {
           onSample={loadSample}
           onDropFile={load}
         />
-        <input ref={input} type="file" multiple accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onChange={(e) => { load(e.target.files); e.target.value = ''; }} />
+        <input ref={input} type="file" multiple accept=".csv,.tsv,.txt,.xlsx,.xls,.pdf" hidden onChange={(e) => { load(e.target.files); e.target.value = ''; }} />
         {footer}
       </>
     );
@@ -548,6 +549,11 @@ export function App() {
                     rent or bill payments that aren’t card purchases.
                   </p>
                 )}
+                {hasPdf && (
+                  <p className="note" role="status">
+                    Read from a PDF statement on your device — skim <button className="linkish" onClick={() => setTab('merchants')}>Merchants</button> to make sure every purchase came through cleanly.
+                  </p>
+                )}
               </>
             )}
             {!loaded && heldCards.length > 0 && (
@@ -556,7 +562,7 @@ export function App() {
             {!loaded && !heldCards.length && (
               <>
                 <p className="lede">
-                  Drop a CSV or Excel export from any bank or card, or several at once, to see which card to use for each category and how much more you’d earn a year. You’ll tick the cards you hold once the file is in. To check a single store, <a href="#home">search it on the home page</a>.
+                  Drop a CSV, Excel or PDF statement from any bank or card, or several at once, to see which card to use for each category and how much more you’d earn a year. You’ll tick the cards you hold once the file is in. To check a single store, <a href="#home">search it on the home page</a>.
                 </p>
                 {!editingCards && (
                   <div className="row-btns cta">
@@ -630,10 +636,10 @@ export function App() {
                     {source === 'file'
                       ? `${transactions.length} purchases over about ${months} month${months === 1 ? '' : 's'}.`
                       : source === 'sample'
-                        ? `Showing ${transactions.length} sample purchases over 3 months. Drop one or more CSV or Excel exports here to use your own.`
+                        ? `Showing ${transactions.length} sample purchases over 3 months. Drop one or more CSV, Excel or PDF statements here to use your own.`
                         : !heldCards.length
-                          ? 'Choose CSV or Excel exports from your bank or cards for a yearly plan by category. Add several to combine them. Most banks offer this under Statements or Export on their website.'
-                          : 'Choose CSV or Excel exports from your bank or cards, or drop them here.'}
+                          ? 'Choose CSV, Excel or PDF statements from your bank or cards for a yearly plan by category. Add several to combine them.'
+                          : 'Choose CSV, Excel or PDF statements from your bank or cards, or drop them here.'}
                   </p>
                 )}
                 {source === 'file' && !readError && <FileList files={fileRows} duplicates={combined.duplicates} onRemove={removeStatement} />}
@@ -655,7 +661,7 @@ export function App() {
                 </p>
               </>
             )}
-            <input ref={input} type="file" multiple accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onChange={(e) => { load(e.target.files); e.target.value = ''; }} />
+            <input ref={input} type="file" multiple accept=".csv,.tsv,.txt,.xlsx,.xls,.pdf" hidden onChange={(e) => { load(e.target.files); e.target.value = ''; }} />
           </div>
         </div>
       </header>
@@ -816,8 +822,8 @@ function Start(props: {
         <h2>How it works</h2>
         <ol className="steps">
           <li>
-            <b>Export a few months of activity.</b>
-            <span>Download a CSV or Excel file from your bank or card issuer. You can add several files to combine them.</span>
+            <b>Export a statement or CSV.</b>
+            <span>Download a monthly PDF statement or CSV/Excel export from your bank or card issuer. You can add several files to combine them.</span>
           </li>
           <li>
             <b>Drop it here.</b>

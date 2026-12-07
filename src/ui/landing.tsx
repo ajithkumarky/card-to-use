@@ -157,7 +157,7 @@ function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onP
         <li className={`lstep-drop${over ? ' on' : ''}`} {...drop}>
           <span className="lstep-ic">{svg(STEP_ICONS.plan, 30)}</span>
           <b>Get a yearly plan from any statement</b>
-          <span>Choose CSV or Excel exports from any bank or card, one or several, for the right card by category and how much more you’d earn a year.</span>
+          <span>Choose PDF statements or CSV/Excel exports from any bank or card, one or several, for the right card by category and how much more you’d earn a year.</span>
           <span className="row-btns">
             <button className="btn ghost" onClick={onFile}>Check my statement</button>
             <button className="linkish" onClick={onSample}>Try sample data</button>
