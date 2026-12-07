@@ -27,7 +27,7 @@
     return e;
   }
   function mode() {
-    try { return window.localStorage.getItem('card-to-use:points') === 'cash' ? 'cash' : 'best'; } catch (e) { return 'best'; }
+    try { var v = window.localStorage.getItem('card-to-use:points'); return v === 'best' || v === 'both' ? 'best' : 'cash'; } catch (e) { return 'cash'; }
   }
   var money = function (n) { return '$' + n.toFixed(2); };
 

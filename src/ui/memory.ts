@@ -31,7 +31,7 @@ const POINTS_KEY = 'card-to-use:points';
 export const THEME_KEY = 'card-to-use:theme';
 export type ThemeChoice = 'light' | 'dark';
 
-const asMode = (v: unknown): PointMode => (v === 'cash' || v === 'both' ? v : 'best');
+const asMode = (v: unknown): PointMode => (v === 'best' || v === 'both' ? v : 'cash');
 
 const NETWORKS: Network[] = ['visa', 'mastercard', 'amex', 'discover'];
 const isCategory = (c: unknown): c is CategoryId => CATEGORY_IDS.includes(c as CategoryId);
@@ -140,6 +140,7 @@ export function remember(m: Memory): void {
   }
 }
 
+/** Cash is the default; people who want points value choose it, and that choice is remembered. */
 /** The saved point-value choice, or null when none was made. */
 export function recallPoints(): PointMode | null {
   try {

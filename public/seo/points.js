@@ -4,11 +4,11 @@
 // Loaded as a file because the CSP allows no inline scripts.
 (function () {
   var KEY = 'card-to-use:points';
-  var mode = 'best';
+  var mode = 'cash';
   try {
     var saved = window.localStorage.getItem(KEY);
-    // The app also has a "both" choice; here it reads as points value, which already shows the cash figure underneath.
-    if (saved === 'cash') mode = 'cash';
+    // Cash is the default. The app also has a "both" choice; here it reads as points value, which already shows the cash figure underneath.
+    if (saved === 'best' || saved === 'both') mode = 'best';
   } catch (e) { /* storage blocked: the default applies */ }
 
   var held = [];

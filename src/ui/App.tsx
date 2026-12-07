@@ -87,7 +87,7 @@ export function App() {
     return q.get('abroad') === '1' || !!SAVED?.abroad;
   });
   const [cardLabels, setCardLabels] = useState<Record<string, string>>({});
-  const [mode, setModeState] = useState<PointMode>(recallPoints() ?? SAVED?.mode ?? 'best');
+  const [mode, setModeState] = useState<PointMode>(recallPoints() ?? SAVED?.mode ?? 'cash');
   const setMode = (m: PointMode) => {
     setModeState(m);
     rememberPoints(m);
@@ -234,7 +234,7 @@ export function App() {
     setWho('all');
     setAbroad(false);
     setCardLabels({});
-    setModeState('best');
+    setModeState('cash');
     setTheme(null);
     applyTheme(null);
     forgetLabs();

@@ -99,7 +99,7 @@ export function encodeSync(input: {
   swapForPartner?: boolean;
 }): string {
   const payload: SyncPayload = { v: 1, h: [...new Set(input.held)] };
-  if (input.mode && input.mode !== 'best') payload.m = input.mode;
+  if (input.mode) payload.m = input.mode; // always written: links made before cash became the default left it out to mean points
   if (input.rotating && Object.keys(input.rotating).length) {
     const r: Record<string, CategoryId[]> = {};
     for (const [k, v] of Object.entries(input.rotating)) if (v.length) r[k] = v;
@@ -222,7 +222,7 @@ export function applySyncPayload(current: WalletSyncState, incoming: SyncPayload
       custom: incoming.u ? [...incoming.u] : [],
       rotating: incoming.r ? { ...incoming.r } : {},
       choices: incoming.c ? { ...incoming.c } : {},
-      mode: incoming.m ?? 'best',
+      mode: incoming.m ?? 'cash',
       subTargets: incoming.s ? [...incoming.s] : [],
       household: incomingHousehold,
     };
