@@ -136,7 +136,8 @@ const ISSUER_WORDS: Record<string, string[]> = {
 };
 
 /** Lowercase, no ®/™ or punctuation, single spaces: "Chase Sapphire® Preferred - 1234" becomes "chase sapphire preferred 1234". */
-const plainLabel = (s: string) => s.toLowerCase().replace(/[®™©]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+const plainLabel = (s: string) =>
+  s.toLowerCase().replace(/[®™©]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').replace(/\b(pref|prefd|prfd)\b/g, 'preferred').trim();
 const words = (s: string) => plainLabel(s).replace(FILLER, ' ').split(' ').filter(Boolean);
 
 /**

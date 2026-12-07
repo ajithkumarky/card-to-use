@@ -111,13 +111,17 @@ export function App() {
   const [store, setStore] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q') ?? '');
   const [focusSearch, setFocusSearch] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('focus') === '1');
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
-  const [pendingSync, setPendingSync] = useState<SyncPayload | null>(() => {
-    if (!window.location.hash.startsWith('#sync=')) return null;
+  // A #sync= link in the address bar when the page opens: read once, then cleared from the address bar.
+  const [syncInit] = useState(() => {
+    if (!window.location.hash.startsWith('#sync=')) return { payload: null as SyncPayload | null, failed: false };
     const known = new Set(catalog.cards.map((c) => c.id));
-    const parsed = decodeSync(window.location.hash, known);
+    const payload = decodeSync(window.location.hash, known);
     window.history.replaceState(null, '', '#home');
-    return parsed;
+    return { payload, failed: !payload };
   });
+  const [pendingSync, setPendingSync] = useState<SyncPayload | null>(syncInit.payload);
+  // A link that couldn't be read (cut off when copied, or made by a different version), so the person isn't left guessing.
+  const [syncFailed, setSyncFailed] = useState(syncInit.failed);
   const [page, setPage] = useState<Page>(() => pageFor(window.location.hash));
   const [changingCards, setChangingCards] = useState(false);
   const [footOpen, setFootOpen] = useState(false);
@@ -135,6 +139,7 @@ export function App() {
         const parsed = decodeSync(window.location.hash, known);
         window.history.replaceState(null, '', '#home');
         if (parsed) setPendingSync(parsed);
+        setSyncFailed(!parsed);
         setPage('home');
         return;
       }
@@ -229,13 +234,19 @@ export function App() {
     const failed: string[] = [];
     for (const f of list) {
       try {
-        added.push(statementFrom(f.name, readTable(await readFile(f))));
+        const parsed = readTable(await readFile(f));
+        if (!parsed.rows.length) throw new Error('This file has no transactions in it. Export your card activity as CSV or Excel and add that.');
+        added.push(statementFrom(f.name, parsed));
       } catch (e) {
         failed.push(list.length > 1 ? `${f.name}: ${e instanceof Error ? e.message : 'Couldn’t read this file.'}` : e instanceof Error ? e.message : 'Couldn’t read this file.');
       }
     }
     if (failed.length) setReadError(failed.join(' '));
-    if (!added.length) return;
+    if (!added.length) {
+      // The message is shown on the Statement page, so take the person there.
+      if (page === 'home') window.location.hash = '#plan';
+      return;
+    }
     // Adding to the sample replaces it; adding to your own files keeps them and their card matches.
     const fresh = source !== 'file';
     setSource('file');
@@ -362,6 +373,16 @@ export function App() {
           </div>
         </div>
       </nav>
+      {syncFailed && !pendingSync && (
+        <section className="band sync-banner" role="alert">
+          <div className="wrap sync-banner-in">
+            <p className="sync-banner-title">
+              <b>That transfer link couldn’t be read.</b> It may have been cut off when copied. Open My cards on the other device and use Transfer to phone again.
+            </p>
+            <button type="button" className="linkish" onClick={() => setSyncFailed(false)}>Dismiss</button>
+          </div>
+        </section>
+      )}
       {pendingSync && (
         <SyncImportBanner
           incoming={pendingSync}

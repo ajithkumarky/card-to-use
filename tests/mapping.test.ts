@@ -78,3 +78,10 @@ describe('names that collide with Object.prototype', () => {
     expect(categorize('constructor', '', {})).toBe('other');
   });
 });
+
+describe('abbreviated card labels', () => {
+  it('reads "pref" as Preferred', () => {
+    const csp = cards.find((c) => c.name === 'Sapphire Preferred')!;
+    expect(matchCardLabel('chase sapphire pref visa ending 1234', [csp])?.id).toBe(csp.id);
+  });
+});
