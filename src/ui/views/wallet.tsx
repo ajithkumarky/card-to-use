@@ -130,8 +130,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
   const [showForm, setShowForm] = useState(false);
   return (
     <section>
-      <h2>Cards in your wallet</h2>
-      <p className="sub">Each tile shows the rates, caps, fee and APR, and whether the card pays for itself at your spending.</p>
+      <p className="sub">Each tile shows the rates, caps and fee, and whether the card pays for itself at your spending.</p>
       {picking ? (
         <CardPicker cards={all} held={ids} doneLabel="Save my cards" onCustom={onCustom} onDone={(x) => { onHeld(x); setPicking(false); }} />
       ) : (
@@ -151,8 +150,6 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
               <dl className="kv">
                 <dt>Annual fee</dt>
                 <dd>{usd(c.annualFee)}</dd>
-                <dt>APR</dt>
-                <dd>{c.apr}</dd>
                 <dt>Rewards</dt>
                 <dd>{program.name}</dd>
                 {c.program !== 'cash' && (
@@ -162,6 +159,10 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                   </>
                 )}
               </dl>
+              <details className="apr">
+                <summary>APR &amp; terms</summary>
+                <p className="note">APR: {c.apr}. Check {c.issuer}’s current terms before you rely on it.</p>
+              </details>
               <div className="rates">
                 {(Object.entries(c.rates) as [CategoryId, { rate: number; cap?: number }][]).map(([cat, r]) => (
                   <div key={cat}>

@@ -1,9 +1,8 @@
-/* Slate: cool blue-gray band, white ground, navy ink. Green only for gains, red for errors,
-   amber for warnings, terracotta for decoration. Light in every system theme by request. */
-:root{--soft:#f4f7fb;--bar:#e0956b;--gain:#0f7a4f;--bad:#b3261e;--warn:#b45309;--tint:#ffe6db;--tint-ink:#ad4520}
+/* Colors come from /tokens.css (Refined Trust, light and dark). Cobalt (--primary) is for things you can press, green (--gain) only for rewards earned,
+   red for errors, amber for cautions; navy ink is for text and the menu. */
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.fig-n,.val b{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em}
 h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:600}
 h2{font-size:28px;line-height:1.1;margin:0 0 6px;font-weight:600}
@@ -28,15 +27,15 @@ p{margin:0 0 10px}
 .privacy{font-size:14px;margin-top:10px;color:var(--mut)}
 .row-btns{display:flex;gap:10px;flex-wrap:wrap}
 button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
-.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--ink)}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--primary);background:var(--primary);color:var(--primary-ink);font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--primary)}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 select,input[type=text],input[type=number],input[type=search],input[type=email],textarea{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav.tabs{padding:0 max(5vw,16px)}
 nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .tab{flex:none;min-height:52px;padding:0 14px;scroll-margin-inline:24px;border:0;border-bottom:3px solid transparent;background:none;font-weight:600;color:var(--mut);cursor:pointer}
-.tab[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--primary)}
 .sub{color:var(--mut);margin-bottom:18px}
 .board{border-top:1px solid var(--line)}
 .row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
@@ -53,8 +52,8 @@ nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .val small{color:var(--gain);font-weight:600;font-size:14px}
 .note{font-size:14px;color:var(--mut)}
 .rates-checked{margin:8px 0}
-.flag{background:#fdf0e4;border-left:4px solid var(--warn);padding:12px 14px;border-radius:0 10px 10px 0;margin:16px 0;font-size:15px}
-.flag b{color:#92400e}
+.flag{background:var(--warn-bg);border-left:4px solid var(--warn);padding:12px 14px;border-radius:0 10px 10px 0;margin:16px 0;font-size:15px}
+.flag b{color:var(--warn)}
 .flag a{color:inherit;text-decoration:underline}
 .err{display:block;color:var(--bad);font-weight:600;background:var(--bg);padding:10px 12px;border-radius:8px;border-left:4px solid var(--bad)}
 .mini{flex:none;width:46px;height:29px;border-radius:5px;position:relative;box-shadow:inset 0 -6px 10px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.25)}
@@ -86,7 +85,7 @@ nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 label.find{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut);max-width:420px;margin:8px 0 4px}
 .ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
 .form label.ck{flex-direction:row;color:var(--ink);font-size:15px}
-.ck input{flex:none;width:20px;height:20px;accent-color:var(--ink)}
+.ck input{flex:none;width:20px;height:20px;accent-color:var(--primary)}
 .rotpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 10px;margin-top:6px}
 .flag summary{cursor:pointer;font-weight:600;margin-top:6px;min-height:32px}
 .rotpick .ck{min-height:36px;font-size:14px}
@@ -121,7 +120,7 @@ label.find.big{font-size:16px;color:var(--ink);font-weight:600;max-width:none}
 label.find.big input{min-height:52px;font-size:18px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
 .pill{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:15px;cursor:pointer}
-.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill[aria-pressed=true]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
 .answer{border-top:1px solid var(--line);padding-top:18px}
 .answer-card{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;align-items:center;background:var(--soft);border-radius:14px;padding:16px}
 .eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:13px;font-weight:600;color:var(--mut);margin:0}
@@ -139,14 +138,14 @@ label.find.big input{min-height:52px;font-size:18px}
 .choice{display:grid;gap:8px;background:var(--soft);border-radius:8px;padding:10px 12px;font-size:14px}
 .choice label{display:grid;gap:4px}
 .choice select{width:100%}
-.stale{background:#fdeaea;border-left:4px solid var(--bad);padding:10px 12px;border-radius:0 10px 10px 0;margin:8px 0;font-size:14px}
+.stale{background:color-mix(in srgb,var(--bad) 12%,var(--bg));border-left:4px solid var(--bad);padding:10px 12px;border-radius:0 10px 10px 0;margin:8px 0;font-size:14px}
 .stale b{color:var(--bad)}
 .stale a{color:inherit;text-decoration:underline}
 .picker .mine{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .picker .pill{display:inline-flex;align-items:center;gap:8px}
 .picker .pill .mini{width:30px;height:19px;border-radius:4px}
 .picker .pill .mini::after{left:4px;top:6px;width:6px;height:5px}
-.picker .pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.picker .pill.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
 .pick-head{font-weight:600;font-size:14px;color:var(--mut);margin:16px 0 6px}
 details.issuer{border-top:1px solid var(--line);padding:2px 0}
 details.issuer summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
@@ -156,12 +155,12 @@ details.issuer summary small{font-weight:400;color:var(--mut)}
 .quarter li{display:flex;gap:12px;align-items:flex-start}
 .quarter li .mini{margin-top:3px}
 .quarter small{display:block;color:var(--mut);font-size:14px}
-.matched{border:2px solid var(--ink);border-radius:12px;padding:10px 14px;margin:10px 0 14px;background:var(--bg)}
+.matched{border:2px solid var(--primary);border-radius:12px;padding:10px 14px;margin:10px 0 14px;background:var(--bg)}
 .matched-main{display:flex;align-items:center;gap:12px}
 .matched-main>div:nth-child(2){flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}
 .matched-main b{font-size:18px}
 .matched-cat{color:var(--mut);font-size:15px}
-.matched-tick{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gain);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
+.matched-tick{flex:none;width:26px;height:26px;border-radius:50%;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;font-size:14px;font-weight:700}
 .matched-actions{display:flex;gap:14px;flex:none}
 .matched-actions .linkish{min-height:40px;font-size:15px}
 .matched-note{margin:6px 0 0 38px;font-size:14px;color:var(--mut)}
@@ -171,7 +170,7 @@ details.issuer summary small{font-weight:400;color:var(--mut)}
 @media (max-width:520px){.matched-main{flex-wrap:wrap;gap:4px 12px}.matched-actions{width:100%;padding-left:38px}.matched-actions .linkish{min-height:36px}}
 .guide .guide-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:12px 0}
 .guide-col{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
-.guide-col:hover:not(:disabled){border-color:var(--ink)}
+.guide-col:hover:not(:disabled){border-color:var(--primary)}
 .guide-col:disabled{opacity:.45;cursor:default}
 .guide-col span{font-size:13px;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .guide-rows{margin:10px 0;border-collapse:collapse;font-size:15px}
@@ -183,7 +182,7 @@ details.issuer summary small{font-weight:400;color:var(--mut)}
 .colsum .what b{color:var(--ink);font-size:15px}
 .colsum .eg{display:block;font-size:13px;color:var(--mut);margin-top:2px}
 .colsum .st{font-size:13px;font-weight:600}
-.colsum .st.ok{color:var(--gain)}
+.colsum .st.ok{color:var(--primary)}
 .colsum .st.miss{color:var(--bad)}
 @media (max-width:520px){.colsum li{grid-template-columns:1fr}}
 .suggest h3{margin-top:28px}
@@ -223,7 +222,7 @@ details.issuer summary small{font-weight:400;color:var(--mut)}
 .fb textarea{resize:vertical;min-height:96px;line-height:1.45}
 .fb small{font-size:13px}
 .fb form p{margin:0}
-.fb-done{color:var(--gain);font-weight:600}
+.fb-done{color:var(--ink);font-weight:600}
 .fb-hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .basis{font-size:15px;color:var(--mut);margin:14px 0 0;max-width:62ch}
 .basis b{color:var(--ink)}
@@ -233,7 +232,7 @@ details.issuer summary small{font-weight:400;color:var(--mut)}
 .drop.compact p{margin:0 0 4px}
 .drop.compact .privacy{margin-top:6px}
 .row-links .linkish{min-height:32px}
-.info{display:block;background:var(--bg);padding:10px 12px;border-radius:8px;border-left:4px solid var(--ink);font-weight:600}
+.info{display:block;background:var(--bg);padding:10px 12px;border-radius:8px;border-left:4px solid var(--primary);font-weight:600}
 @media(max-width:600px){.figs{grid-template-columns:1fr 1fr}.figs .hero{grid-column:1/-1;margin-right:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px}.figs .hero small{flex:1 1 12em}.lede{font-size:16px}.drop.compact{padding:10px 14px}.drop.compact .privacy{display:none}.basis{font-size:14px}.top .grid{gap:20px}}
 .foot-browse{margin:14px 0 10px;padding:12px 0;border-block:1px solid var(--line)}
 .foot-browse p{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
@@ -255,13 +254,13 @@ details.issuer[open] summary::after{transform:rotate(45deg)}
 td select{border-color:transparent;background:transparent;padding-left:4px}
 td select:hover,td select:focus-visible{border-color:var(--line);background:var(--bg)}
 @media (max-width:520px){.answer-card .cc .is{display:none}}
-.guide-col.likely{border:2px solid var(--ink)}
-.likely-tag{font-style:normal;font-size:12px;font-weight:600;color:var(--gain);text-transform:uppercase;letter-spacing:.06em}
+.guide-col.likely{border:2px solid var(--primary)}
+.likely-tag{font-style:normal;font-size:12px;font-weight:600;color:var(--primary);text-transform:uppercase;letter-spacing:.06em}
 /* Phone top bar: the brand on its own line, then the four pages in one row that never wraps. */
 .guides{margin-top:36px;border-top:1px solid var(--line);padding-top:24px}
 .guide-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:14px 0 16px}
 .guide-tile{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;box-shadow:0 1px 3px rgba(19,32,58,.06)}
-.guide-tile:hover{border-color:var(--ink)}
+.guide-tile:hover{border-color:var(--primary)}
 .guide-tile b{font-size:16px}
 .guide-tile span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
 .guide-tile .mini{width:30px;height:19px;border-radius:4px}
@@ -283,10 +282,10 @@ td select:hover,td select:focus-visible{border-color:var(--line);background:var(
 .lhero{position:relative;overflow:hidden}
 .lhero h1{font-size:clamp(36px,5.4vw,64px);margin-bottom:14px}
 .lhero .lede{font-size:18px;max-width:46ch}
-.kicker{display:inline-block;font-size:14px;font-weight:600;color:var(--acc);margin-bottom:12px}
+.kicker{display:inline-block;font-size:14px;font-weight:600;color:var(--primary);margin-bottom:12px}
 .hero-search{margin:22px 0 8px;max-width:560px}
 .hero-search label{display:block;font-weight:600;margin-bottom:6px}
-.hero-input{display:flex;align-items:center;gap:10px;background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:0 14px;box-shadow:0 6px 20px rgba(19,32,58,.10)}
+.hero-input{display:flex;align-items:center;gap:10px;background:var(--bg);border:2px solid var(--primary);border-radius:14px;padding:0 14px;box-shadow:0 6px 20px rgba(19,32,58,.10)}
 .hero-input svg{flex:none;color:var(--mut)}
 .hero-input .btn{flex:none;margin:6px 0}
 .hero-input input[type=search]{flex:1;border:0;background:none;min-height:58px;font-size:19px;padding:0;outline:none}
@@ -338,17 +337,17 @@ td select:hover,td select:focus-visible{border-color:var(--line);background:var(
 .lb .hero-try{justify-content:center}
 button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;width:100%}
 
-.seg{display:inline-flex;border:1px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--bg)}
+.seg{display:inline-flex;border:1px solid var(--primary);border-radius:999px;overflow:hidden;background:var(--bg)}
 .seg button{border:0;background:none;font-size:15px;padding:6px 14px;min-height:40px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--line)}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--primary);color:var(--primary-ink);font-weight:600}
 .seg-help{width:28px;height:28px;border-radius:50%;border:1px solid var(--mut);background:var(--bg);color:var(--mut);font-size:14px;font-weight:600;cursor:pointer;padding:0}
 .seg-tip{flex-basis:100%;margin:0;max-width:60ch}
 @media (max-width:520px){.seg button{padding:6px 10px;font-size:14px}}
 
 /* Privacy promise */
-.trust{display:inline-flex;align-items:flex-start;gap:8px;margin-top:14px;padding:7px 14px 7px 11px;border-radius:999px;background:color-mix(in srgb,var(--gain) 12%,var(--bg));color:var(--gain);font-weight:600;font-size:15px;line-height:1.35;text-align:left}
-.trust svg{flex:none;margin-top:1px}
+.trust{display:inline-flex;align-items:flex-start;gap:8px;margin-top:14px;padding:7px 14px 7px 11px;border-radius:999px;background:transparent;border:1px solid var(--line);color:var(--mut);font-weight:400;font-size:15px;line-height:1.35;text-align:left}
+.trust svg{flex:none;margin-top:1px;color:var(--mut)}
 .privacy .trust{margin:0 6px 4px 0;padding:4px 12px 4px 9px;font-size:14px;vertical-align:middle}
 .ldata{margin:44px 0 8px}
 .ldata ul{list-style:none;padding:0;margin:16px 0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -400,17 +399,15 @@ button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;
 }
 
 /* The on-device promise is the main reason to trust the tool, so on Home it is a solid, shadowed badge. */
-.trust.pop{background:var(--gain);color:#fff;font-size:16px;padding:9px 18px 9px 14px;align-items:center;box-shadow:0 6px 16px -6px color-mix(in srgb,var(--gain) 70%,transparent)}
-.trust.pop svg{margin:0;animation:trust-pulse 2.4s ease-out 1s 2}
-@keyframes trust-pulse{0%{transform:scale(1)}30%{transform:scale(1.25)}60%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.trust.pop svg{animation:none}}
-@media(max-width:700px){.lb-head .trust.pop{margin-top:10px;padding:7px 14px 7px 10px;font-size:14px;border-radius:14px}}
+.trust.pop{font-size:15px;padding:8px 16px 8px 12px;align-items:center}
+.trust.pop svg{margin:0}
+@media(max-width:700px){.lb-head .trust.pop{margin-top:10px;padding:6px 12px 6px 10px;font-size:14px}}
 
 /* TapRight Labs (opt-in preview tools) */
 .switch{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:4px 14px 4px 4px;border:1px solid var(--ink);border-radius:999px;background:transparent;cursor:pointer;font-weight:600}
 .switch .knob{width:34px;height:26px;border-radius:999px;background:color-mix(in srgb,var(--ink) 25%,transparent);position:relative;flex:none;transition:background .15s}
 .switch .knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .15s}
-.switch.on .knob{background:var(--gain)}
+.switch.on .knob{background:var(--primary)}
 .switch.on .knob::after{transform:translateX(8px)}
 .labs h1{margin-top:4px}
 .labs-nav{display:flex;gap:16px;flex-wrap:wrap;margin:18px 0 4px}
@@ -470,7 +467,55 @@ button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;
 .lb-compact .quick label.find.big,.lb:not(.lb-compact) .quick label.find.big{position:sticky;top:0;z-index:4;margin:0;padding:8px 0;background:var(--band)}
 .quick:has(.answer) label.find.big input{min-height:46px}
 }
-/* The privacy promise stays prominent but reads as a label, not a button: tinted fill and border, square corners, no shadow. */
-.trust.pop{background:color-mix(in srgb,var(--gain) 14%,var(--bg));color:var(--gain);border:2px solid var(--gain);border-radius:10px;box-shadow:none}
-@media(max-width:700px){.lb-head .trust.pop{border-radius:10px}}
 .lhero{overflow:clip}
+
+/* Option A, phones: the checkout cheat sheet is a grid of big tiles you can read at a glance. */
+@media(max-width:640px){
+.glance .cheat{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.glance .cheat li{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"mini name" "card card";align-items:center;gap:6px 8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.glance .cheat li .mini{grid-area:mini}
+.glance .cheat-name{grid-area:name;font-size:13px;color:var(--mut);font-weight:400}
+.glance .cheat-card{grid-area:card;text-align:left;font-size:14px;line-height:1.3}
+.glance .cheat-card small{color:var(--gain);font-weight:600;font-size:14px;display:inline}
+.glance{max-width:none}
+}
+/* Option B, desktop: your wallet and the value setting stay docked beside the lookup. */
+.rail-wallet{display:none}
+@media(min-width:1000px){
+.split{display:grid;grid-template-columns:280px minmax(0,1fr);gap:32px;align-items:start}
+.rail-wallet{display:block;position:sticky;top:16px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:20px}
+.rail-wallet h2{font-size:15px;font-family:Inter,sans-serif;letter-spacing:0;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px}
+.rail-wallet h2 a{font-size:14px;text-transform:none;font-weight:600;color:var(--primary)}
+.rail-wallet ul{list-style:none;margin:0;padding:0}
+.rail-wallet li button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 6px;border:1px solid transparent;border-radius:10px;background:none;cursor:pointer;min-height:44px}
+.rail-wallet li button:hover{background:var(--band)}
+.rail-wallet li button.off{opacity:.55}
+.rail-wallet li span.nm{flex:1;font-size:14px;line-height:1.3}
+.rail-wallet li small{display:block;color:var(--mut);font-size:12px}
+.rail-wallet li .on{color:var(--primary);font-weight:700}
+.rail-wallet .seg{width:100%}
+.rail-wallet .seg{border-radius:12px}
+.rail-wallet .seg button{flex:1;padding:6px 2px;font-size:12px;line-height:1.2;min-height:44px}
+.rail-wallet .pts-toggle{display:block;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.rail-wallet .pts-toggle>span{display:block;font-size:13px;color:var(--mut);margin-bottom:6px}
+.rail-wallet .pts-toggle .seg-help{display:none}
+.split>.rail-main{min-width:0}
+.lb-compact .split .lb-search{max-width:none}
+.rail-wallet{margin-top:0}
+}
+
+/* Home: the answer is the loudest thing. The "counts as" strip is a quiet label, and the winning card gets the accent border. */
+.matched{border:1px solid var(--line);background:var(--band)}
+.answer-card{background:var(--bg);border:2px solid var(--primary);box-shadow:0 8px 24px -14px rgba(15,23,42,.45)}
+.answer.unsure .answer-card{border-color:var(--line);box-shadow:none}
+/* Category pills wrap instead of scrolling sideways; on phones only the first eight show until "More categories". */
+.lb-search .cat-wrap{flex-wrap:wrap;overflow:visible;margin-right:0;padding-right:0;-webkit-mask-image:none;mask-image:none}
+.lb-search .cat-wrap .pill{flex:none}
+.more-cats{display:none;color:var(--primary);font-weight:600}
+@media(max-width:700px){
+.more-cats{display:inline-flex;align-items:center}
+.cat-wrap:not(.open) .pill:not(.more-cats):nth-child(n+9){display:none}
+}
+.apr{margin:6px 0 10px;font-size:14px}
+.apr summary{cursor:pointer;color:var(--primary);font-weight:600;min-height:32px;display:flex;align-items:center;width:max-content}
+.apr .note{margin:4px 0 0}

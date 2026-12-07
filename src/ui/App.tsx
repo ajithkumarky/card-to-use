@@ -89,6 +89,9 @@ export function App() {
   const [store, setStore] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q') ?? '');
   const [page, setPage] = useState<Page>(() => pageFor(window.location.hash));
   const [changingCards, setChangingCards] = useState(false);
+  // Cards switched off in the wide-screen wallet rail on Home. Not saved: a reload brings them all back.
+  const [paused, setPaused] = useState<string[]>([]);
+  const togglePaused = (id: string) => setPaused((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   // Step-by-step column questions, shown when the header row didn't say which column is which.
   const [guiding, setGuiding] = useState(false);
   useEffect(() => {
@@ -345,7 +348,7 @@ export function App() {
         {topnav}
         <main className="band">
           <div className="wrap">
-            <h1>My cards</h1>
+            <h1>My cards{heldCards.length && !changingCards ? ` (${heldCards.length})` : ''}</h1>
             {heldCards.length && !changingCards ? (
               <>
                 <ThisQuarter held={heldCards} />
@@ -374,13 +377,16 @@ export function App() {
         <Landing
           held={changingCards ? undefined : heldCards}
           mode={mode}
+          onMode={setMode}
+          paused={paused}
+          onToggleCard={togglePaused}
           overrides={overrides}
           typed={!!store.trim()}
           onExample={setStore}
           search={
             <>
               <QuickPick
-                held={heldCards}
+                held={heldCards.filter((c) => !paused.includes(c.id))}
                 all={allCards}
                 picking={changingCards}
                 mode={mode}

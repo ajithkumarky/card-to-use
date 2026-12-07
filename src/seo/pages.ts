@@ -15,7 +15,7 @@ import { isBusinessCard } from '../core/advisor';
 import { applyChoices } from '../core/choices';
 import { MERCHANTS, type Merchant } from '../core/merchants';
 import { officialSite } from '../core/issuers';
-import { POINT_HELP, POINT_LABEL } from '../ui/format';
+import { POINT_HELP } from '../ui/format';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { SOURCES, issuerPage, offerFor, quarterLabel, quarterOf, type RotatingFeed, type RotatingOffer } from '../core/rotating';
 import { CATEGORY_IDS, type Card, type CategoryId, type Network } from '../core/types';
@@ -132,6 +132,8 @@ const rankCategory = (cat: CategoryId) => {
 /** A flat-rate card earns the same everywhere; others fall back to a base rate outside their bonus categories. */
 const isFlat = (c: Card) => !Object.keys(c.rates).length && !c.brands && !c.choice && !c.rotating;
 
+const ROTATING_NOTE_COSTCO = `<p class="note"><b>Rotating 5% note:</b> Chase Freedom Flex (Mastercard) and Discover it (Discover) can earn 5% during warehouse quarters, but <b>online at Costco.com only</b>, since US Costco warehouses take Visa exclusively. See <a href="/rotating-categories">this quarter’s 5% categories</a>.</p>`;
+
 const ROTATING_NOTE = `<p class="note">Chase Freedom Flex and Discover it can earn 5% here in quarters when this is one of their rotating categories. See <a href="/rotating-categories">this quarter’s 5% categories</a>.</p>`;
 
 function rateText(p: PurchasePick): string {
@@ -194,7 +196,7 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
-<meta name="theme-color" content="#d9774b">
+<meta name="theme-color" content="#0f172a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/tokens.css">
@@ -227,14 +229,14 @@ ${/^\/(best|cards|compare)(\/|$)/.test(path) ? body.replace('</h1>', `</h1>\n<p 
 `;
 }
 
-const cta = (text = 'See which of your own cards wins') =>
-  `<div class="cta"><p>Everyone’s wallet is different. Tick the cards you hold, or add a transaction export, and TapRight shows which one to use for each purchase. Your file never leaves your browser.</p><a class="btn" href="/">${esc(text)}</a></div>`;
+const cta = (text = 'See which of your own cards wins', store?: string) =>
+  `<div class="cta"><p>Everyone’s wallet is different. Tick the cards you hold, or add a transaction export, and TapRight shows which one to use for each purchase. Your file never leaves your browser.</p><a class="btn" href="${store ? `/#home?q=${encodeURIComponent(store)}` : '/'}">${esc(text)}</a></div>`;
 
 /**
  * The point-value choice: best value (the default), cash-out value or both. Hidden until public/seo/points.js runs,
  * since without the script there is nothing to switch.
  */
-const POINTS_TOGGLE = `<div class="pts" data-pts-toggle hidden><span id="pts-label">Show rewards as</span><div role="group" aria-labelledby="pts-label"><button type="button" data-pts="best" aria-pressed="true">${POINT_LABEL.best}</button><button type="button" data-pts="cash" aria-pressed="false">${POINT_LABEL.cash}</button><button type="button" data-pts="both" aria-pressed="false">${POINT_LABEL.both}</button></div><button type="button" class="help" aria-expanded="false" aria-label="What’s the difference?" title="${esc(POINT_HELP)}">?</button><p class="note tip" hidden>${esc(POINT_HELP)}</p></div>`;
+const POINTS_TOGGLE = `<div class="pts" data-pts-toggle hidden><span id="pts-label">Show</span><div role="group" aria-labelledby="pts-label"><button type="button" data-pts="best" aria-pressed="true">Points value</button><button type="button" data-pts="cash" aria-pressed="false">Cash back</button></div><button type="button" class="help" aria-expanded="false" aria-label="What’s the difference?" title="${esc(POINT_HELP)}">?</button><p class="note tip" hidden>${esc(POINT_HELP)}</p></div>`;
 
 /** Whether two rankings list different cards in a different order. */
 const differs = (a: Ranked[], b: Ranked[]) => a.map((p) => p.card.id).join() !== b.map((p) => p.card.id).join();
@@ -244,20 +246,23 @@ const differs = (a: Ranked[], b: Ranked[]) => a.map((p) => p.card.id).join() !==
  * position at cash-out value, so public/seo/points.js can re-rank it without a new request. Cards that make the top 10 only at
  * cash-out value are included but hidden until then.
  */
-function table(all: Ranked[]): string {
+function table(all: Ranked[], bizDefault = false): string {
   const pts = (p: Ranked) => p.card.program !== 'cash';
   const fee = (c: Card) => (c.annualFee ? `${money(c.annualFee)} annual fee` : 'No annual fee');
-  const rows = all.filter((p, i) => i < TOP || p.cashRank < TOP);
+  // A few more than the ten shown, so the filters (business cards, annual fee, my cards) still have a full list to draw from.
+  const rows = all.filter((p, i) => i < TOP + 8 || p.cashRank < TOP + 8);
   const worthToggle = differs(all.slice(0, TOP), asCash(all).slice(0, TOP)) || all.slice(0, TOP).some((p) => pts(p) && Math.abs(p.cashCents - p.cents) > 0.005);
-  return `${worthToggle ? POINTS_TOGGLE : ''}<div class="scroll"><table data-top="${TOP}">
+  const filters = `<div class="fchips" data-filters${bizDefault ? ' data-biz-default="1"' : ''} role="group" aria-label="Filter the list" hidden><button type="button" data-f="biz" aria-pressed="false">Hide business cards</button><button type="button" data-f="nofee" aria-pressed="false">No annual fee</button><button type="button" data-f="mine" aria-pressed="false" hidden>My cards</button></div>`;
+  return `<div class="tbar">${worthToggle ? POINTS_TOGGLE : ''}${filters}</div><div class="scroll"><table data-top="${TOP}">
 <thead><tr><th>Card</th><th>Earns</th><th>Per $100</th></tr></thead>
 <tbody>
 ${rows
   .map(
-    (p, i) => `<tr data-best="${i}" data-cash="${p.cashRank}" data-id="${esc(p.card.id)}"${i < TOP ? '' : ' hidden'}><td><span class="n">${i + 1}.</span> <a href="/cards/${p.card.id}">${esc(cardName(p.card))}</a><span class="tag yours" hidden>Yours</span>${isBusinessCard(p.card) ? '<span class="tag">Business</span>' : ''}<small>${[fee(p.card), p.why].filter(Boolean).map(esc).join(' · ')}</small></td><td>${rateText(p)}</td><td data-vb="$${p.cents.toFixed(2)}" data-vc="$${p.cashCents.toFixed(2)}"><span class="v">$${p.cents.toFixed(2)}</span>${pts(p) && Math.abs(p.cashCents - p.cents) > 0.005 ? `<small class="c">$${p.cashCents.toFixed(2)} as cash</small>` : ''}</td></tr>`,
+    (p, i) => `<tr data-best="${i}" data-cash="${p.cashRank}" data-id="${esc(p.card.id)}" data-biz="${isBusinessCard(p.card) ? 1 : 0}" data-fee="${p.card.annualFee ? 1 : 0}"${i < TOP ? '' : ' hidden'}><td><span class="n">${i + 1}.</span> <a href="/cards/${p.card.id}">${esc(cardName(p.card))}</a><span class="tag yours" hidden>Yours</span>${isBusinessCard(p.card) ? '<span class="tag">Business</span>' : ''}<small>${[fee(p.card), p.why].filter(Boolean).map(esc).join(' · ')}</small></td><td>${rateText(p)}</td><td data-vb="$${p.cents.toFixed(2)}" data-vc="$${p.cashCents.toFixed(2)}"><span class="v">$${p.cents.toFixed(2)}</span>${pts(p) && Math.abs(p.cashCents - p.cents) > 0.005 ? `<small class="c">$${p.cashCents.toFixed(2)} as cash</small>` : ''}</td></tr>`,
   )
   .join('\n')}
 </tbody></table></div>
+<p class="note nomatch" hidden>No cards match these filters.</p>
 <p class="note" data-pm="best both">“Per $100” counts points at a realistic best value (transfers or award bookings); the smaller figure is what they’re worth as cash. Welcome offers and credits aren’t included.</p>
 <p class="note" data-pm="cash" hidden>“Per $100” counts points at what they’re worth as cash (a statement credit or cash out, 1¢ a point or less). Welcome offers and credits aren’t included.</p>`;
 }
@@ -350,13 +355,15 @@ interface GuideParts {
   what: string;
   tail: string;
   refused?: Card[];
+  /** Merchant guides start with business cards hidden. */
+  bizDefault?: boolean;
 }
 
 /**
  * The body of a /best/ page: tabs, the "your best card" box (a static prompt that public/seo/mine.js replaces from the saved cards),
  * quick picks, the points toggle and table, then the summary sentences. Everything a search engine needs is in the HTML as sent.
  */
-function guide({ title, kicker, tabs = '', note = '', all, what, tail, refused = [] }: GuideParts): string {
+function guide({ title, kicker, tabs = '', note = '', all, what, tail, refused = [], bizDefault = false }: GuideParts): string {
   return `<div class="guide"><div class="main">
 <h1>${title}</h1>
 ${kicker}
@@ -364,7 +371,7 @@ ${tabs}
 ${note}
 <div class="mine" data-mine><p class="mt">Which of your cards wins here?</p><p class="ms">Tell TapRight which cards you hold and the answer shows up on this page.</p><a class="btn" href="/#cards">Check your cards →</a></div>
 ${quickPicks(all)}
-${table(all)}
+${table(all, bizDefault)}
 <h2>In short</h2>
 ${summaries(all, what)}
 ${tail}
@@ -422,8 +429,9 @@ function merchantPage(m: Merchant): Page {
       all,
       what: m.name,
       refused: m.accepts ? libraryCards.filter((c) => !all.some((p) => p.card.id === c.id)) : [],
-      tail: `${ROTATING_NOTE}
-${cta(`Check your cards for ${m.name}`)}`,
+      bizDefault: true,
+      tail: `${m.name === 'Costco' ? ROTATING_NOTE_COSTCO : ROTATING_NOTE}
+${cta(`Check your cards for ${m.name}`, m.name)}`,
     }),
   };
 }
