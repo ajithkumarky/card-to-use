@@ -1,7 +1,7 @@
 import { useState, type DragEvent, type ReactNode } from 'react';
 import { CATEGORY_LABELS, brandOf, categorize } from '../core/categories';
 import { findMerchant, type Merchant } from '../core/merchants';
-import { buildCheatSheet } from '../core/labs';
+import { buildCheatSheet, foldCheatRows } from '../core/labs';
 import type { Card, CategoryId, PointMode } from '../core/types';
 import { rank, type Ranked } from '../seo/pages';
 import { CardArt, Mini } from './views';
@@ -222,7 +222,7 @@ const STRIP = ['Costco', 'Starbucks', 'Uber'].map((s) => lookupAnywhere(s)!).fil
 
 /** The cheat sheet from TapRight Labs, trimmed to one line per category for a quick look at the register. */
 function CheatGlance({ held, mode, overrides, onCategory }: { held: Card[]; mode: PointMode; overrides: Record<string, CategoryId>; onCategory?: (c: CategoryId) => void }) {
-  const rows = buildCheatSheet({ held, mode, overrides }).categories;
+  const rows = foldCheatRows(buildCheatSheet({ held, mode, overrides }).categories);
   const [all, setAll] = useState(false);
   return (
     <section className="glance" aria-labelledby="glance-h">
@@ -233,7 +233,7 @@ function CheatGlance({ held, mode, overrides, onCategory }: { held: Card[]; mode
             <li key={r.label}>
               <button type="button" className="cheat-btn" onClick={() => r.cat && onCategory?.(r.cat)} aria-label={`${r.label}: ${r.pick.card.name}. Show the ranking`}>
                 <Mini card={r.pick.card} />
-                <span className="cheat-name">{r.label}</span>
+                <span className="cheat-name" title={r.folds?.length ? `Also: ${r.folds.join(', ')}` : undefined}>{r.label}{r.folds && <small>All other purchases</small>}</span>
                 <span className="cheat-card"><b>{r.pick.card.name}</b> <small>{pct(r.pick.cents)}</small></span>
               </button>
             </li>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { libraryCards, programs } from '../src/core/catalog';
-import { buildCheatSheet, buildIcs, creditKey, creditsFor, kindFor, leakNeedles, PERIODIC, reminderEvents, verdicts } from '../src/core/labs';
+import { buildCheatSheet, foldCheatRows, buildIcs, creditKey, creditsFor, kindFor, leakNeedles, PERIODIC, reminderEvents, verdicts } from '../src/core/labs';
 import type { RotatingFeed } from '../src/core/rotating';
 import type { Transaction } from '../src/core/types';
 
@@ -81,6 +81,18 @@ describe('cheat sheet', () => {
     const groceries = sheet.categories.find((c) => c.label === 'Groceries')!;
     expect(groceries.pick.card.id).toBe('amex-gold');
     expect(sheet.categories.find((c) => c.label === 'Everything else')!.pick.card.id).toBe('citi-double-cash');
+  });
+  it('folds categories the catch-all card wins at its base rate into Everything else, and keeps the ones another card wins', () => {
+    const rows = foldCheatRows(buildCheatSheet({ held, mode: 'cash', programs }).categories);
+    const labels = rows.map((r) => r.label);
+    // Amex Gold wins groceries, so groceries stays; Double Cash wins the rest at its flat rate, so those fold away.
+    expect(labels).toContain('Groceries');
+    expect(labels).toContain('Everything else');
+    expect(labels).not.toContain('Streaming');
+    expect(rows.length).toBeLessThan(buildCheatSheet({ held, mode: 'cash', programs }).categories.length);
+    const rest = rows.find((r) => r.label === 'Everything else')!;
+    expect(rest.pick.card.id).toBe('citi-double-cash');
+    expect(rest.folds).toContain('Streaming');
   });
   it('is empty without cards, and has categories but no merchants without a statement', () => {
     expect(buildCheatSheet({ held: [], mode: 'best' })).toEqual({ merchants: [], categories: [] });

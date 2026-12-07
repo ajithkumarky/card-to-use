@@ -617,3 +617,5 @@ label.find.big{margin:0}
 .top .modebar{margin-top:6px}
 .top .seg button{min-height:34px;padding:4px 10px;font-size:14px}
 }
+
+.cheat-name small{display:block;color:var(--mut);font-size:12px;font-weight:400}
