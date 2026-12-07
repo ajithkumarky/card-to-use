@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { BRANDS } from '../../core/categories';
 import { programs } from '../../core/catalog';
 import { rankForPurchase, type Plan } from '../../core/recommend';
-import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode } from '../../core/types';
+import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode, type SubTarget } from '../../core/types';
+import { ownerOf, type CardOwner, type HouseholdConfig } from '../../core/household';
 import { officialSite } from '../../core/issuers';
 import { rateText, usd } from '../format';
 import { StaleNotice } from '../rotatingNotice';
@@ -30,6 +31,105 @@ interface WalletProps {
   onChoice: (id: string, picks: CategoryId[][]) => void;
   /** The page heading, shown on one row with the add buttons. */
   title?: string;
+  /** Sign-up bonus spend trackers saved for held cards. */
+  subTargets?: SubTarget[];
+  onSubTargets?: (next: SubTarget[]) => void;
+  /** Optional Household (P1 + P2) configuration. */
+  household?: HouseholdConfig;
+  onHousehold?: (next: HouseholdConfig) => void;
+}
+
+/** Inline welcome-bonus tracker for a held card, pre-filled from its public offer when available. */
+function SubTracker({ card, target, onSave, onClear }: { card: Card; target?: SubTarget; onSave: (t: SubTarget) => void; onClear: () => void }) {
+  const defaultBonus = card.bonus
+    ? card.bonus.unit === 'dollars'
+      ? card.bonus.amount
+      : card.bonus.unit === 'points'
+        ? Math.round((card.bonus.amount * programs[card.program].bestCents) / 100)
+        : 300
+    : 500;
+  const [spend, setSpend] = useState(String(target?.targetSpend ?? card.bonus?.spend ?? 4000));
+  const [spent, setSpent] = useState(String(target?.spentSoFar ?? 0));
+  const [val, setVal] = useState(String(target?.bonusValueUsd ?? defaultBonus));
+  const [deadline, setDeadline] = useState(target?.deadline ?? '');
+
+  const remaining = target ? Math.max(0, target.targetSpend - target.spentSoFar) : 0;
+  const weeksLeft =
+    target?.deadline
+      ? Math.max(1, Math.ceil((new Date(`${target.deadline}T23:59:59`).getTime() - Date.now()) / (7 * 864e5)))
+      : null;
+
+  return (
+    <details className="sub-track" open={!!target}>
+      <summary>
+        {target
+          ? target.active
+            ? `Chasing welcome bonus · ${usd(remaining)} left`
+            : `Welcome bonus paused · ${usd(remaining)} left`
+          : 'Track welcome bonus (SUB)'}
+      </summary>
+      <div className="sub-fields">
+        <label>
+          Target spend ($)
+          <input type="number" min="100" step="100" value={spend} onChange={(e) => setSpend(e.target.value)} />
+        </label>
+        <label>
+          Spent so far ($)
+          <input type="number" min="0" step="50" value={spent} onChange={(e) => setSpent(e.target.value)} />
+        </label>
+        <label>
+          Bonus value ($)
+          <input type="number" min="50" step="25" value={val} onChange={(e) => setVal(e.target.value)} />
+        </label>
+        <label>
+          Deadline (optional)
+          <input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+        </label>
+      </div>
+      {target && remaining > 0 && weeksLeft && (
+        <p className="note">Pace needed: about <b>{usd(Math.ceil(remaining / weeksLeft))}/week</b> over the next {weeksLeft} wk{weeksLeft === 1 ? '' : 's'}.</p>
+      )}
+      <div className="sub-actions">
+        <button
+          type="button"
+          className="btn ghost"
+          onClick={() =>
+            onSave({
+              cardId: card.id,
+              targetSpend: Math.max(1, +spend || 0),
+              spentSoFar: Math.max(0, +spent || 0),
+              bonusValueUsd: Math.max(1, +val || 0),
+              ...(deadline ? { deadline } : {}),
+              active: true,
+            })
+          }
+        >
+          {target ? 'Update target' : 'Prioritize on Home'}
+        </button>
+        {target && (
+          <>
+            <button type="button" className="linkish" onClick={() => onSave({ ...target, active: !target.active })}>
+              {target.active ? 'Pause' : 'Resume'}
+            </button>
+            <button type="button" className="linkish" onClick={onClear}>
+              Clear
+            </button>
+          </>
+        )}
+      </div>
+    </details>
+  );
+}
+
+function perkLine(c: Card): string {
+  const bits: string[] = [];
+  if (c.ftf === 0) bits.push('No foreign fee');
+  else if (c.ftf) bits.push(`${c.ftf}% foreign fee`);
+  if (c.protections?.rentalCdw === 'primary') bits.push('Primary rental CDW');
+  if (c.protections?.cellPhone) bits.push(`$${c.protections.cellPhone} cell phone protection`);
+  if (c.protections?.extendedWarranty) bits.push('+1 yr warranty');
+  if (c.protections?.tripDelay) bits.push('Trip delay');
+  return bits.join(' · ');
 }
 
 /** Category pickers for a pick-your-category card (Cash+, Customized Cash, Custom Cash). */
@@ -134,7 +234,7 @@ function WalletVerdict({ card, earned, adds }: { card: Card; earned: number; add
   );
 }
 
-export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRotating, choices, onChoice, title }: WalletProps) {
+export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRotating, choices, onChoice, title, subTargets = [], onSubTargets, household, onHousehold }: WalletProps) {
   const ids = held.map((c) => c.id);
   const [picking, setPicking] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -168,6 +268,32 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
       )}
       </div>
       {showForm && <CustomCardForm onSave={(c) => { onCustom(c); setShowForm(false); }} onCancel={() => setShowForm(false)} count={all.filter((c) => c.custom).length} />}
+      {household && onHousehold && held.length > 0 && (
+        <div className="hh-bar">
+          <label className="ck">
+            <input
+              type="checkbox"
+              checked={household.enabled}
+              onChange={(e) => onHousehold({ ...household, enabled: e.target.checked })}
+            />
+            <b>Household mode (2 people)</b>
+          </label>
+          {household.enabled ? (
+            <label className="hh-name">
+              Partner’s name
+              <input
+                type="text"
+                maxLength={20}
+                value={household.partnerLabel}
+                placeholder="Partner"
+                onChange={(e) => onHousehold({ ...household, partnerLabel: e.target.value })}
+              />
+            </label>
+          ) : (
+            <span className="note">Tag cards as Me, Partner or Both to split cheat sheets and spot duplicate annual fees.</span>
+          )}
+        </div>
+      )}
       <div className="tiles">
         {held.map((c) => {
           const sum = plan?.cards.find((s) => s.card.id === c.id);
@@ -191,9 +317,48 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
               </div>
               <CardArt card={c} />
               <p className="kvline">{program.name}{c.program !== 'cash' ? ` · ${program.bestCents}¢ best / ${program.cashCents}¢ cash` : ''}</p>
+              {household?.enabled && onHousehold && (() => {
+                const owner = ownerOf(household, c.id);
+                const p2 = household.partnerLabel.trim() || 'Partner';
+                const setOwner = (o: CardOwner) => {
+                  const owners = { ...household.owners, [c.id]: o };
+                  const duplicates = o === 'both' ? household.duplicates : household.duplicates.filter((x) => x !== c.id);
+                  onHousehold({ ...household, owners, duplicates });
+                };
+                const isDup = household.duplicates.includes(c.id);
+                return (
+                  <div className="hh-owner">
+                    <div className="seg seg-sm" role="group" aria-label={`Who carries ${c.name}`}>
+                      {([['me', 'Me'], ['partner', p2], ['both', 'Both']] as [CardOwner, string][]).map(([val, lbl]) => (
+                        <button key={val} type="button" className={owner === val ? 'on' : ''} onClick={() => setOwner(val)}>
+                          {lbl}
+                        </button>
+                      ))}
+                    </div>
+                    {owner === 'both' && c.annualFee > 0 && (
+                      <label className="ck hh-dup">
+                        <input
+                          type="checkbox"
+                          checked={isDup}
+                          onChange={(e) =>
+                            onHousehold({
+                              ...household,
+                              duplicates: e.target.checked
+                                ? [...new Set([...household.duplicates, c.id])]
+                                : household.duplicates.filter((x) => x !== c.id),
+                            })
+                          }
+                        />
+                        Both pay fee (2× ${c.annualFee})
+                      </label>
+                    )}
+                  </div>
+                );
+              })()}
               <details className="apr">
-                <summary>APR &amp; terms</summary>
+                <summary>APR, foreign fee &amp; protections</summary>
                 <p className="note">APR: {c.apr}. Check {c.issuer}’s current terms before you rely on it.</p>
+                {perkLine(c) && <p className="note"><b>Perks:</b> {perkLine(c)}.</p>}
               </details>
               <div className="rates">
                 {(Object.entries(c.rates) as [CategoryId, { rate: number; cap?: number }][]).map(([cat, r]) => (
@@ -254,6 +419,14 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                 </div>
               )}
               {c.choice && <ChoicePicker card={c} picks={choices[c.id]} onChoice={(p) => onChoice(c.id, p)} />}
+              {onSubTargets && (
+                <SubTracker
+                  card={c}
+                  target={subTargets.find((s) => s.cardId === c.id)}
+                  onSave={(t) => onSubTargets([...subTargets.filter((x) => x.cardId !== c.id), t])}
+                  onClear={() => onSubTargets(subTargets.filter((x) => x.cardId !== c.id))}
+                />
+              )}
               {c.notes && <p className="note">{c.notes}</p>}
               {officialSite(c) && (
                 <a className="official-link" href={officialSite(c)} target="_blank" rel="noopener nofollow">

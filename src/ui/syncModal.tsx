@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { Choices } from '../core/choices';
+import type { HouseholdConfig } from '../core/household';
 import { makeQrMatrix, qrSvgPath } from '../core/qr';
 import { buildSyncUrl, encodeSync, type SyncPayload } from '../core/sync';
-import type { Card, CategoryId, PointMode } from '../core/types';
+import type { Card, CategoryId, PointMode, SubTarget } from '../core/types';
 import { fullName } from './format';
 import { track } from './usage';
 import { Mini } from './views';
@@ -13,19 +14,25 @@ interface TransferProps {
   rotating: Record<string, CategoryId[]>;
   choices: Choices;
   custom: Card[];
+  subTargets?: SubTarget[];
+  household?: HouseholdConfig;
 }
 
 /**
  * Zero-account desktop-to-phone wallet transfer (local SVG QR code + `#sync=` fragment link)
  * plus quick setup instructions for offline PWA installation & 1-tap iOS Shortcut launch.
  */
-export function TransferPanel({ held, mode, rotating, choices, custom }: TransferProps) {
+export function TransferPanel({ held, mode, rotating, choices, custom, subTargets, household }: TransferProps) {
   const [open, setOpen] = useState(false);
+  const [swapForPartner, setSwapForPartner] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedShortcut, setCopiedShortcut] = useState(false);
 
   const origin = typeof window !== 'undefined' && window.location.origin !== 'null' ? window.location.origin : 'https://cards.kidiyoor.com';
-  const token = useMemo(() => (open ? encodeSync({ held, mode, rotating, choices, custom }) : ''), [open, held, mode, rotating, choices, custom]);
+  const token = useMemo(
+    () => (open ? encodeSync({ held, mode, rotating, choices, custom, subTargets, household, swapForPartner: !!household?.enabled && swapForPartner }) : ''),
+    [open, held, mode, rotating, choices, custom, subTargets, household, swapForPartner],
+  );
   const url = token ? buildSyncUrl(origin, token) : '';
   const shortcutUrl = `${origin}/#home?focus=1`;
 
@@ -92,6 +99,19 @@ export function TransferPanel({ held, mode, rotating, choices, custom }: Transfe
               <li>TapRight opens on your phone and asks before it imports anything.</li>
             </ol>
             <div className="transfer-actions">
+              {household?.enabled && (
+                <label className="ck" style={{ marginBottom: 10 }}>
+                  <input
+                    type="checkbox"
+                    checked={swapForPartner}
+                    onChange={(e) => {
+                      setSwapForPartner(e.target.checked);
+                      if (e.target.checked) track({ event: 'household', detail: 'swap_qr' });
+                    }}
+                  />
+                  For {household.partnerLabel.trim() || 'Partner'}’s phone (swap Me ↔ {household.partnerLabel.trim() || 'Partner'})
+                </label>
+              )}
               <button type="button" className="btn" onClick={() => copy(url, 'link')}>
                 {copiedLink ? 'Private link copied ✓' : 'Copy private link'}
               </button>

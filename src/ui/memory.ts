@@ -1,5 +1,6 @@
 import type { Choices } from '../core/choices';
-import { CATEGORY_IDS, PROGRAM_IDS, type Card, type CategoryId, type Network, type PointMode, type ProgramId } from '../core/types';
+import type { CardOwner, HouseholdConfig } from '../core/household';
+import { CATEGORY_IDS, PROGRAM_IDS, type Card, type CategoryId, type Network, type PointMode, type ProgramId, type SubTarget } from '../core/types';
 
 /**
  * What the app remembers in this browser between visits: the cards you hold, cards you added yourself,
@@ -15,6 +16,12 @@ export interface Memory {
   /** Merchant keys left out of every total, from the merchant table's Remove button. */
   removed: string[];
   mode: PointMode;
+  /** Active or paused sign-up bonus spend trackers. */
+  subTargets?: SubTarget[];
+  /** Whether "Traveling abroad" FX mode is currently enabled on Home. */
+  abroad?: boolean;
+  /** Optional Household (P1 + P2) card ownership & duplicate fee settings. */
+  household?: HouseholdConfig;
 }
 
 const KEY = 'card-to-use:v1';
@@ -24,7 +31,7 @@ const POINTS_KEY = 'card-to-use:points';
 export const THEME_KEY = 'card-to-use:theme';
 export type ThemeChoice = 'light' | 'dark';
 
-const asMode = (v: unknown): PointMode => (v === 'cash' || v === 'both' ? v : 'best');
+const asMode = (v: unknown): PointMode => (v === 'best' || v === 'both' ? v : 'cash');
 
 const NETWORKS: Network[] = ['visa', 'mastercard', 'amex', 'discover'];
 const isCategory = (c: unknown): c is CategoryId => CATEGORY_IDS.includes(c as CategoryId);
@@ -54,8 +61,35 @@ function asCustomCard(c: unknown): Card | null {
     color: typeof c.color === 'string' && /^#[0-9a-f]{3,8}$/i.test(c.color) ? c.color : '#5b6b7f',
     aliases: Array.isArray(c.aliases) ? c.aliases.filter((a): a is string => str(a)) : [],
     ...(NETWORKS.includes(c.network as Network) ? { network: c.network as Network } : {}),
+    ...(num(c.ftf, 10) ? { ftf: c.ftf } : {}),
     custom: true,
   };
+}
+
+function asSubTarget(s: unknown): SubTarget | null {
+  if (!isObject(s) || !str(s.cardId, 80) || !num(s.targetSpend) || !num(s.spentSoFar) || !num(s.bonusValueUsd)) return null;
+  const deadline = typeof s.deadline === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.deadline) ? s.deadline : undefined;
+  return {
+    cardId: s.cardId,
+    targetSpend: s.targetSpend,
+    spentSoFar: s.spentSoFar,
+    bonusValueUsd: s.bonusValueUsd,
+    ...(deadline ? { deadline } : {}),
+    active: s.active !== false,
+  };
+}
+
+function asHousehold(h: unknown): HouseholdConfig | undefined {
+  if (!isObject(h) || h.enabled !== true) return undefined;
+  const partnerLabel = str(h.partnerLabel, 20) ? h.partnerLabel.trim() : 'Partner';
+  const owners: Record<string, CardOwner> = {};
+  if (isObject(h.owners)) {
+    for (const [k, v] of Object.entries(h.owners)) {
+      if (str(k, 80) && (v === 'me' || v === 'partner' || v === 'both')) owners[k] = v;
+    }
+  }
+  const duplicates = Array.isArray(h.duplicates) ? h.duplicates.filter((x): x is string => str(x, 80)) : [];
+  return { enabled: true, partnerLabel: partnerLabel || 'Partner', owners, duplicates };
 }
 
 /** Reads saved choices, or null if there are none or storage is blocked. Anything malformed is dropped. */
@@ -78,7 +112,21 @@ export function recall(): Memory | null {
     if (isObject(m.overrides)) for (const [k, v] of Object.entries(m.overrides)) if (isCategory(v)) overrides[k] = v;
     const removed = Array.isArray(m.removed) ? m.removed.filter((x): x is string => typeof x === 'string') : [];
     const mode = asMode(m.mode);
-    return { held, custom, rotating, choices, overrides, removed, mode };
+    const subTargets = Array.isArray(m.subTargets) ? m.subTargets.map(asSubTarget).filter((x): x is SubTarget => !!x) : [];
+    const abroad = m.abroad === true;
+    const household = asHousehold(m.household);
+    return {
+      held,
+      custom,
+      rotating,
+      choices,
+      overrides,
+      removed,
+      mode,
+      ...(subTargets.length ? { subTargets } : {}),
+      ...(abroad ? { abroad } : {}),
+      ...(household ? { household } : {}),
+    };
   } catch {
     return null;
   }
@@ -92,6 +140,7 @@ export function remember(m: Memory): void {
   }
 }
 
+/** Cash is the default; people who want points value choose it, and that choice is remembered. */
 /** The saved point-value choice, or null when none was made. */
 export function recallPoints(): PointMode | null {
   try {

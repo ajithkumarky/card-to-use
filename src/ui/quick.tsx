@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BRANDS, CATEGORY_LABELS, brandOf, categorize } from '../core/categories';
 import { programs } from '../core/catalog';
+import { protectionKindFor } from '../core/perks';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { findMerchant, MERCHANTS } from '../core/merchants';
-import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode } from '../core/types';
+import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode, type SubTarget } from '../core/types';
 import { fullName, rateText, usd } from './format';
 import { cardMeta } from './views/cardLook';
 import { Mini, OnlineOnly } from './views';
@@ -27,6 +28,11 @@ const onlineOnly = (p: PurchasePick) => p.source === 'category' && !!p.via && !!
 function why(p: PurchasePick, cat: CategoryId, brand?: BrandId): string {
   const cap = (p.cap && (p.source === 'rotating' ? ` on the first ${usd(p.cap)} this quarter` : ` up to ${usd(p.cap)} a year`)) || '';
   switch (p.source) {
+    case 'sub': {
+      const boost = p.subBoostCents ? `+${Math.round(p.subBoostCents * 10) / 10}%` : '';
+      const rem = p.subRemaining ? ` · ${usd(p.subRemaining)} left to spend` : '';
+      return `Prioritized for your welcome bonus (${boost} effective${rem}).`;
+    }
     case 'brand':
       return `Bonus at ${BRANDS[brand!].name}${cap}.`;
     case 'rotating':
@@ -79,16 +85,23 @@ interface QuickProps {
   forced?: { id: CategoryId; n: number } | null;
   /** Focus the merchant search input immediately (used by `/#home?focus=1` & iOS Shortcut). */
   autoFocus?: boolean;
+  /** Traveling outside the U.S.: subtracts FTF and flags lower-acceptance networks. */
+  abroad?: boolean;
+  onAbroad?: (on: boolean) => void;
+  /** Active or paused welcome-bonus spend targets. */
+  subTargets?: SubTarget[];
+  onToggleSub?: (cardId: string) => void;
 }
 
 /** The store lookup on Home: type where you're about to pay and see which of your cards earns most there. No file needed. */
-export function QuickPick({ held, all, picking, mode, overrides, picker, merchant, onMerchant, forced, autoFocus }: QuickProps) {
+export function QuickPick({ held, all, picking, mode, overrides, picker, merchant, onMerchant, forced, autoFocus, abroad = false, onAbroad, subTargets = [], onToggleSub }: QuickProps) {
   const saved = held.length > 0;
   const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (autoFocus && !picking) searchRef.current?.focus();
   }, [autoFocus, picking]);
   const [peekAll, setPeekAll] = useState(false);
+  const [prioritizeProtection, setPrioritizeProtection] = useState(false);
   const pool = saved && !peekAll ? held : all;
   const [chosen, setChosen] = useState<CategoryId | null>(null);
   const [changing, setChanging] = useState(false);
@@ -105,10 +118,22 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
   const cat = chosen ?? guessed;
   const brand = typed && cat ? brandOf(typed, cat) : undefined;
   const known = typed ? findMerchant(typed) : undefined;
-  const ranked = cat ? rankForPurchase(pool, cat, brand, programs, mode, known?.accepts) : [];
+  const protectionKind = cat ? protectionKindFor(typed, cat, known?.name) : undefined;
+  const effectiveSubs = saved && !peekAll ? subTargets : [];
+  const ranked = cat
+    ? rankForPurchase(pool, cat, brand, programs, mode, known?.accepts, {
+        abroad,
+        protectionKind,
+        prioritizeProtection,
+        subTargets: effectiveSubs,
+      })
+    : [];
   const [best, ...restAll] = ranked;
+  const protectedRunner = !prioritizeProtection && best && !best.protection?.strong ? restAll.find((p) => p.protection?.strong && p.accepted !== false) : undefined;
+  const activeSub = saved && !peekAll ? subTargets.find((s) => s.targetSpend > s.spentSoFar && held.some((c) => c.id === s.cardId)) : undefined;
+  const activeSubCard = activeSub ? held.find((c) => c.id === activeSub.cardId) : undefined;
   // When this quarter's rotating bonus wins, the everyday winner is shown too, so the lookup and the guide tiles agree.
-  const everyday = best?.source === 'rotating' && cat ? rankForPurchase(pool.map((c) => ({ ...c, rotating: undefined })), cat, brand, programs, mode, known?.accepts)[0] : undefined;
+  const everyday = best?.source === 'rotating' && cat ? rankForPurchase(pool.map((c) => ({ ...c, rotating: undefined })), cat, brand, programs, mode, known?.accepts, { abroad })[0] : undefined;
   const rest = saved ? restAll : restAll.slice(0, 3);
   const unsure = !!typed && !chosen && guessed === 'other' && !known;
   // Counts a lookup once an answer has stayed on screen for a moment, so typing doesn't count every letter.
@@ -134,23 +159,52 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
 
   return (
     <section className={`quick${saved ? ' saved' : ''}`}>
-      <label className="find big">
-        Where are you paying?
-        <input
-          ref={searchRef}
-          type="search"
-          list="merchant-ideas"
-          autoComplete="off"
-          enterKeyHint="search"
-          placeholder="Like Costco, Delta or Starbucks"
-          value={merchant}
-          onChange={(e) => {
-            onMerchant(e.target.value);
-            setChosen(null);
-            setChanging(false);
-          }}
-        />
-      </label>
+      <div className="find-row">
+        <label className="find big">
+          <span className="find-lbl-row">
+            <span>Where are you paying?</span>
+            {onAbroad && (
+              <button
+                type="button"
+                className={`abroad-pill${abroad ? ' on' : ''}`}
+                aria-pressed={abroad}
+                onClick={() => {
+                  const next = !abroad;
+                  onAbroad(next);
+                  track({ event: 'abroad', detail: next ? 'on' : 'off' });
+                }}
+              >
+                ✈ {abroad ? 'Abroad · FTF on' : 'Abroad'}
+              </button>
+            )}
+          </span>
+          <input
+            ref={searchRef}
+            type="search"
+            list="merchant-ideas"
+            autoComplete="off"
+            enterKeyHint="search"
+            placeholder="Like Costco, Delta or Starbucks"
+            value={merchant}
+            onChange={(e) => {
+              onMerchant(e.target.value);
+              setChosen(null);
+              setChanging(false);
+              setPrioritizeProtection(false);
+            }}
+          />
+        </label>
+      </div>
+      {activeSub && activeSubCard && onToggleSub && (
+        <div className={`sub-banner${activeSub.active ? '' : ' paused'}`} role="status">
+          <span>
+            <b>{activeSub.active ? 'Chasing welcome bonus:' : 'Welcome bonus paused:'}</b> {activeSubCard.name} ({usd(Math.max(0, activeSub.targetSpend - activeSub.spentSoFar))} left)
+          </span>
+          <button type="button" className="linkish" onClick={() => onToggleSub(activeSub.cardId)}>
+            {activeSub.active ? 'Pause' : 'Resume'}
+          </button>
+        </div>
+      )}
       <datalist id="merchant-ideas">
         {SUGGESTIONS.map((s) => <option key={s} value={s} />)}
       </datalist>
@@ -213,7 +267,38 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
               </p>
               <p className="eyebrow">{unsure ? (saved ? 'Use for everyday spending' : 'Best everyday card') : saved ? 'Use' : 'Best card'}</p>
               <h2>{fullName(best.card)}</h2>
-              <p className="answer-rate">{rateText(best.card, best.rate, programs, mode)}{onlineOnly(best) && <OnlineOnly />}</p>
+              <p className="answer-rate">
+                {rateText(best.card, best.rate, programs, mode)}
+                {onlineOnly(best) && <OnlineOnly />}
+                {abroad && best.ftfPenalty ? <span className="warn-chip">−{best.ftfPenalty}% foreign fee</span> : abroad ? <span className="perk-chip">No foreign fee</span> : null}
+                {best.protection && <span className={`perk-chip${best.protection.strong ? ' strong' : ''}`}>🛡 {best.protection.label}</span>}
+              </p>
+              {best.warnings?.filter((w) => !w.includes('foreign fee')).map((w) => (
+                <p className="note warn-note" key={w}>⚠ {w}</p>
+              ))}
+              {protectedRunner && (
+                <p className="prot-tip" role="status">
+                  <span>
+                    🛡 <b>Protection smart-pick:</b> <b>{protectedRunner.card.name}</b> includes <b>{protectedRunner.protection!.label}</b> — often worth more than extra points here.
+                  </span>
+                  <button
+                    type="button"
+                    className="linkish"
+                    onClick={() => {
+                      setPrioritizeProtection(true);
+                      track({ event: 'protection', detail: 'prioritize' });
+                    }}
+                  >
+                    Prioritize protection
+                  </button>
+                </p>
+              )}
+              {prioritizeProtection && (
+                <p className="note">
+                  Prioritizing purchase/travel protection.{' '}
+                  <button type="button" className="linkish" onClick={() => setPrioritizeProtection(false)}>Rank by rewards only</button>
+                </p>
+              )}
               {portalHint(best.card, cat) && <p className="note portal-hint">{PORTAL_HINT}</p>}
               {unsure && <p className="note"><b>No bonus known for “{typed}”.</b> This is the card with the best rate on anything else. Pick a kind of purchase above to see a bonus.</p>}
               <p className="note">{best.accepted === false ? `${known!.name} doesn’t take any of your cards’ networks.` : why(best, cat!, brand)}</p>
@@ -233,6 +318,8 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
                   <Mini card={p.card} />
                   <span>
                     <b>{p.card.name}</b> <span className="meta">{cardMeta(p.card)}</span> {rateText(p.card, p.rate, programs, mode)}{onlineOnly(p) && <OnlineOnly />}
+                    {p.protection?.strong && <span className="perk-chip strong">🛡 {p.protection.label}</span>}
+                    {p.warnings?.map((w) => <span className="warn-chip" key={w}>{w}</span>)}
                     <small>{portalHint(p.card, cat) && <>{PORTAL_HINT} </>}{p.accepted === false ? `${known!.name} doesn’t take ${NETWORK_NAMES[p.card.network!]}.` : why(p, cat!, brand)}</small>
                   </span>
                 </li>

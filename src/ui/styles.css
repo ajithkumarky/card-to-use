@@ -790,8 +790,8 @@ label.find.big{margin:0}
 .glance .cheat-pct{font-size:12.5px}
 .glance .cheat-card b{white-space:normal;overflow:visible;font-size:13px;line-height:1.15}
 .glance .cheat-card .meta{font-size:11px;overflow:visible;text-overflow:clip}
-.glance .cheat-top{align-items:flex-start}
-.glance .cheat-name{flex:1}
+.glance .cheat-top{align-items:flex-start;gap:6px}
+.glance .cheat-name{flex:1;min-width:0;overflow-wrap:anywhere}
 .glance-bar{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin:-2px 0 6px}
 .glance-bar .glance-sub{margin:0}
 .cheat-export{font-size:13px;color:var(--mut);white-space:nowrap}
@@ -888,3 +888,62 @@ label.find.big{margin:0}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.ghost{color:color-mix(in srgb,var(--primary) 78%,#fff)}}
 .qr-steps{margin:12px 0 0;padding-left:20px;max-width:230px}
 .qr-steps li{margin:4px 0}
+
+/* Minimalist wallet solver & Pareto strip */
+.solver-controls{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card)}
+.seg button{appearance:none;border:0;background:transparent;color:var(--ink2);font:600 13px/1 Inter,sans-serif;padding:8px 12px;cursor:pointer;min-height:36px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:#fff}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.solver-hero{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--tint);border-left:3px solid var(--gain);font-size:14.5px;color:var(--ink)}
+.pareto{display:grid;gap:7px;margin:0 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.pareto-row{display:grid;grid-template-columns:92px minmax(0,1fr) 142px;align-items:center;gap:10px;font-size:13.5px}
+.pareto-lbl{font-weight:600;color:var(--ink2)}
+.pareto-track{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.pareto-fill{display:block;height:100%;border-radius:99px;background:var(--gain)}
+.pareto-fill.cur{background:var(--accent)}
+.pareto-val{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pareto-val small{color:var(--mut)}
+.wallet-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.wallet-head .eyebrow{margin:0}
+.wallet-dropped{margin:6px 0 0;font-size:13px}
+.share-setup{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:560px){.pareto-row{grid-template-columns:76px minmax(0,1fr) 118px;font-size:12.5px}}
+
+/* Beyond % Back: Abroad FX pill, protection smart-picks & SUB tracker */
+.find-lbl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
+.abroad-pill{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink2);border-radius:99px;padding:3px 10px;font:600 12px/1.3 Inter,sans-serif;cursor:pointer;min-height:28px;transition:background .15s,border-color .15s}
+.abroad-pill.on{background:#1b4d89;border-color:#1b4d89;color:#fff}
+.sub-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;margin:8px 0;border-radius:10px;background:rgba(245,158,11,.14);border:1px solid rgba(217,119,6,.35);font-size:13.5px}
+.sub-banner.paused{background:var(--card);border-color:var(--line);color:var(--mut)}
+.perk-chip,.warn-chip{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 8px;border-radius:99px;font:600 12px/1.3 Inter,sans-serif;vertical-align:middle}
+.perk-chip{background:rgba(16,185,129,.12);color:var(--gain)}
+.perk-chip.strong{background:rgba(16,185,129,.18);color:var(--gain)}
+.warn-chip{background:rgba(239,68,68,.12);color:#b91c1c}
+:root[data-theme="dark"] .warn-chip{color:#fca5a5}
+.warn-note{color:#b45309}
+:root[data-theme="dark"] .warn-note{color:#fbbf24}
+.prot-tip{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:8px 0 6px;padding:9px 12px;border-radius:10px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);font-size:13.5px}
+.sub-track{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);font-size:13.5px}
+.sub-track summary{cursor:pointer;font-weight:600;color:var(--ink2)}
+.sub-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 8px}
+.sub-fields label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+.sub-fields input{font:400 14px/1.2 Inter,sans-serif;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.sub-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.sub-actions .btn{min-height:34px;padding:4px 12px;font-size:13.5px}
+
+/* Household P1 + P2 mode */
+.hh-bar{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin:10px 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.hh-bar .note{margin:0;font-size:13px}
+.hh-name{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink2)}
+.hh-name input{width:130px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:400 13.5px/1.2 Inter,sans-serif}
+.hh-owner{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:6px 0 8px}
+.seg-sm button{padding:5px 10px;min-height:30px;font-size:12.5px}
+.hh-dup{font-size:12.5px;color:var(--mut)}
+.hh-filter{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.hh-filter .note{margin:0;font-size:13px}
+.hh-overlaps{margin:0 0 18px;padding:12px 16px;border-radius:12px;background:rgba(245,158,11,.12);border:1px solid rgba(217,119,6,.35)}
+.hh-overlaps h3{margin:0 0 8px;font-size:16px}
+.hh-overlaps ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
+.hh-overlaps li+li{margin-top:4px}

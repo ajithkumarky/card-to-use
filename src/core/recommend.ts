@@ -1,5 +1,6 @@
-import { BRAND_IDS, CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode, type Program, type ProgramId, type Transaction } from './types';
+import { BRAND_IDS, CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode, type Program, type ProgramId, type SubTarget, type Transaction } from './types';
 import { BRANDS, PARENT, brandOf, categorize, takesCard } from './categories';
+import { protectionSummary, type ProtectionKind } from './perks';
 
 export type Programs = Record<ProgramId, Program>;
 
@@ -297,19 +298,42 @@ export function rotatingBonus(card: Card, plan: Plan, programs: Programs, mode: 
   return extra;
 }
 
+export interface PurchaseContext {
+  /** Traveling outside the U.S.: subtracts foreign transaction fees and flags lower-acceptance networks. */
+  abroad?: boolean;
+  /** High-stakes purchase type (car rental, phone bill, electronics, flight) for protection badges & overrides. */
+  protectionKind?: ProtectionKind;
+  /** When true, ranks strongly protected cards ahead of slightly higher-earning unprotected cards. */
+  prioritizeProtection?: boolean;
+  /** Active sign-up bonus spend targets. */
+  subTargets?: SubTarget[];
+}
+
 export interface PurchasePick {
   card: Card;
   rate: number;
-  /** Cents earned per dollar at the chosen point value. */
+  /** Effective cents earned per dollar (after FTF penalty when abroad and SUB boost when active). */
   cents: number;
-  /** Why this rate applies: a brand bonus, this quarter's rotating category, a category rate, or the base rate. */
-  source: 'brand' | 'rotating' | 'category' | 'base';
+  /** Raw cents earned per dollar before FTF or SUB adjustments. */
+  rawCents?: number;
+  /** Foreign transaction fee subtracted when abroad (cents per dollar, e.g. 3 for 3%). */
+  ftfPenalty?: number;
+  /** Effective cents per dollar added while chasing an active sign-up bonus. */
+  subBoostCents?: number;
+  /** Dollars left to spend on an active sign-up bonus. */
+  subRemaining?: number;
+  /** Why this rate applies: a brand bonus, this quarter's rotating category, a category rate, a welcome bonus target, or the base rate. */
+  source: 'brand' | 'rotating' | 'category' | 'base' | 'sub';
   /** The category whose rate applied (may be a parent, like travel for flights). */
   via?: CategoryId;
   /** Yearly cap on this rate in dollars, or the quarterly cap for a rotating category. 0 when uncapped. */
   cap: number;
   /** False when the merchant doesn't take the card's network; undefined when unknown or the merchant takes all. */
   accepted?: boolean;
+  /** Contextual warnings (e.g. foreign fee, lower international acceptance). */
+  warnings?: string[];
+  /** Relevant purchase/travel protection when the merchant triggers a high-stakes category. */
+  protection?: { label: string; strong: boolean };
 }
 
 /** Ranks held cards for a single purchase at a merchant in a category, best first. Rotating categories count only once set. */
@@ -320,9 +344,14 @@ export function rankForPurchase(
   programs: Programs,
   mode: PointMode,
   accepts?: Network[],
+  ctx?: PurchaseContext,
 ): PurchasePick[] {
+  const activeSubs = new Map<string, SubTarget>();
+  for (const s of ctx?.subTargets ?? []) {
+    if (s.active && s.targetSpend > s.spentSoFar) activeSubs.set(s.cardId, s);
+  }
   const picks = held.map((card): PurchasePick => {
-    let pick: Omit<PurchasePick, 'card' | 'cents'> = { rate: card.base, source: 'base', cap: 0 };
+    let pick: Pick<PurchasePick, 'rate' | 'source' | 'via' | 'cap'> = { rate: card.base, source: 'base', cap: 0 };
     for (let c: CategoryId | undefined = cat; c; c = PARENT[c]) {
       const r = card.rates[c];
       if (r) {
@@ -336,13 +365,58 @@ export function rankForPurchase(
     if (rot && rot.rate > pick.rate && (rot.categories.includes(cat) || (PARENT[cat] && rot.categories.includes(PARENT[cat]!))))
       pick = { rate: rot.rate, source: 'rotating', cap: rot.quarterlyCap };
     const accepted = accepts && card.network ? accepts.includes(card.network) : undefined;
-    return { card, ...pick, cents: pick.rate * centsPerPoint(card, programs, mode), accepted };
+    const rawCents = pick.rate * centsPerPoint(card, programs, mode);
+
+    let cents = rawCents;
+    let ftfPenalty: number | undefined;
+    let subBoostCents: number | undefined;
+    let subRemaining: number | undefined;
+    const warnings: string[] = [];
+
+    if (ctx?.abroad) {
+      const ftf = card.ftf ?? 0;
+      if (ftf > 0) {
+        ftfPenalty = ftf;
+        cents -= ftf;
+        warnings.push(`−${ftf}% foreign fee`);
+      }
+      if (card.network === 'amex' || card.network === 'discover') {
+        warnings.push('Lower acceptance outside the U.S.');
+      }
+    }
+
+    const sub = activeSubs.get(card.id);
+    if (sub) {
+      subRemaining = Math.max(0, sub.targetSpend - sub.spentSoFar);
+      subBoostCents = sub.targetSpend > 0 ? (sub.bonusValueUsd / sub.targetSpend) * 100 : 15;
+      cents += subBoostCents;
+      pick = { ...pick, source: 'sub' };
+    }
+
+    const protection = ctx?.protectionKind ? protectionSummary(card, ctx.protectionKind) ?? undefined : undefined;
+
+    return {
+      card,
+      ...pick,
+      cents,
+      rawCents,
+      ...(ftfPenalty ? { ftfPenalty } : {}),
+      ...(subBoostCents ? { subBoostCents, subRemaining } : {}),
+      ...(warnings.length ? { warnings } : {}),
+      ...(protection ? { protection } : {}),
+      accepted,
+    };
   });
+
+  const abroadNetworkPenalty = (c: Card) => (ctx?.abroad && (c.network === 'amex' || c.network === 'discover') ? 1 : 0);
+
   // Cards the merchant won't take go last, whatever they would earn.
   return picks.sort(
     (a, b) =>
       Number(a.accepted === false) - Number(b.accepted === false) ||
+      (ctx?.prioritizeProtection ? Number(!a.protection?.strong) - Number(!b.protection?.strong) : 0) ||
       b.cents - a.cents ||
+      abroadNetworkPenalty(a.card) - abroadNetworkPenalty(b.card) ||
       Number(a.card.program !== 'cash') - Number(b.card.program !== 'cash'),
   );
 }

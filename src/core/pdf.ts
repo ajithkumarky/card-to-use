@@ -195,7 +195,7 @@ interface ParsedDatePrefix {
 }
 
 /** Parses one or two leading dates (Trans Date + optional Post Date) in MM/DD, MM/DD/YY(YY), or Mon DD format. */
-function takeLeadingDates(line: string, period: StatementPeriod): ParsedDatePrefix | null {
+function takeLeadingDates(line: string, period: StatementPeriod, postFirst = false): ParsedDatePrefix | null {
   const takeOne = (s: string): ParsedDatePrefix | null => {
     const num = s.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\*?(?=\s+)/);
     if (num) {
@@ -219,7 +219,8 @@ function takeLeadingDates(line: string, period: StatementPeriod): ParsedDatePref
   if (!first) return null;
   // Many banks (Capital One, Citi, BofA, Wells Fargo) list both Trans Date and Post Date: consume the second date if present.
   const second = takeOne(first.rest);
-  return second ? { iso: first.iso, rest: second.rest } : first;
+  // U.S. Bank lists "Post Date, Trans Date": the purchase happened on the second date.
+  return second ? { iso: postFirst ? second.iso : first.iso, rest: second.rest } : first;
 }
 
 /** Extracts the transaction amount at the end of a line, handling $, commas, negatives, parentheses, and CR. */
@@ -253,6 +254,10 @@ export function parsePdfLines(lines: string[], opts: { catalog?: Card[]; fallbac
 
   const rows: Table = [cardName ? ['Date', 'Description', 'Amount', 'Card'] : ['Date', 'Description', 'Amount']];
   let inPayments = false;
+  // U.S. Bank style columns: "Post Trans Ref # Transaction Description Amount".
+  const head = lines.join('\n');
+  const hasRefColumn = /\bRef\s*#\s+Transaction\s+Description/i.test(head);
+  const postFirst = /^\s*Post(?:ing)?\s+(?:Date\s+)?Trans(?:action)?\b/im.test(head);
 
   for (const rawLine of lines) {
     const line = rawLine.replace(/\s+/g, ' ').trim();
@@ -269,12 +274,13 @@ export function parsePdfLines(lines: string[], opts: { catalog?: Card[]; fallbac
     }
     if (SKIP_LINE.test(line) || SUMMARY_MID.test(line)) continue;
 
-    const dated = takeLeadingDates(line, period);
+    const dated = takeLeadingDates(line, period, postFirst);
     if (!dated) continue;
     const parsed = takeTrailingAmount(dated.rest);
     if (!parsed) continue;
 
-    const { description } = parsed;
+    // Drop the 4-digit reference number that sits between the dates and the merchant name.
+    const description = hasRefColumn ? parsed.description.replace(/^\d{4}\s+(?=\S)/, '') : parsed.description;
     let { amount } = parsed;
     if (PAYMENT_PATTERN.test(description) || NOT_PURCHASE_PATTERN.test(description)) continue;
     // Lines listed inside a Payments & Credits section without an explicit minus sign are statement credits, not purchases.

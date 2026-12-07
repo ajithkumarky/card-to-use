@@ -59,6 +59,18 @@ describe('catalog', () => {
       expect(issuers, i).toContain(i);
     }
   });
+
+  it('populates foreign transaction fee metadata on every catalog card', () => {
+    for (const c of libraryCards) {
+      expect(typeof c.ftf, c.id).toBe('number');
+      expect(c.ftf!, c.id).toBeGreaterThanOrEqual(0);
+      expect(c.ftf!, c.id).toBeLessThanOrEqual(5);
+    }
+    expect(card('chase-sapphire-preferred').ftf).toBe(0);
+    expect(card('chase-freedom-unlimited').ftf).toBe(3);
+    expect(card('capital-one-venture-x').protections?.rentalCdw).toBe('primary');
+    expect(card('wells-fargo-active-cash').protections?.cellPhone).toBeGreaterThanOrEqual(600);
+  });
 });
 
 describe('card labels', () => {

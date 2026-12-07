@@ -4,6 +4,8 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
 .wrap{max-width:900px;margin:0 auto;padding:0 16px}
+/* Guide content lines up with the top menu's edges (see nav.css), instead of sitting in a narrower, centered column. */
+main.wrap,.foot .wrap{width:min(1240px,100% - 2*max(5vw,16px));max-width:none;padding-left:0;padding-right:0}
 a{color:var(--ink)}
 main{padding-top:32px;padding-bottom:48px}
 h1{font:600 clamp(30px,5.5vw,44px)/1.1 Outfit,Inter,sans-serif;letter-spacing:-.02em;margin:8px 0 12px;text-wrap:balance}

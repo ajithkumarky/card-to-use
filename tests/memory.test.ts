@@ -72,7 +72,7 @@ describe('memory', () => {
   it('drops malformed saved data', () => {
     const data = fakeStorage();
     data.set('card-to-use:v1', JSON.stringify({ held: ['a', 3], rotating: { x: ['gas', 'bogus'] }, overrides: { y: 'nope' }, custom: [{ id: 'z' }], removed: ['ok', 5], mode: 'weird' }));
-    expect(recall()).toEqual({ held: ['a'], custom: [], rotating: { x: ['gas'] }, choices: {}, overrides: {}, removed: ['ok'], mode: 'best' });
+    expect(recall()).toEqual({ held: ['a'], custom: [], rotating: { x: ['gas'] }, choices: {}, overrides: {}, removed: ['ok'], mode: 'cash' });
     data.set('card-to-use:v1', '{not json');
     expect(recall()).toBeNull();
   });
