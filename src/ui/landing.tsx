@@ -190,6 +190,15 @@ function ProofTile({ l, onExample }: { l: Lookup; onExample: (s: string) => void
 
 const STRIP = ['Costco', 'Starbucks', 'Uber'].map((s) => lookupAnywhere(s)!).filter(Boolean);
 
+const SHORT_CHEAT_LABEL: Record<string, string> = {
+  'Gas and EV charging': 'Gas & EV',
+  'Costco in store (Visa only)': 'Costco (Visa)',
+  'Rideshare and transit': 'Rideshare',
+  'Bills and utilities': 'Utilities',
+  'Online shopping': 'Online',
+  'Warehouse clubs': 'Warehouse',
+};
+
 /** Personal cheat sheet on Home: folded by category, with top merchants once a statement is loaded, plus local Save image / Print. */
 function CheatGlance({
   held,
@@ -253,7 +262,14 @@ function CheatGlance({
             <li key={r.label}>
               <button type="button" className="cheat-btn" onClick={() => { track({ event: 'cheat', detail: 'tap' }); if (r.cat) onCategory?.(r.cat); }} aria-label={`${r.label}: ${r.pick.card.name}. Show the ranking`}>
                 <span className="cheat-top">
-                  <span className="cheat-name" title={r.folds?.length ? `Also: ${r.folds.join(', ')}` : undefined}>{r.label}</span>
+                  <span className="cheat-name" title={r.folds?.length ? `Also: ${r.folds.join(', ')}` : undefined}>
+                    {SHORT_CHEAT_LABEL[r.label] ? (
+                      <>
+                        <span className="long">{r.label}</span>
+                        <span className="short">{SHORT_CHEAT_LABEL[r.label]}</span>
+                      </>
+                    ) : r.label}
+                  </span>
                   <small className="cheat-pct">{pct(r.pick.cents)} {r.pick.card.program === 'cash' || mode === 'cash' ? 'cash' : 'pts'}</small>
                 </span>
                 <span className="cheat-who">
@@ -274,7 +290,7 @@ function CheatGlance({
           </button>
         )}
         {!personal && (
-          <p className="note">Counts your rotating categories. <a href="#plan">Add a statement</a> to include your own top stores.</p>
+          <p className="note glance-hint">Counts your rotating categories. <a href="#plan">Add a statement</a> to include your own top stores.</p>
         )}
       </details>
     </section>

@@ -199,8 +199,8 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
               <p className="scope">
                 <span className="scope-pill">{saved && !peekAll ? `From your ${held.length} ${held.length === 1 ? 'card' : 'cards'}` : `Best overall · ${all.length} cards`}</span>
                 {saved && (
-                  <button type="button" className="linkish" onClick={() => setPeekAll(!peekAll)}>
-                    {peekAll ? 'Back to your cards' : 'See all cards'}
+                  <button type="button" className="linkish scope-switch" onClick={() => setPeekAll(!peekAll)}>
+                    {peekAll ? <><span className="long">Back to your cards</span><span className="short">My cards</span></> : <><span className="long">See all cards</span><span className="short">All cards</span></>}
                   </button>
                 )}
               </p>
@@ -241,7 +241,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
             Thinking of a new card? See the <a href={`/best/${CATEGORY_SLUGS[cat!]}`}>best cards for {CATEGORY_LABELS[cat!].toLowerCase()}</a> across every
             issuer.
           </p>
-          <p className="note">
+          <p className="note answer-disclaimer">
             Rates are per dollar, before caps you may already have used this year. Some places take only certain networks (Costco stores take only Visa),
             so have a second card ready.
           </p>

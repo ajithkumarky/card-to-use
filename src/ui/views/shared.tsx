@@ -6,13 +6,44 @@ export const label = (c: CategoryId) => CATEGORY_LABELS[c];
 /** "2026-12-14" → "Dec 14". */
 export const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-/** A card as a small swatch: gradient, monogram bottom-left, network mark top-right. `lg` is the 72×48 size on winner cards. */
+function NetworkBadge({ card, lg }: { card: Card; lg?: boolean }) {
+  if (card.network === 'mastercard') {
+    return (
+      <svg className="nw-mc" width={lg ? 18 : 13} height={lg ? 11 : 8} viewBox="0 0 18 11" aria-hidden="true">
+        <circle cx="6.5" cy="5.5" r="5" fill="#EB001B" fillOpacity="0.92" />
+        <circle cx="11.5" cy="5.5" r="5" fill="#F79E1B" fillOpacity="0.92" />
+      </svg>
+    );
+  }
+  const text = networkMark(card, !!lg);
+  if (!text) return null;
+  return <i className={`nw${card.network === 'visa' ? ' nw-v' : ''}`}>{text}</i>;
+}
+
+/** A tactile miniature credit card: metallic EMV chip, contactless waves, signature finish, card label, and network mark. */
 export function Mini({ card, lg }: { card: Card; lg?: boolean }) {
   const look = lookOf(card);
   return (
-    <span className={`mini${lg ? ' lg' : ''}${look.motif ? ` m-${look.motif}` : ''}`} style={{ background: look.bg, color: look.ink }} aria-hidden="true">
-      <i className="nw">{networkMark(card, !!lg)}</i>
-      <b className="mg">{look.mono}</b>
+    <span
+      className={`mini${lg ? ' lg' : ''}${look.motif ? ` m-${look.motif}` : ''}`}
+      style={{ background: look.bg, color: look.ink, ...(look.rim ? { borderColor: look.rim } : {}) }}
+      aria-hidden="true"
+    >
+      <span className="m-top">
+        <span className="m-chip-row">
+          <i className={`emv${look.chip === 'silver' ? ' emv-s' : ''}`} />
+          <svg className="m-tap" width={lg ? 10 : 7} height={lg ? 10 : 7} viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+            <path d="M4.5 4.2a2.8 2.8 0 0 1 0 3.6" />
+            <path d="M6.8 2.6a5 5 0 0 1 0 6.8" />
+            <path d="M9.1 1.2a7.2 7.2 0 0 1 0 9.6" />
+          </svg>
+        </span>
+        {look.motif === 'vx' && <i className="m-vx">X</i>}
+      </span>
+      <span className="m-bot">
+        <b className="mg">{look.mono}</b>
+        <NetworkBadge card={card} lg={lg} />
+      </span>
     </span>
   );
 }

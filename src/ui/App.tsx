@@ -89,6 +89,7 @@ export function App() {
   const [store, setStore] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q') ?? '');
   const [page, setPage] = useState<Page>(() => pageFor(window.location.hash));
   const [changingCards, setChangingCards] = useState(false);
+  const [footOpen, setFootOpen] = useState(false);
   // Cards switched off in the wide-screen wallet rail on Home. Not saved: a reload brings them all back.
   const [paused, setPaused] = useState<string[]>([]);
   // A cheat-sheet tile on Home opens that category in the search.
@@ -295,29 +296,34 @@ export function App() {
   const footer = (
     <footer className="band foot">
       <div className="wrap">
-        <p>
-          <b>Not financial advice.</b> TapRight gives estimates to help you compare, not recommendations to open, close or use any account. Rates,
-          fees, caps, APRs and point values are approximate, were last checked in {checkedOn}, and can change at any time. Check the issuer’s current terms before you decide.
-        </p>
-        <p>Card names belong to their issuers. TapRight is not affiliated with or endorsed by any of them.</p>
-        <p>© 2026 TapRight. All rights reserved.</p>
-        <nav className="foot-browse" aria-label="Best card guides">
+        <button type="button" className="linkish foot-toggle phone-only" aria-expanded={footOpen} onClick={() => setFootOpen((o) => !o)}>
+          Not financial advice · Rates {checkedOn} · {footOpen ? 'Hide details ▴' : 'Disclaimers & guides ▾'}
+        </button>
+        <div className={`foot-body${footOpen ? ' open' : ''}`}>
           <p>
-            <b>Best card for</b>
-            <a href="/best/groceries">Groceries</a>
-            <a href="/best/dining">Dining</a>
-            <a href="/best/gas">Gas</a>
-            <a href="/best/flights">Flights</a>
-            <a href="/best/costco">Costco</a>
-            <a href="/best/amazon">Amazon</a>
-            <a href="/best/uber">Uber</a>
-            <a href="/best/">All categories and stores</a>
+            <b>Not financial advice.</b> TapRight gives estimates to help you compare, not recommendations to open, close or use any account. Rates,
+            fees, caps, APRs and point values are approximate, were last checked in {checkedOn}, and can change at any time. Check the issuer’s current terms before you decide.
           </p>
-          <p>
-            <a href="/rotating-categories">This quarter’s 5% categories</a>
-            <a href="/cards/">All cards: rates and fees</a>
-          </p>
-        </nav>
+          <p>Card names belong to their issuers. TapRight is not affiliated with or endorsed by any of them.</p>
+          <p>© 2026 TapRight. All rights reserved.</p>
+          <nav className="foot-browse" aria-label="Best card guides">
+            <p>
+              <b>Best card for</b>
+              <a href="/best/groceries">Groceries</a>
+              <a href="/best/dining">Dining</a>
+              <a href="/best/gas">Gas</a>
+              <a href="/best/flights">Flights</a>
+              <a href="/best/costco">Costco</a>
+              <a href="/best/amazon">Amazon</a>
+              <a href="/best/uber">Uber</a>
+              <a href="/best/">All categories and stores</a>
+            </p>
+            <p>
+              <a href="/rotating-categories">This quarter’s 5% categories</a>
+              <a href="/cards/">All cards: rates and fees</a>
+            </p>
+          </nav>
+        </div>
         <Feedback page={page} />
         <p className="foot-links">
           <a href="#privacy">Privacy check</a>
@@ -349,7 +355,7 @@ export function App() {
               <>
                 <ThisQuarter held={heldCards} feed={feed} />
                 {wallet}
-                <p className="note">
+                <p className="note cards-foot-note">
                   <button className="linkish" onClick={() => setChangingCards(true)}>Pick my cards from the full list</button>
                   {remembered && ' · '}
                   {remembered && <button className="linkish" onClick={forgetMe}>Forget me</button>}
