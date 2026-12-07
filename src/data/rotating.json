@@ -14,6 +14,18 @@
         "source": "https://media.chase.com/news/chase-freedom-2026-q4-categories"
       }
     ],
+    "chase-freedom": [
+      {
+        "quarter": "2026-Q4",
+        "start": "2026-10-01",
+        "end": "2026-12-31",
+        "title": "Grocery Stores, Dining and American Red Cross Donations",
+        "categories": ["groceries", "dining"],
+        "extras": ["American Red Cross Donations"],
+        "activateBy": "2026-12-14",
+        "source": "https://media.chase.com/news/chase-freedom-2026-q4-categories"
+      }
+    ],
     "discover-it": [
       {
         "quarter": "2026-Q4",

@@ -79,6 +79,12 @@ const LOOKS: Record<string, Look> = {
     mono: 'Freedom',
     chip: 'silver',
   },
+  'chase-freedom': {
+    bg: 'radial-gradient(circle at 85% 20%, rgba(186,230,253,.34), transparent 55%), linear-gradient(135deg, #0ea5e9 0%, #1e40af 60%, #0c1e4a 100%)',
+    ink: '#eef2ff',
+    mono: 'Free',
+    chip: 'silver',
+  },
   'chase-freedom-flex': {
     bg: 'radial-gradient(circle at 85% 20%, rgba(165,180,252,.32), transparent 55%), linear-gradient(135deg, #4f46e5 0%, #1d4ed8 58%, #172554 100%)',
     ink: '#eef2ff',
