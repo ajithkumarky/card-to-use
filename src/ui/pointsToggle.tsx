@@ -2,19 +2,15 @@ import { useId, useState } from 'react';
 import type { PointMode } from '../core/types';
 import { POINT_HELP } from './format';
 
-/** Points value or cash back. The app's older "both" choice reads as points value, which already shows the cash figure beside it. */
-const CHOICES: [PointMode, string][] = [['best', 'Points value'], ['cash', 'Cash back']];
-
-/** The point-value choice as a short segmented control with a "?" that explains it in one sentence. */
-export function PointsToggle({ mode, onMode }: { mode: PointMode; onMode: (m: PointMode) => void }) {
+/** The one Points | Cash choice, in the top header on every page. The older "both" choice reads as Points. */
+export function ModeToggle({ mode, onMode }: { mode: PointMode; onMode: (m: PointMode) => void }) {
   const [help, setHelp] = useState(false);
-  const labelId = useId();
   const helpId = useId();
+  const choices: [PointMode, string][] = [['best', 'Points'], ['cash', 'Cash']];
   return (
-    <div className="modebar pts-toggle">
-      <span id={labelId}>Show</span>
-      <div className="seg" role="group" aria-labelledby={labelId}>
-        {CHOICES.map(([m, text]) => (
+    <div className="hdr-mode">
+      <div className="seg" role="group" aria-label="Value points as">
+        {choices.map(([m, text]) => (
           <button key={m} type="button" aria-pressed={mode === m || (m === 'best' && mode === 'both')} onClick={() => onMode(m)}>
             {text}
           </button>
@@ -24,7 +20,7 @@ export function PointsToggle({ mode, onMode }: { mode: PointMode; onMode: (m: Po
         ?
       </button>
       {help && (
-        <p id={helpId} className="note seg-tip">
+        <p id={helpId} className="hdr-tip" role="note">
           {POINT_HELP}
         </p>
       )}

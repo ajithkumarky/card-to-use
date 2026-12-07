@@ -1,5 +1,4 @@
-import type { Card, PointMode } from '../core/types';
-import { PointsToggle } from './pointsToggle';
+import type { Card } from '../core/types';
 import { Mini } from './views';
 
 interface RailProps {
@@ -7,12 +6,10 @@ interface RailProps {
   /** Ids switched off for now: they drop out of the lookup and the cheat sheet until the page is reloaded. Nothing is saved or removed. */
   paused: string[];
   onToggle: (id: string) => void;
-  mode: PointMode;
-  onMode: (m: PointMode) => void;
 }
 
 /** Wide screens: the cards you hold and the value setting stay docked beside the lookup, so you can switch a card off and watch the answer change. */
-export function WalletRail({ held, paused, onToggle, mode, onMode }: RailProps) {
+export function WalletRail({ held, paused, onToggle }: RailProps) {
   return (
     <aside className="rail-wallet" aria-label="Your wallet">
       <h2>
@@ -36,7 +33,6 @@ export function WalletRail({ held, paused, onToggle, mode, onMode }: RailProps) 
           );
         })}
       </ul>
-      <PointsToggle mode={mode} onMode={onMode} />
     </aside>
   );
 }

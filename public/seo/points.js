@@ -28,6 +28,9 @@
     each('[data-pts-toggle] button[data-pts]', function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-pts') === mode));
     });
+    each('[data-scope]', function (el) {
+      el.textContent = filters.mine ? 'Your cards only' : 'All cards (overall)';
+    });
     each('[data-filters] button[data-f]', function (b) {
       b.setAttribute('aria-pressed', String(!!filters[b.getAttribute('data-f')]));
     });

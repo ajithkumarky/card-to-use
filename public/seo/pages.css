@@ -160,3 +160,14 @@ tr.is-yours td{background:color-mix(in srgb,var(--primary) 8%,var(--bg))}
 
 .wl li span{white-space:nowrap}
 .wl li a{min-width:0}
+
+.scope-label{margin:14px 0 4px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.hdr-mode{position:relative;display:flex;align-items:center;gap:6px;margin-left:8px}
+.hdr-mode[hidden]{display:none}
+.hdr-mode .seg{display:inline-flex;border:1px solid color-mix(in srgb,var(--nav-ink) 45%,transparent);border-radius:999px;overflow:hidden}
+.hdr-mode .seg button{border:0;background:none;color:var(--nav-ink);font:600 14px Inter,sans-serif;min-height:32px;padding:2px 12px;cursor:pointer}
+.hdr-mode .seg button+button{border-left:1px solid color-mix(in srgb,var(--nav-ink) 30%,transparent)}
+.hdr-mode .seg button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
+.hdr-mode .help{width:28px;height:28px;border-radius:50%;border:1px solid color-mix(in srgb,var(--nav-ink) 55%,transparent);background:transparent;color:var(--nav-ink);font-size:14px;font-weight:600;padding:0;cursor:pointer}
+.hdr-tip{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,80vw);z-index:60;margin:0;padding:10px 12px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:13.5px;line-height:1.4;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
+@media(max-width:640px){.topnav .wrap{flex-wrap:nowrap}.hdr-mode{margin-left:0}}
