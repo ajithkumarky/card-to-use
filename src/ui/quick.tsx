@@ -107,12 +107,16 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
   const unsure = !!typed && !chosen && guessed === 'other' && !known;
   // Counts a lookup once an answer has stayed on screen for a moment, so typing doesn't count every letter.
   // Only the fact that a lookup ran is sent, never what was typed or which card won.
-  const answerKey = best ? `${typed}|${cat}` : '';
+  const lookupKind: 'store' | 'category' | 'unknown' = unsure ? 'unknown' : chosen && !typed ? 'category' : 'store';
+  const answerKey = best ? `${typed}|${cat}|${lookupKind}` : '';
   useEffect(() => {
     if (!answerKey) return;
-    const t = window.setTimeout(() => track({ event: 'lookup' }), 1500);
+    const t = window.setTimeout(() => {
+      track({ event: 'lookup' });
+      track({ event: 'lookup_kind', detail: lookupKind });
+    }, 1500);
     return () => window.clearTimeout(t);
-  }, [answerKey]);
+  }, [answerKey, lookupKind]);
 
   if (picking)
     return (

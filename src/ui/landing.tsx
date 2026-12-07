@@ -9,6 +9,7 @@ import { GuideTiles } from './guides';
 import { cardMeta } from './views/cardLook';
 import { multiplierText, usd } from './format';
 import { CheatExport } from './labsView';
+import { track } from './usage';
 import { WalletRail } from './rail';
 
 /** Store suggestions for the hero box: the merchant directory plus the brands that carry a card bonus. */
@@ -231,7 +232,7 @@ function CheatGlance({
             <ul className="cheat open">
               {sheet.merchants.slice(0, 6).map((r) => (
                 <li key={r.label}>
-                  <button type="button" className="cheat-btn" onClick={() => onExample?.(r.label)} aria-label={`${r.label}: ${r.pick.card.name}. Look up this store`}>
+                  <button type="button" className="cheat-btn" onClick={() => { track({ event: 'cheat', detail: 'tap' }); onExample?.(r.label); }} aria-label={`${r.label}: ${r.pick.card.name}. Look up this store`}>
                     <span className="cheat-top">
                       <span className="cheat-name">{r.label}{r.spend ? <small> {usd(r.spend)}/yr</small> : null}</span>
                       <small className="cheat-pct">{pct(r.pick.cents)} {r.pick.card.program === 'cash' || mode === 'cash' ? 'cash' : 'pts'}</small>
@@ -250,7 +251,7 @@ function CheatGlance({
         <ul className={`cheat${all ? ' open' : ''}`}>
           {rows.map((r) => (
             <li key={r.label}>
-              <button type="button" className="cheat-btn" onClick={() => r.cat && onCategory?.(r.cat)} aria-label={`${r.label}: ${r.pick.card.name}. Show the ranking`}>
+              <button type="button" className="cheat-btn" onClick={() => { track({ event: 'cheat', detail: 'tap' }); if (r.cat) onCategory?.(r.cat); }} aria-label={`${r.label}: ${r.pick.card.name}. Show the ranking`}>
                 <span className="cheat-top">
                   <span className="cheat-name" title={r.folds?.length ? `Also: ${r.folds.join(', ')}` : undefined}>{r.label}</span>
                   <small className="cheat-pct">{pct(r.pick.cents)} {r.pick.card.program === 'cash' || mode === 'cash' ? 'cash' : 'pts'}</small>

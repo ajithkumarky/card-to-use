@@ -71,6 +71,7 @@ export function App() {
   const setMode = (m: PointMode) => {
     setModeState(m);
     rememberPoints(m);
+    track({ event: 'mode', detail: m === 'cash' ? 'cash' : 'best' });
   };
   const [remembered, setRemembered] = useState(!!SAVED);
   const [labs, setLabsState] = useState<LabsState>(SAVED_LABS);
@@ -103,11 +104,10 @@ export function App() {
   const [tab, setTabState] = useState<Tab>('plan');
   const setTab = (t: Tab) => {
     setTabState(t);
-    // Labs tools aren't counted: usage stats only know the standard tabs.
-    if (t !== 'verdict') track({ event: 'tab', detail: t });
+    track({ event: 'tab', detail: t });
   };
   // Counts which page was opened, by name only (see usage.ts).
-  useEffect(() => { if (page !== 'privacy') track({ event: 'open', detail: page }); }, [page]);
+  useEffect(() => { track({ event: 'open', detail: page }); }, [page]);
   useEffect(() => { countVisit(); }, []);
   const [readError, setReadError] = useState('');
   const [dragging, setDragging] = useState(false);
@@ -214,7 +214,10 @@ export function App() {
   }
 
   // A card made inside a picker is only added to the catalog; the picker keeps it ticked and saves it with the rest.
-  const addCustom = (c: Card) => setCustom((x) => [...x, c]);
+  const addCustom = (c: Card) => {
+    track({ event: 'custom_card' });
+    setCustom((x) => [...x, c]);
+  };
 
   const changeHeld = (ids: string[]) => {
     track({ event: 'cards_saved' });
@@ -280,7 +283,7 @@ export function App() {
       adds={showNumbers ? adds : undefined}
       mode={mode}
       onHeld={changeHeld}
-      onCustom={(c) => { setCustom((x) => [...x, c]); changeHeld([...held, c.id]); }}
+      onCustom={(c) => { track({ event: 'custom_card' }); setCustom((x) => [...x, c]); changeHeld([...held, c.id]); }}
       rotating={rotating}
       onRotating={(id, cats) => setRotating((r) => ({ ...r, [tickKey(id)]: cats }))}
       choices={choices}
@@ -715,7 +718,10 @@ export function App() {
                 months={months}
                 overrides={overrides}
                 confirmed={labs.credits}
-                onConfirm={(key, on) => setLabs({ ...labs, credits: on ? [...new Set([...labs.credits, key])] : labs.credits.filter((k) => k !== key) })}
+                onConfirm={(key, on) => {
+                  if (on) track({ event: 'credit_tick' });
+                  setLabs({ ...labs, credits: on ? [...new Set([...labs.credits, key])] : labs.credits.filter((k) => k !== key) });
+                }}
               />
             ) : (
               <p>Pick your cards to see which annual fees are worth paying.</p>
