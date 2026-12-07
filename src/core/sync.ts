@@ -1,4 +1,5 @@
 import type { Choices } from './choices';
+import { swapHouseholdForPartner, type CardOwner, type HouseholdConfig } from './household';
 import { CATEGORY_IDS, PROGRAM_IDS, type Card, type CategoryId, type Network, type PointMode, type ProgramId, type SubTarget } from './types';
 
 /**
@@ -20,6 +21,8 @@ export interface SyncPayload {
   u?: Card[];
   /** Active sign-up bonus targets. */
   s?: SubTarget[];
+  /** Household (P1 + P2) card ownership & duplicate fee flags. */
+  o?: { p?: string; m?: Record<string, CardOwner>; d?: string[] };
 }
 
 const MAX_TOKEN_LEN = 4096;
@@ -91,6 +94,9 @@ export function encodeSync(input: {
   choices?: Choices;
   custom?: Card[];
   subTargets?: SubTarget[];
+  household?: HouseholdConfig;
+  /** When true, swaps Me <-> Partner so scanning on Partner's phone maps their wallet to "Me". */
+  swapForPartner?: boolean;
 }): string {
   const payload: SyncPayload = { v: 1, h: [...new Set(input.held)] };
   if (input.mode && input.mode !== 'best') payload.m = input.mode;
@@ -106,6 +112,20 @@ export function encodeSync(input: {
   }
   if (input.custom?.length) payload.u = input.custom;
   if (input.subTargets?.length) payload.s = input.subTargets;
+  if (input.household?.enabled) {
+    const h = input.swapForPartner ? swapHouseholdForPartner(input.household) : input.household;
+    const m: Record<string, CardOwner> = {};
+    for (const id of payload.h) {
+      const owner = h.owners[id] ?? (input.swapForPartner ? 'partner' : 'me');
+      if (owner !== 'me') m[id] = owner;
+    }
+    const d = h.duplicates.filter((id) => payload.h.includes(id));
+    payload.o = {
+      ...(h.partnerLabel && h.partnerLabel !== 'Partner' ? { p: h.partnerLabel.slice(0, 20) } : {}),
+      ...(Object.keys(m).length ? { m } : {}),
+      ...(d.length ? { d } : {}),
+    };
+  }
   return toBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
 }
 
@@ -162,6 +182,17 @@ export function decodeSync(hashOrToken: string, knownIds?: Set<string>): SyncPay
     const subs = parsed.s.map(sanitizeSub).filter((x): x is SubTarget => !!x && held.includes(x.cardId));
     if (subs.length) out.s = subs;
   }
+  if (isObject(parsed.o)) {
+    const m: Record<string, CardOwner> = {};
+    if (isObject(parsed.o.m)) {
+      for (const [k, v] of Object.entries(parsed.o.m)) {
+        if (held.includes(k) && (v === 'me' || v === 'partner' || v === 'both')) m[k] = v;
+      }
+    }
+    const d = Array.isArray(parsed.o.d) ? parsed.o.d.filter((id): id is string => typeof id === 'string' && held.includes(id)) : [];
+    const p = str(parsed.o.p, 20) ? parsed.o.p : undefined;
+    out.o = { ...(p ? { p } : {}), ...(Object.keys(m).length ? { m } : {}), ...(d.length ? { d } : {}) };
+  }
   return out;
 }
 
@@ -172,10 +203,19 @@ export interface WalletSyncState {
   choices: Choices;
   mode: PointMode;
   subTargets?: SubTarget[];
+  household?: HouseholdConfig;
 }
 
 /** Applies a decoded sync payload by replacing or merging with existing local wallet state. */
 export function applySyncPayload(current: WalletSyncState, incoming: SyncPayload, strategy: 'replace' | 'merge'): WalletSyncState {
+  const incomingHousehold: HouseholdConfig | undefined = incoming.o
+    ? {
+        enabled: true,
+        partnerLabel: incoming.o.p ?? 'Partner',
+        owners: incoming.o.m ? { ...incoming.o.m } : {},
+        duplicates: incoming.o.d ? [...incoming.o.d] : [],
+      }
+    : undefined;
   if (strategy === 'replace') {
     return {
       held: [...incoming.h],
@@ -184,12 +224,22 @@ export function applySyncPayload(current: WalletSyncState, incoming: SyncPayload
       choices: incoming.c ? { ...incoming.c } : {},
       mode: incoming.m ?? 'best',
       subTargets: incoming.s ? [...incoming.s] : [],
+      household: incomingHousehold,
     };
   }
   const customById = new Map<string, Card>(current.custom.map((c) => [c.id, c]));
   for (const c of incoming.u ?? []) customById.set(c.id, c);
   const subsById = new Map<string, SubTarget>((current.subTargets ?? []).map((s) => [s.cardId, s]));
   for (const s of incoming.s ?? []) subsById.set(s.cardId, s);
+  const household: HouseholdConfig | undefined =
+    incomingHousehold || current.household
+      ? {
+          enabled: !!(incomingHousehold?.enabled || current.household?.enabled),
+          partnerLabel: incomingHousehold?.partnerLabel ?? current.household?.partnerLabel ?? 'Partner',
+          owners: { ...(current.household?.owners ?? {}), ...(incomingHousehold?.owners ?? {}) },
+          duplicates: [...new Set([...(current.household?.duplicates ?? []), ...(incomingHousehold?.duplicates ?? [])])],
+        }
+      : undefined;
   return {
     held: [...new Set([...current.held, ...incoming.h])],
     custom: [...customById.values()],
@@ -197,5 +247,6 @@ export function applySyncPayload(current: WalletSyncState, incoming: SyncPayload
     choices: { ...current.choices, ...(incoming.c ?? {}) },
     mode: incoming.m ?? current.mode,
     subTargets: [...subsById.values()],
+    household,
   };
 }
