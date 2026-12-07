@@ -456,7 +456,6 @@ export function App() {
                     ⚠ {unmatched}% of purchases couldn’t be matched (counted at 1%) · <button className="linkish" onClick={() => setTab('columns')}>Map them on File columns →</button>
                   </p>
                 )}
-                <p className="dash-priv">Your file stays on your device and is never saved.</p>
               </div>
             )}
             {showNumbers && (
@@ -603,11 +602,11 @@ export function App() {
                     </>
                   )}
                 </p>
-                <p className="privacy">
-                  <PrivacyBadge text="Your file stays on your device and is never saved." />
+                <p className="privacy privacy-line">
+                  Statement stays on your device
                   {remembered && (
                     <>
-                      {' '}Your cards and fixes are remembered in this browser. <button className="linkish" onClick={forgetMe}>Forget me</button>
+                      {' · '}<button className="linkish" onClick={forgetMe}>Forget me</button>
                     </>
                   )}
                 </p>
@@ -639,7 +638,7 @@ export function App() {
                   <button className="btn ghost" onClick={loadSample}>{source === 'sample' ? 'Reload sample data' : 'Try sample data'}</button>
                 </div>
                 <p className="privacy">
-                  <PrivacyBadge pop text="Your file stays on your device and is never saved." />
+                  <PrivacyBadge pop text="Parsed 100% locally in this tab: your statement is never uploaded or saved." />
                   {remembered ? (
                     <>
                       {' '}Your cards, merchant fixes and settings are remembered in this browser.{' '}
