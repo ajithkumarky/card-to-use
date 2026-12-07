@@ -158,6 +158,8 @@ interface LandingProps {
   /** Cards switched off in the wide-screen wallet rail, and the switch. */
   paused?: string[];
   onToggleCard?: (id: string) => void;
+  /** A cheat-sheet tile was tapped: open that category's ranking in the search above. */
+  onCategory?: (c: CategoryId) => void;
 }
 
 function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onPick' | 'onFile' | 'onSample' | 'onDropFile'>) {
@@ -219,21 +221,29 @@ function ProofTile({ l, onExample }: { l: Lookup; onExample: (s: string) => void
 const STRIP = ['Costco', 'Starbucks', 'Uber'].map((s) => lookupAnywhere(s)!).filter(Boolean);
 
 /** The cheat sheet from TapRight Labs, trimmed to one line per category for a quick look at the register. */
-function CheatGlance({ held, mode, overrides }: { held: Card[]; mode: PointMode; overrides: Record<string, CategoryId> }) {
+function CheatGlance({ held, mode, overrides, onCategory }: { held: Card[]; mode: PointMode; overrides: Record<string, CategoryId>; onCategory?: (c: CategoryId) => void }) {
   const rows = buildCheatSheet({ held, mode, overrides }).categories;
+  const [all, setAll] = useState(false);
   return (
     <section className="glance" aria-labelledby="glance-h">
       <details open>
         <summary><h2 id="glance-h">Your cheat sheet</h2></summary>
-        <ul className="cheat">
+        <ul className={`cheat${all ? ' open' : ''}`}>
           {rows.map((r) => (
             <li key={r.label}>
-              <Mini card={r.pick.card} />
-              <span className="cheat-name">{r.label}</span>
-              <span className="cheat-card"><b>{r.pick.card.name}</b> <small>{pct(r.pick.cents)}</small></span>
+              <button type="button" className="cheat-btn" onClick={() => r.cat && onCategory?.(r.cat)} aria-label={`${r.label}: ${r.pick.card.name}. Show the ranking`}>
+                <Mini card={r.pick.card} />
+                <span className="cheat-name">{r.label}</span>
+                <span className="cheat-card"><b>{r.pick.card.name}</b> <small>{pct(r.pick.cents)}</small></span>
+              </button>
             </li>
           ))}
         </ul>
+        {rows.length > 8 && (
+          <button type="button" className="linkish cheat-more" aria-expanded={all} onClick={() => setAll(!all)}>
+            {all ? 'Fewer categories ▴' : `All ${rows.length} categories ▾`}
+          </button>
+        )}
         <p className="note">Counts your rotating categories. Add a statement to see your own top stores, or save this as a phone image in <a href="#labs">TapRight Labs</a>.</p>
       </details>
     </section>
@@ -259,7 +269,7 @@ export function Landing(props: LandingProps) {
         </header>
         <main className="band">
           <div className="wrap">
-            <CheatGlance held={props.held.filter((c) => !props.paused?.includes(c.id))} mode={props.mode ?? 'best'} overrides={props.overrides ?? {}} />
+            <CheatGlance held={props.held.filter((c) => !props.paused?.includes(c.id))} mode={props.mode ?? 'best'} overrides={props.overrides ?? {}} onCategory={props.onCategory} />
             <section className="glance-statement">
               <h2 className="h3">Check a statement</h2>
               <p className="note">A yearly plan from any bank export: which card to use for each category, and what you would earn.</p>
