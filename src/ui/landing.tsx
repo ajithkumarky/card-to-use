@@ -110,6 +110,8 @@ function TrustBar() {
 /* ---------- Shared pieces ---------- */
 
 interface LandingProps {
+  /** This period's to-do card, shown above the cheat sheet once cards are saved. */
+  todo?: import('react').ReactNode;
   /** The store lookup itself, answered in place. */
   search: ReactNode;
   typed: boolean;
@@ -311,6 +313,7 @@ export function Landing(props: LandingProps) {
             <div className="rail-main">
               <h1 className="sr-only">Use the right card, every time</h1>
               <div className="lb-search">{props.search}</div>
+              {props.todo}
               <CheatGlance
                 held={props.held.filter((c) => !props.paused?.includes(c.id))}
                 mode={props.mode ?? 'best'}
