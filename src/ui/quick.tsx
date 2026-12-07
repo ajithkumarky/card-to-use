@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { BRANDS, CATEGORY_LABELS, brandOf, categorize } from '../core/categories';
 import { programs } from '../core/catalog';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
@@ -77,11 +77,17 @@ interface QuickProps {
   onMerchant: (v: string) => void;
   /** A category chosen elsewhere on the page (a cheat-sheet tile). `n` changes on every tap so the same category can be chosen again. */
   forced?: { id: CategoryId; n: number } | null;
+  /** Focus the merchant search input immediately (used by `/#home?focus=1` & iOS Shortcut). */
+  autoFocus?: boolean;
 }
 
 /** The store lookup on Home: type where you're about to pay and see which of your cards earns most there. No file needed. */
-export function QuickPick({ held, all, picking, mode, overrides, picker, merchant, onMerchant, forced }: QuickProps) {
+export function QuickPick({ held, all, picking, mode, overrides, picker, merchant, onMerchant, forced, autoFocus }: QuickProps) {
   const saved = held.length > 0;
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (autoFocus && !picking) searchRef.current?.focus();
+  }, [autoFocus, picking]);
   const [peekAll, setPeekAll] = useState(false);
   const pool = saved && !peekAll ? held : all;
   const [chosen, setChosen] = useState<CategoryId | null>(null);
@@ -131,6 +137,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
       <label className="find big">
         Where are you paying?
         <input
+          ref={searchRef}
           type="search"
           list="merchant-ideas"
           autoComplete="off"

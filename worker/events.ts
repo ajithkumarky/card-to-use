@@ -27,6 +27,8 @@ export const EVENTS: Record<string, readonly string[]> = {
   lookup: [], // "Which card here?" showed an answer (what was typed is not sent)
   lookup_kind: ['store', 'category', 'unknown'], // whether a lookup matched a known store, a category pill, or fell back to unknown
   cheat: ['tap', 'image', 'print'], // Home cheat sheet tile tapped, saved as phone image, or printed
+  sync: ['open', 'copy', 'import'], // Zero-account QR/#sync transfer opened, link copied, or imported
+  pwa: ['standalone'], // Opened as installed Home Screen / standalone PWA
   reminders: [], // activation reminders (.ics) calendar downloaded
   credit_tick: [], // an annual-fee credit checkbox was ticked on Keep or cancel
   custom_card: [], // a custom unlisted card was added

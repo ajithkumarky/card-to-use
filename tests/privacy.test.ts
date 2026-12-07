@@ -67,4 +67,11 @@ describe('network calls in the app', () => {
     const feedback = readFileSync('src/ui/feedback.tsx', 'utf8');
     expect(feedback).toContain('JSON.stringify({ kind, message, contact, page, website, ms:');
   });
+
+  it('keeps the offline service worker strictly same-origin with no external hosts', () => {
+    const sw = readFileSync('public/sw.js', 'utf8');
+    expect(sw).toContain('url.origin !== self.location.origin');
+    expect(sw).not.toMatch(/https?:\/\//);
+    expect(sw).toContain("url.pathname !== '/api/rotating'");
+  });
 });

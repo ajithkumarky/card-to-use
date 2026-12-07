@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { checkedOn } from '../core/catalog';
+import { catalog, checkedOn } from '../core/catalog';
+import { applySyncPayload, decodeSync, type SyncPayload } from '../core/sync';
 import { missingColumns, readTable, type ColumnMap } from '../core/parse';
 import type { Card, CategoryId, PointMode } from '../core/types';
 import { BRANDS, CATEGORY_LABELS } from '../core/categories';
@@ -31,6 +32,7 @@ import { TodoCard } from './todoCard';
 import { forgetTodo, recallTodo, rememberTodo } from './todoState';
 import { periodTodos } from '../core/todos';
 import { PrivacyPage, VerdictView } from './labsView';
+import { SyncImportBanner, TransferPanel } from './syncModal';
 import { startNetLog } from './netlog';
 
 type Page = 'home' | 'plan' | 'cards' | 'privacy';
@@ -106,6 +108,15 @@ export function App() {
   };
   // The store typed into Home's search; #home?q=Costco or #use?q=Costco opens it filled in.
   const [store, setStore] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q') ?? '');
+  const [focusSearch, setFocusSearch] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('focus') === '1');
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
+  const [pendingSync, setPendingSync] = useState<SyncPayload | null>(() => {
+    if (!window.location.hash.startsWith('#sync=')) return null;
+    const known = new Set(catalog.cards.map((c) => c.id));
+    const parsed = decodeSync(window.location.hash, known);
+    window.history.replaceState(null, '', '#home');
+    return parsed;
+  });
   const [page, setPage] = useState<Page>(() => pageFor(window.location.hash));
   const [changingCards, setChangingCards] = useState(false);
   const [footOpen, setFootOpen] = useState(false);
@@ -117,9 +128,29 @@ export function App() {
   // Step-by-step column questions, shown when the header row didn't say which column is which.
   const [guiding, setGuiding] = useState(false);
   useEffect(() => {
-    const onHash = () => setPage(pageFor(window.location.hash));
+    const onHash = () => {
+      if (window.location.hash.startsWith('#sync=')) {
+        const known = new Set(catalog.cards.map((c) => c.id));
+        const parsed = decodeSync(window.location.hash, known);
+        window.history.replaceState(null, '', '#home');
+        if (parsed) setPendingSync(parsed);
+        setPage('home');
+        return;
+      }
+      const q = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
+      if (q.get('focus') === '1') setFocusSearch(true);
+      setPage(pageFor(window.location.hash));
+    };
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
     window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
   }, []);
   const [tab, setTabState] = useState<Tab>('plan');
   const setTab = (t: Tab) => {
@@ -261,6 +292,19 @@ export function App() {
     setTouched(true);
   };
 
+  function importSync(strategy: 'replace' | 'merge') {
+    if (!pendingSync) return;
+    const next = applySyncPayload({ held, custom, rotating, choices, mode }, pendingSync, strategy);
+    setHeld(next.held);
+    setTouched(true);
+    setCustom(next.custom);
+    setRotating(next.rotating);
+    setChoices(next.choices);
+    setMode(next.mode);
+    setPendingSync(null);
+    track({ event: 'sync', detail: 'import' });
+  }
+
   const gain = Math.max(0, plan.total - plan.baseline);
   const single = plan.singleBest?.card.name ?? '';
   const versus = plan.baselineKind === 'actual' ? 'what you earned with the cards you used' : `putting everything on ${single}`;
@@ -295,24 +339,36 @@ export function App() {
             : `${single} alone earns as much as any mix of your cards`;
 
   const topnav = (
-    <nav className="topnav" aria-label="Pages">
-      <div className="wrap">
-        <a className="brand" href="#home">
-          <img src="/logo-on-dark.svg" alt="" width="24" height="24" />
-          TapRight
-        </a>
-        <div className="navtabs">
-          <a href="#home" aria-current={page === 'home' ? 'page' : undefined}>Home</a>
-          <a href="#cards" aria-current={page === 'cards' ? 'page' : undefined}>My cards</a>
-          <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Statement</a>
-          <a href="/best/">Guides</a>
+    <>
+      <nav className="topnav" aria-label="Pages">
+        <div className="wrap">
+          <a className="brand" href="#home">
+            <img src="/logo-on-dark.svg" alt="" width="24" height="24" />
+            TapRight
+          </a>
+          <div className="navtabs">
+            <a href="#home" aria-current={page === 'home' ? 'page' : undefined}>Home</a>
+            <a href="#cards" aria-current={page === 'cards' ? 'page' : undefined}>My cards</a>
+            <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Statement</a>
+            <a href="/best/">Guides</a>
+          </div>
+          <div className="hdr-tools">
+            {!online && <span className="offline-pill" role="status">Offline</span>}
+            <ModeToggle mode={mode} onMode={setMode} />
+            <ThemeToggle theme={theme} onTheme={setTheme} />
+          </div>
         </div>
-        <div className="hdr-tools">
-          <ModeToggle mode={mode} onMode={setMode} />
-          <ThemeToggle theme={theme} onTheme={setTheme} />
-        </div>
-      </div>
-    </nav>
+      </nav>
+      {pendingSync && (
+        <SyncImportBanner
+          incoming={pendingSync}
+          allCards={allCards}
+          hasExisting={touched && held.length > 0}
+          onImport={importSync}
+          onCancel={() => setPendingSync(null)}
+        />
+      )}
+    </>
   );
 
   const wallet = (
@@ -395,6 +451,7 @@ export function App() {
                 <ThisQuarter held={heldCards} feed={feed} />
                 {wallet}
                 <ValuesDrawer held={heldCards} values={values} onChange={setValue} />
+                <TransferPanel held={held} mode={mode} rotating={rotating} choices={choices} custom={custom} />
                 <p className="note cards-foot-note">
                   <button className="linkish" onClick={() => setChangingCards(true)}>Pick my cards from the full list</button>
                   {remembered && ' · '}
@@ -439,6 +496,7 @@ export function App() {
                 merchant={store}
                 onMerchant={setStore}
                 forced={pickCat}
+                autoFocus={focusSearch}
                 picker={<CardPicker cards={allCards} held={held} doneLabel="Save my cards" onCustom={addCustom} onDone={(ids) => { changeHeld(ids); setChangingCards(false); }} />}
               />
               <RatesChecked />

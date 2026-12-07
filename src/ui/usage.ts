@@ -17,6 +17,8 @@ export type UsageEvent =
   | { event: 'mode'; detail: 'best' | 'cash' }
   | { event: 'lookup_kind'; detail: 'store' | 'category' | 'unknown' }
   | { event: 'cheat'; detail: 'tap' | 'image' | 'print' }
+  | { event: 'sync'; detail: 'open' | 'copy' | 'import' }
+  | { event: 'pwa'; detail: 'standalone' }
   | { event: 'upload' | 'sample' | 'lookup' | 'reminders' | 'credit_tick' | 'custom_card' | 'cards_saved' | 'forget' | 'feedback' };
 
 const FLUSH_MS = 30_000;
@@ -107,6 +109,9 @@ export function countVisit() {
     const isPhone = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 640px)').matches;
     track({ event: 'device', detail: isPhone ? 'phone' : 'desktop' });
     track({ event: 'entry', detail: classifyEntry(document.referrer, window.location.origin) });
+    if (typeof window.matchMedia === 'function' && window.matchMedia('(display-mode: standalone)').matches) {
+      track({ event: 'pwa', detail: 'standalone' });
+    }
   } catch {
     // Storage blocked: no visit count, and the app works as usual.
   }
