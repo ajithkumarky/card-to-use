@@ -110,7 +110,7 @@ export const PAYMENT_PATTERN = /payment|autopay|thank you|pymt|\bpmt\b|balance t
 
 /** Rows that move money but aren't purchases and earn no rewards: transfers, pay, interest and card fees. */
 export const NOT_PURCHASE_PATTERN =
-  /\btransfer\b|\bxfer\b|rewards? redeemed|zelle|direct dep|payroll|interest charge|interest paid|late fee|annual (membership )?fee|cash advance|atm withdrawal|foreign transaction fee/i;
+  /\btransfer\b|\bxfer\b|rewards? redeemed|(?:cash ?back|rewards?|points?|miles)\s+(?:bonus\s+)?(?:redemption|credit|redeemed)|\bredemption\b|statement credit|daily cash|membership fee|finance charge|purchases? interest|interest charged|zelle|direct dep|payroll|interest charge|interest paid|late fee|annual (membership )?fee|cash advance|atm withdrawal|foreign transaction fee/i;
 
 /** Bank or budgeting-app categories that aren't card purchases. */
 export const NOT_PURCHASE_CATEGORY = /^(payments?|transfers?|credit card payment|income|paycheck|salary|investments?|interest|fees?\b|fees & adjustments|loan)/i;

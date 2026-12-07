@@ -257,7 +257,7 @@ export function parsePdfLines(lines: string[], opts: { catalog?: Card[]; fallbac
   // U.S. Bank style columns: "Post Trans Ref # Transaction Description Amount".
   const head = lines.join('\n');
   const hasRefColumn = /\bRef\s*#\s+Transaction\s+Description/i.test(head);
-  const postFirst = hasRefColumn && /^\s*Post\s+Trans\b/im.test(head);
+  const postFirst = /^\s*Post(?:ing)?\s+(?:Date\s+)?Trans(?:action)?\b/im.test(head);
 
   for (const rawLine of lines) {
     const line = rawLine.replace(/\s+/g, ' ').trim();

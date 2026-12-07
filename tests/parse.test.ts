@@ -138,6 +138,19 @@ describe('what counts as a purchase', () => {
     ]);
     expect(toTransactions(file).map((t) => t.amount)).toEqual([10, 20, 30, 40, 15, 25, -5]);
   });
+
+  it('drops reward redemptions, statement credits, membership fees and finance charges', () => {
+    const file = table([
+      ['2026-11-03', 'STARBUCKS', '5.40', '', 'Card'],
+      ['2026-11-04', 'CASH BACK REDEMPTION', '-20.00', '', 'Card'],
+      ['2026-11-05', 'CASHBACK BONUS REDEMPTION', '-25.00', 'Awards and Rebate Credits', 'Card'],
+      ['2026-11-06', 'DAILY CASH ADJUSTMENT', '-0.12', '', 'Card'],
+      ['2026-11-07', 'MEMBERSHIP FEE', '250.00', '', 'Card'],
+      ['2026-11-08', 'FINANCE CHARGE', '2.00', '', 'Card'],
+      ['2026-11-09', 'AMAZON RETURN', '-10.00', '', 'Card'],
+    ]);
+    expect(toTransactions(file).map((t) => t.description)).toEqual(['STARBUCKS', 'AMAZON RETURN']);
+  });
 });
 
 describe('merchant directory', () => {
@@ -206,4 +219,18 @@ describe('combining several files', () => {
     const { transactions } = combineFiles([[t('2026-09-01', 'A', 1)], [t('2026-11-30', 'B', 1)]]);
     expect(monthsCovered(transactions)).toBe(3);
   });
+
+  it('reads a Wells Fargo style export with no header row without losing the first purchase', () => {
+    const file = readTable([
+      ['11/04/2026', '-5.40', '*', '', 'STARBUCKS SEATTLE WA'],
+      ['11/05/2026', '500.00', '*', '', 'ONLINE PAYMENT THANK YOU'],
+      ['11/06/2026', '-12.00', '*', '', 'CHIPOTLE 1234'],
+      ['11/07/2026', '-30.00', '*', '', 'SHELL OIL 5744'],
+    ]);
+    expect(missingColumns(file.columns)).toEqual([]);
+    expect(toTransactions(file).map((t) => [t.description, t.amount])).toEqual([
+      ['STARBUCKS SEATTLE WA', 5.4], ['CHIPOTLE 1234', 12], ['SHELL OIL 5744', 30],
+    ]);
+  });
+
 });
