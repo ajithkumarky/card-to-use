@@ -6,6 +6,7 @@ import type { Card, CategoryId, PointMode } from '../core/types';
 import { rank, type Ranked } from '../seo/pages';
 import { CardArt, Mini } from './views';
 import { GuideTiles } from './guides';
+import { cardMeta } from './views/cardLook';
 import { multiplierText } from './format';
 import { WalletRail } from './rail';
 
@@ -235,7 +236,7 @@ function CheatGlance({ held, mode, overrides, onCategory }: { held: Card[]; mode
               <button type="button" className="cheat-btn" onClick={() => r.cat && onCategory?.(r.cat)} aria-label={`${r.label}: ${r.pick.card.name}. Show the ranking`}>
                 <Mini card={r.pick.card} />
                 <span className="cheat-name" title={r.folds?.length ? `Also: ${r.folds.join(', ')}` : undefined}>{r.label}{r.folds && <small>All other purchases</small>}</span>
-                <span className="cheat-card"><b>{r.pick.card.name}</b> <small>{pct(r.pick.cents)}</small></span>
+                <span className="cheat-card"><b>{r.pick.card.name}</b> <em className="meta">{cardMeta(r.pick.card)}</em> <small>{pct(r.pick.cents)}</small></span>
               </button>
             </li>
           ))}

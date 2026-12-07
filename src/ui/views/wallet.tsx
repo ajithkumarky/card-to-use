@@ -1,3 +1,4 @@
+import { cardMeta } from './cardLook';
 import { useState } from 'react';
 import { BRANDS } from '../../core/categories';
 import { programs } from '../../core/catalog';
@@ -176,7 +177,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
               </button>
               <div className="tile-bar">
                 <Mini card={c} />
-                <span className="tb-name"><b>{c.name}</b> <small>{c.issuer}</small></span>
+                <span className="tb-name"><b>{c.name}</b> <small>{cardMeta(c)}</small></span>
                 <span className="fee-pill">{c.annualFee ? `${usd(c.annualFee)}/yr` : 'No fee'}</span>
                 <button type="button" className="linkish tb-remove" onClick={() => onHeld(ids.filter((x) => x !== c.id))}>Remove</button>
               </div>

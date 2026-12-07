@@ -4,9 +4,10 @@ import { programs } from '../core/catalog';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { findMerchant, MERCHANTS } from '../core/merchants';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode } from '../core/types';
-import { rateText, usd } from './format';
+import { fullName, rateText, usd } from './format';
+import { cardMeta } from './views/cardLook';
 import { PointsToggle } from './pointsToggle';
-import { CardArt, Mini, OnlineOnly } from './views';
+import { Mini, OnlineOnly } from './views';
 import { StaleNotice } from './rotatingNotice';
 import { track } from './usage';
 import { CATEGORY_SLUGS } from '../seo/pages';
@@ -187,10 +188,10 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
       {best && (
         <div className={`answer${unsure ? ' unsure' : ''}`} aria-live="polite">
           <div className="answer-card">
-            <CardArt card={best.card} />
+            <Mini card={best.card} lg />
             <div>
               <p className="eyebrow">{unsure ? (saved ? 'Use for everyday spending' : 'Best everyday card') : saved ? 'Use' : 'Best card'}</p>
-              <h2>{best.card.name}</h2>
+              <h2>{fullName(best.card)}</h2>
               <p className="answer-rate">{rateText(best.card, best.rate, programs, mode)}{onlineOnly(best) && <OnlineOnly />}</p>
               {unsure && <p className="note"><b>No bonus known for “{typed}”.</b> This is the card with the best rate on anything else. Pick a kind of purchase above to see a bonus.</p>}
               <p className="note">{best.accepted === false ? `${known!.name} doesn’t take any of your cards’ networks.` : why(best, cat!, brand)}</p>
@@ -209,7 +210,7 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
                 <li key={p.card.id}>
                   <Mini card={p.card} />
                   <span>
-                    <b>{p.card.name}</b> {rateText(p.card, p.rate, programs, mode)}{onlineOnly(p) && <OnlineOnly />}
+                    <b>{p.card.name}</b> <span className="meta">{cardMeta(p.card)}</span> {rateText(p.card, p.rate, programs, mode)}{onlineOnly(p) && <OnlineOnly />}
                     <small>{p.accepted === false ? `${known!.name} doesn’t take ${NETWORK_NAMES[p.card.network!]}.` : why(p, cat!, brand)}</small>
                   </span>
                 </li>

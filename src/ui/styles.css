@@ -143,8 +143,6 @@ label.find.big input{min-height:52px;font-size:18px}
 .stale a{color:inherit;text-decoration:underline}
 .picker .mine{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .picker .pill{display:inline-flex;align-items:center;gap:8px}
-.picker .pill .mini{width:30px;height:19px;border-radius:4px}
-.picker .pill .mini::after{left:4px;top:6px;width:6px;height:5px}
 .picker .pill.on{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
 .pick-head{font-weight:600;font-size:14px;color:var(--mut);margin:16px 0 6px}
 details.issuer{border-top:1px solid var(--line);padding:2px 0}
@@ -200,8 +198,6 @@ details.issuer summary small{font-weight:400;color:var(--mut)}
 .wallet{background:var(--soft);border-radius:12px;padding:14px 16px}
 .wallet ul{list-style:none;padding:0;margin:6px 0 10px;display:grid;gap:6px}
 .wallet li{display:flex;align-items:center;gap:8px;font-size:15px}
-.wallet li .mini{width:34px;height:22px}
-.wallet li .mini::after{left:5px;top:7px;width:7px;height:5px}
 .wallet p{margin:0;font-size:14px}
 .suggest .modebar{flex-wrap:wrap;gap:8px 14px}
 
@@ -263,8 +259,6 @@ td select:hover,td select:focus-visible{border-color:var(--line);background:var(
 .guide-tile:hover{border-color:var(--primary)}
 .guide-tile b{font-size:16px}
 .guide-tile span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
-.guide-tile .mini{width:30px;height:19px;border-radius:4px}
-.guide-tile .mini::after{left:4px;top:6px;width:6px;height:5px}
 .guides .row-links{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
 .official-link{font-size:14px;color:var(--ink)}
 @media (max-width:520px){.guide-tiles{grid-template-columns:1fr 1fr}.guide-tile{padding:10px 12px}.guide-tile span{font-size:12px}}
@@ -300,8 +294,6 @@ td select:hover,td select:focus-visible{border-color:var(--line);background:var(
 .proof-also li{display:flex;align-items:center;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
 .proof-also li span:not(.mini){flex:1}
 .proof-also em{font-style:normal;font-weight:600;color:var(--mut)}
-.proof-also .mini{width:30px;height:19px;border-radius:4px}
-.proof-also .mini::after{left:4px;top:6px;width:6px;height:5px}
 /* Hero strip */
 .lb{text-align:center}
 .lb-head{max-width:720px;margin:0 auto}
@@ -592,7 +584,6 @@ label.find.big{margin:0}
 .tile.open>.tile-head+*{margin-top:4px}
 .tile>*:not(.tile-head)+*:not(.tile-head){margin-top:10px}
 .tile-head{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 14px;border:0;background:none;text-align:left;cursor:pointer;color:inherit;font:inherit}
-.tile-head .mini{width:42px;height:28px}
 .th-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .th-text b{font-size:16px}
 .th-text small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -724,3 +715,22 @@ label.find.big{margin:0}
 .quick .answer-card h2{font-size:26px}
 .quick .also li{padding:4px 0}
 }
+
+/* Card swatches: rim, monogram, network mark, motif. 48x32 by default, 72x48 on winner cards. */
+.mini{width:48px;height:32px;border-radius:6px;overflow:hidden;border:1px solid rgba(15,23,42,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.25);font-family:Inter,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){.mini,.cc{border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.4)}}
+.mini::after{display:none}
+.mini .mg{position:absolute;left:4px;bottom:2px;font-size:10.5px;line-height:1;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+.mini .nw{position:absolute;right:4px;top:3px;font-size:8px;line-height:1;font-weight:700;font-style:normal;opacity:.85;white-space:nowrap}
+.mini.lg{width:72px;height:48px;border-radius:8px}
+.mini.lg .mg{left:6px;bottom:4px;font-size:15px}
+.mini.lg .nw{right:6px;top:5px;font-size:10px}
+.mini.m-slash::before,.cc.m-slash::before{content:"";position:absolute;inset:-20% 40% -20% 30%;background:linear-gradient(90deg,rgba(255,255,255,.0),rgba(255,255,255,.22),rgba(255,255,255,0));transform:skewX(-24deg)}
+.mini.m-edge::before,.cc.m-edge::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(90deg,#DC2626 0 3px,#2563EB 3px 6px)}
+.mini.m-edge .mg{left:9px}
+.mini.m-bar::before,.cc.m-bar::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#F59E0B}
+.mini.m-bar .mg{bottom:5px}
+.mini.m-frame::before,.cc.m-frame::before{content:"";position:absolute;inset:2px;border:1px solid rgba(255,255,255,.55);border-radius:4px}
+.cc.m-edge{padding-left:24px}
+.meta{font-size:12.5px;font-weight:400;color:var(--mut);font-style:normal}
+.cheat-card .meta{display:block}

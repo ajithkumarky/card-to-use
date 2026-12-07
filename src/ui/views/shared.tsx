@@ -1,17 +1,26 @@
 import { CATEGORY_LABELS } from '../../core/categories';
 import { type Card, type CategoryId } from '../../core/types';
+import { lookOf, networkMark } from './cardLook';
 
 export const label = (c: CategoryId) => CATEGORY_LABELS[c];
 /** "2026-12-14" → "Dec 14". */
 export const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-export function Mini({ card }: { card: Card }) {
-  return <span className="mini" style={{ background: card.color }} aria-hidden="true" />;
+/** A card as a small swatch: gradient, monogram bottom-left, network mark top-right. `lg` is the 72×48 size on winner cards. */
+export function Mini({ card, lg }: { card: Card; lg?: boolean }) {
+  const look = lookOf(card);
+  return (
+    <span className={`mini${lg ? ' lg' : ''}${look.motif ? ` m-${look.motif}` : ''}`} style={{ background: look.bg, color: look.ink }} aria-hidden="true">
+      <i className="nw">{networkMark(card, !!lg)}</i>
+      <b className="mg">{look.mono}</b>
+    </span>
+  );
 }
 
 export function CardArt({ card }: { card: Card }) {
+  const look = lookOf(card);
   return (
-    <div className={`cc${card.light ? ' lt' : ''}`} style={{ background: `linear-gradient(135deg, ${card.color}, color-mix(in srgb, ${card.color} 70%, #000))` }}>
+    <div className={`cc${card.light ? ' lt' : ''}${look.motif ? ` m-${look.motif}` : ''}`} style={{ background: look.bg, color: look.ink }}>
       <div className="chip" />
       <div>
         <div className="nm">{card.name}</div>
