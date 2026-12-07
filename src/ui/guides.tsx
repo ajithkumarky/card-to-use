@@ -38,9 +38,9 @@ export function GuideTiles() {
   const stores = STORES.map((n) => MERCHANTS.find((m) => m.name === n)).filter((m): m is (typeof MERCHANTS)[number] => !!m);
   return (
     <section className="guides" aria-labelledby="guides-h">
-      <h2 id="guides-h">Best everyday card for…</h2>
+      <h2 id="guides-h">Best cards across every issuer</h2>
       <p className="note">
-        The top card out of about 100 for each kind of purchase, whether you hold it or not. These are everyday rates: they leave out rotating 5% quarterly categories, so
+        Top market picks for popular stores and categories. The top card out of about 100 for each kind of purchase, whether you hold it or not. These are everyday rates: they leave out rotating 5% quarterly categories, so
         a lookup above can show a different card when a quarterly bonus applies. Tap one for the full ranking with caps and fees.
       </p>
       <div className="guide-tiles">
