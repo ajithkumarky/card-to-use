@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
-import { advise, type Suggestion } from '../core/advisor';
+import { advise, solveMinimalistWallets, type FeeCap, type Suggestion, type WalletScope } from '../core/advisor';
 import { programs } from '../core/catalog';
 import type { Card, PointMode } from '../core/types';
 import { fullName, usd } from './format';
+import { ShareSetupButton } from './setupCard';
+import { track } from './usage';
 import { Mini } from './views';
 
 const signed = (n: number) => `${n >= 0 ? '+' : '−'}${usd(Math.abs(n))}`;
@@ -58,7 +60,27 @@ function AddRow({ s, rank }: { s: Suggestion; rank: number }) {
 export function SuggestionsView({ spend, held, library, mode }: { spend: Map<string, number>; held: Card[]; library: Card[]; mode: PointMode }) {
   const [business, setBusiness] = useState(false);
   const [order, setOrder] = useState<'ongoing' | 'firstYear'>('ongoing');
+  const [scope, setScopeState] = useState<WalletScope>(() => (held.length >= 3 ? 'held' : 'catalog'));
+  const [maxFee, setMaxFeeState] = useState<FeeCap>(null);
+  const [focusSize, setFocusSize] = useState<1 | 2 | 3 | 'all'>('all');
+
+  const setScope = (next: WalletScope) => {
+    setScopeState(next);
+    track({ event: 'solver', detail: next });
+  };
+  const setMaxFee = (next: FeeCap) => {
+    setMaxFeeState(next);
+    if (next === 0) track({ event: 'solver', detail: 'fee0' });
+    else if (next === 150) track({ event: 'solver', detail: 'fee150' });
+  };
+
   const advice = useMemo(() => advise({ spend, held, library, programs, mode, includeBusiness: business }), [spend, held, library, mode, business]);
+  const minimalist = useMemo(
+    () => solveMinimalistWallets({ spend, held, library, programs, mode, scope, maxFee, includeBusiness: business }),
+    [spend, held, library, mode, scope, maxFee, business],
+  );
+  const shownRows = focusSize === 'all' ? minimalist.rows : minimalist.rows.filter((r) => r.size === focusSize);
+  const sweetSpot = minimalist.rows.find((r) => r.size === 2) ?? minimalist.rows[0];
   const adds = [...advice.adds].sort((a, b) => b[order] - a[order]).slice(0, 5);
   const yearly = [...spend.values()].reduce((a, v) => a + v, 0);
   const worthIt = adds.filter((s) => s[order] > 0);
@@ -92,27 +114,125 @@ export function SuggestionsView({ spend, held, library, mode }: { spend: Map<str
         <p className="note">At your spending, no listed card adds more than its annual fee to the cards you hold.</p>
       )}
 
-      <h3>Best wallet for your spending</h3>
-      <p className="note">Starting from scratch, which two or three cards would earn the most after fees. Your current cards net {usd(advice.current.net)} a year.</p>
-      <div className="wallets">
-        {advice.wallets.map((w) => (
-          <div className="wallet" key={w.cards.map((c) => c.id).join()}>
-            <p className="eyebrow">{w.cards.length} cards</p>
-            <ul>
-              {w.cards.map((c) => (
-                <li key={c.id}>
-                  <Mini card={c} /> {fullName(c)}
-                  {held.some((h) => h.id === c.id) && <small> (you have it)</small>}
-                </li>
-              ))}
-            </ul>
-            <p>
-              <b>{usd(w.ongoing)} a year</b> after {usd(w.extraFees)} in fees ({signed(w.ongoing - advice.current.net)} versus now)
-              {w.firstYear > w.ongoing ? `. About ${usd(w.firstYear)} in the first year with the welcome offers you’d reach.` : '.'}
-            </p>
-          </div>
-        ))}
+      <h3>Minimalist wallet solver</h3>
+      <p className="note">
+        See how few cards you actually need to carry. Your current {held.length} card{held.length === 1 ? '' : 's'} net <b>{usd(advice.current.net)} a year</b> after{' '}
+        {usd(advice.current.fees)} in fees ({minimalist.current.blendedPct.toFixed(1)}% back).
+      </p>
+      <div className="solver-controls">
+        <div className="seg" role="group" aria-label="Card pool">
+          <button type="button" className={scope === 'held' ? 'on' : ''} onClick={() => setScope('held')} disabled={held.length === 0}>
+            From my cards
+          </button>
+          <button type="button" className={scope === 'catalog' ? 'on' : ''} onClick={() => setScope('catalog')}>
+            Whole catalog
+          </button>
+        </div>
+        <div className="seg" role="group" aria-label="Annual fee budget">
+          <button type="button" className={maxFee === 0 ? 'on' : ''} onClick={() => setMaxFee(0)}>
+            $0 fees
+          </button>
+          <button type="button" className={maxFee === 150 ? 'on' : ''} onClick={() => setMaxFee(150)}>
+            Up to $150
+          </button>
+          <button type="button" className={maxFee === null ? 'on' : ''} onClick={() => setMaxFee(null)}>
+            Any fee
+          </button>
+        </div>
+        <div className="seg" role="group" aria-label="Number of cards to carry">
+          <button type="button" className={focusSize === 'all' ? 'on' : ''} onClick={() => setFocusSize('all')}>
+            Compare 1–3
+          </button>
+          {([1, 2, 3] as const).map((n) => (
+            <button key={n} type="button" className={focusSize === n ? 'on' : ''} onClick={() => setFocusSize(n)}>
+              {n}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {sweetSpot && scope === 'held' && held.length > sweetSpot.size && (
+        <p className="solver-hero" role="status">
+          Carry <b>{sweetSpot.size} card{sweetSpot.size === 1 ? '' : 's'}</b> instead of {held.length}: capture <b>{sweetSpot.capturePct}%</b> of your best net value
+          {sweetSpot.feeSavings > 0 ? ` while cutting ${usd(sweetSpot.feeSavings)}/yr in annual fees` : ''}.
+        </p>
+      )}
+
+      {minimalist.rows.length > 0 && (
+        <div className="pareto" aria-label="Net rewards by wallet size">
+          {minimalist.rows.map((r) => (
+            <div className="pareto-row" key={`bar-${r.size}`}>
+              <span className="pareto-lbl">{r.size} card{r.size === 1 ? '' : 's'}</span>
+              <span className="pareto-track">
+                <span className="pareto-fill" style={{ width: `${Math.max(4, r.capturePct)}%` }} />
+              </span>
+              <span className="pareto-val">
+                <b>{usd(r.net)}/yr</b> <small>({r.capturePct}%)</small>
+              </span>
+            </div>
+          ))}
+          {held.length > 0 && (
+            <div className="pareto-row current">
+              <span className="pareto-lbl">Current ({held.length})</span>
+              <span className="pareto-track">
+                <span
+                  className="pareto-fill cur"
+                  style={{ width: `${Math.max(4, Math.min(100, Math.round((Math.max(0, minimalist.current.net) / minimalist.referenceNet) * 100)))}%` }}
+                />
+              </span>
+              <span className="pareto-val">
+                <b>{usd(minimalist.current.net)}/yr</b> <small>({usd(minimalist.current.fees)} fees)</small>
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {shownRows.length > 0 ? (
+        <div className="wallets">
+          {shownRows.map((w) => (
+            <div className="wallet" key={`${scope}-${maxFee ?? 'any'}-${w.size}`}>
+              <div className="wallet-head">
+                <p className="eyebrow">
+                  {w.size} card{w.size === 1 ? '' : 's'} · {w.capturePct}% of max
+                </p>
+                <ShareSetupButton
+                  cards={w.cards}
+                  mode={mode}
+                  title={`My ${w.size}-Card Setup`}
+                  blendedPct={w.blendedPct}
+                  capturePct={w.capturePct}
+                  label="Share PNG"
+                  compact
+                />
+              </div>
+              <ul>
+                {w.cards.map((c) => (
+                  <li key={c.id}>
+                    <Mini card={c} /> {fullName(c)}
+                    {scope === 'catalog' && held.some((h) => h.id === c.id) && <small> (you have it)</small>}
+                  </li>
+                ))}
+              </ul>
+              <p>
+                <b>{usd(w.net)} a year</b> after {usd(w.fees)} in fees ({signed(w.deltaVsCurrent)} vs now · {w.blendedPct.toFixed(1)}% back)
+                {scope === 'catalog' && w.firstYear > w.net ? `. About ${usd(w.firstYear)} first year with reachable bonuses.` : '.'}
+              </p>
+              {w.dropped.length > 0 && (
+                <p className="note wallet-dropped">
+                  Skip or sock-drawer: {w.dropped.map((c) => c.name).join(', ')}
+                  {w.feeSavings > 0 ? ` (saves ${usd(w.feeSavings)}/yr in fees)` : ''}.
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="note">
+          No {focusSize === 'all' ? '' : `${focusSize}-card `}combo fits under {maxFee === 0 ? '$0 in annual fees' : `${usd(maxFee ?? 0)} in fees`} in{' '}
+          {scope === 'held' ? 'your current cards — try Whole catalog or raise the fee cap.' : 'this filter.'}
+        </p>
+      )}
 
       {advice.keep.length > 0 && (
         <>
