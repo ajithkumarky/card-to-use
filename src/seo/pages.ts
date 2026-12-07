@@ -237,7 +237,7 @@ const cta = (text = 'See which of your own cards wins', store?: string) =>
  * since without the script there is nothing to switch.
  */
 /** The Points | Cash choice, in the top header of pages that re-rank (public/seo/points.js shows it and keeps it in sync). */
-const HEADER_MODE = `<div class="hdr-mode" data-pts-toggle hidden><div class="seg" role="group" aria-label="Value points as"><button type="button" data-pts="best" aria-pressed="true">Points</button><button type="button" data-pts="cash" aria-pressed="false">Cash</button></div><button type="button" class="help" aria-expanded="false" aria-label="What’s the difference?" title="${esc(POINT_HELP)}">?</button><p class="tip hdr-tip" hidden>${esc(POINT_HELP)}</p></div>`;
+const HEADER_MODE = `<div class="hdr-mode" data-pts-toggle hidden><div class="seg" role="group" aria-label="Value points as"><button type="button" data-pts="best" aria-pressed="false">Points</button><button type="button" data-pts="cash" aria-pressed="true">Cash</button></div><button type="button" class="help" aria-expanded="false" aria-label="What’s the difference?" title="${esc(POINT_HELP)}">?</button><p class="tip hdr-tip" hidden>${esc(POINT_HELP)}</p></div>`;
 const HEADER_THEME = `<button type="button" class="theme-btn" data-theme-toggle data-state="light" aria-label="Switch to dark mode" title="Switch to dark mode" hidden><svg class="ic-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="ic-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>`;
 
 /** Whether two rankings list different cards in a different order. */
@@ -257,15 +257,16 @@ function table(all: Ranked[], bizDefault = false): string {
   return `<p class="scope-label" data-scope>All cards (overall)</p><div class="tbar">${filters}</div><div class="scroll"><table data-top="${TOP}">
 <thead><tr><th>Card</th><th>Earns</th><th>Per $100</th></tr></thead>
 <tbody>
-${rows
+${[...rows]
+  .sort((a, b) => a.cashRank - b.cashRank)
   .map(
-    (p, i) => `<tr data-best="${i}" data-cash="${p.cashRank}" data-id="${esc(p.card.id)}" data-biz="${isBusinessCard(p.card) ? 1 : 0}" data-fee="${p.card.annualFee ? 1 : 0}"${i < TOP ? '' : ' hidden'}><td><span class="n">${i + 1}.</span> <a href="/cards/${p.card.id}">${esc(cardName(p.card))}</a><span class="tag yours" hidden>Yours</span>${isBusinessCard(p.card) ? '<span class="tag">Business</span>' : ''}<small>${[fee(p.card), p.why].filter(Boolean).map(esc).join(' · ')}</small></td><td>${rateText(p)}</td><td data-vb="$${p.cents.toFixed(2)}" data-vc="$${p.cashCents.toFixed(2)}"><span class="v">$${p.cents.toFixed(2)}</span>${pts(p) && Math.abs(p.cashCents - p.cents) > 0.005 ? `<small class="c">$${p.cashCents.toFixed(2)} as cash</small>` : ''}</td></tr>`,
+    (p, j) => `<tr data-best="${all.indexOf(p)}" data-cash="${p.cashRank}" data-id="${esc(p.card.id)}" data-biz="${isBusinessCard(p.card) ? 1 : 0}" data-fee="${p.card.annualFee ? 1 : 0}"${j < TOP ? '' : ' hidden'}><td><span class="n">${j + 1}.</span> <a href="/cards/${p.card.id}">${esc(cardName(p.card))}</a><span class="tag yours" hidden>Yours</span>${isBusinessCard(p.card) ? '<span class="tag">Business</span>' : ''}<small>${[fee(p.card), p.why].filter(Boolean).map(esc).join(' · ')}</small></td><td>${rateText(p)}</td><td data-vb="$${p.cents.toFixed(2)}" data-vc="$${p.cashCents.toFixed(2)}"><span class="v">$${p.cashCents.toFixed(2)}</span>${pts(p) && Math.abs(p.cashCents - p.cents) > 0.005 ? `<small class="c" hidden>$${p.cashCents.toFixed(2)} as cash</small>` : ''}</td></tr>`,
   )
   .join('\n')}
 </tbody></table></div>
 <p class="note nomatch" hidden>No cards match these filters.</p>
-<p class="note" data-pm="best both">“Per $100” counts points at a typical transfer-partner value (about 1.25–1.8¢ per point on the big bank programs); the smaller figure is what they’re worth as cash. Welcome offers and credits aren’t included.</p>
-<p class="note" data-pm="cash" hidden>“Per $100” counts points at what they’re worth as cash (a statement credit or cash out: about 1¢ a point on most programs, less on Amex, Bilt and hotel points). Welcome offers and credits aren’t included.</p>`;
+<p class="note" data-pm="best both" hidden>“Per $100” counts points at a typical transfer-partner value (about 1.25–1.8¢ per point on the big bank programs); the smaller figure is what they’re worth as cash. Welcome offers and credits aren’t included.</p>
+<p class="note" data-pm="cash">“Per $100” counts points at what they’re worth as cash (a statement credit or cash out: about 1¢ a point on most programs, less on Amex, Bilt and hotel points). Welcome offers and credits aren’t included.</p>`;
 }
 
 /** Programs that call their currency miles. */
@@ -297,7 +298,7 @@ function summary(rows: Ranked[], what: string, attrs = ''): string {
 function summaries(rows: Ranked[], what: string): string {
   const cash = asCash(rows);
   if (!differs(rows.slice(0, TOP), cash.slice(0, TOP)) && !rows.some((p) => p.card.program !== 'cash' && Math.abs(p.cashCents - p.cents) > 0.005)) return summary(rows, what);
-  return `${summary(rows, what, ' data-pm="best both"')}\n${summary(cash, what, ' data-pm="cash" hidden').replace('per $100 spent', 'per $100 spent when points are cashed out')}`;
+  return `${summary(cash, what, ' data-pm="cash"').replace('per $100 spent', 'per $100 spent when points are cashed out')}\n${summary(rows, what, ' data-pm="best both" hidden')}`;
 }
 
 // ---- Guide layout: channel tabs, "your best card", quick picks ----
@@ -342,7 +343,7 @@ function picks(rows: Ranked[], attrs: string): string {
 function quickPicks(all: Ranked[]): string {
   const cash = asCash(all);
   if (!differs(all.slice(0, TOP), cash.slice(0, TOP)) && !all.some((p) => p.card.program !== 'cash' && Math.abs(p.cashCents - p.cents) > 0.005)) return picks(all, '');
-  return `${picks(all, ' data-pm="best both"')}${picks(cash, ' data-pm="cash" hidden')}`;
+  return `${picks(cash, ' data-pm="cash"')}${picks(all, ' data-pm="best both" hidden')}`;
 }
 
 /** The ranking as data for public/seo/mine.js, plus the cards this merchant refuses, so it can say why a card of yours is missing. */
@@ -466,18 +467,18 @@ function cardPage(card: Card): Page {
   const topDiffers = best.join() !== bestCash.join() && !isCash;
   const name = cardName(card);
   // Details that are unique to this card, so each page says something the others don't.
-  const bestRow = CATEGORY_IDS.map((cat) => ({ cat, p: rankCategory(cat).find((r) => r.card.id === card.id) })).filter((x): x is { cat: CategoryId; p: Ranked } => !!x.p).sort((a, b) => b.p.cents - a.p.cents)[0];
+  const bestRow = CATEGORY_IDS.map((cat) => ({ cat, p: rankCategory(cat).find((r) => r.card.id === card.id) })).filter((x): x is { cat: CategoryId; p: Ranked } => !!x.p).sort((a, b) => b.p.cashCents - a.p.cashCents)[0];
   const flatCents = 2;
   const feeText = (() => {
     if (!card.annualFee) return `The ${esc(name)} has no annual fee, so there is no minimum spend to make it worth keeping.`;
-    const gain = bestRow ? bestRow.p.cents - flatCents : 0;
+    const gain = bestRow ? bestRow.p.cashCents - flatCents : 0;
     if (isFlat(card) && bestRow && gain > 0) {
       const needFlat = Math.ceil((card.annualFee / (gain / 100)) / 100) * 100;
-      return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat 2% card, you would need to spend about ${money(needFlat)} a year on everyday purchases (${rateText({ card, rate: card.base } as PurchasePick)}, worth about ${bestRow.p.cents.toFixed(1)}¢ per dollar) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
+      return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat 2% card, you would need to spend about ${money(needFlat)} a year on everyday purchases (${rateText({ card, rate: card.base } as PurchasePick)}, worth about ${bestRow.p.cashCents.toFixed(1)}¢ per dollar as cash) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
     }
     if (!bestRow || gain <= 0) return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. At its rewards rates it does not beat a flat 2% card on rewards alone, so its value comes from perks and credits rather than everyday earning.`;
     const need = Math.ceil((card.annualFee / (gain / 100)) / 100) * 100;
-    return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat 2% card, you would need to spend about ${money(need)} a year on ${esc(CATEGORY_PHRASE[bestRow.cat])} (its best category, worth about ${bestRow.p.cents.toFixed(1)}¢ per dollar) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
+    return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat 2% card, you would need to spend about ${money(need)} a year on ${esc(CATEGORY_PHRASE[bestRow.cat])} (its best category, worth about ${bestRow.p.cashCents.toFixed(1)}¢ per dollar as cash) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
   })();
   const sameIssuer = libraryCards.filter((c) => c.issuer === card.issuer && c.id !== card.id).slice(0, 6);
   const feeSection = `<h2>Is the annual fee worth it?</h2>\n<p>${feeText}</p>`;
@@ -500,7 +501,7 @@ ${card.notes ? `<p class="callout">${esc(card.notes)}</p>` : ''}
 ${feeSection}
 ${officialSite(card) ? `<p class="official"><a href="${officialSite(card)}" rel="noopener nofollow" target="_blank">Check current rates, fees and offers on ${esc(card.issuer)}’s site ↗</a><br><small>TapRight isn’t affiliated with ${esc(card.issuer)} and earns nothing from this link.</small></p>` : ''}
 ${card.bonus ? `<p>Welcome offer seen ${monthYear(card.bonus.asOf)}: ${card.bonus.unit === 'match' ? 'cash back matched at the end of the first year' : card.bonus.unit === 'dollars' ? `${money(card.bonus.amount)}` : `${card.bonus.amount.toLocaleString('en-US')} bonus ${MILES.has(card.program) ? 'miles' : 'points'}`}${card.bonus.spend ? ` after ${money(card.bonus.spend)} in purchases in ${card.bonus.months} months` : ''}. Offers change often; check the issuer.</p>` : ''}
-${topDiffers ? `${topSection(best, ' data-pm="best both"')}${topSection(bestCash, ' data-pm="cash" hidden')}${bestCash.length ? '' : '<p class="note" data-pm="cash" hidden>Valued as cash, this card isn’t a top-3 pick in any category.</p>'}` : topSection(best, '')}
+${topDiffers ? `${topSection(bestCash, ' data-pm="cash"')}${topSection(best, ' data-pm="best both" hidden')}${bestCash.length ? '' : '<p class="note" data-pm="cash">Valued as cash, this card isn’t a top-3 pick in any category.</p>'}` : topSection(best, '')}
 ${compareSection}
 ${alsoSection}
 ${cta('See if it fits your spending')}`,
@@ -568,9 +569,9 @@ function comparePage(pair: [string, string], a: Card, b: Card): Page {
   const rowFor = (card: Card, cat: CategoryId) => rankCategory(cat).find((r) => r.card.id === card.id);
   const fee = (c: Card) => (c.annualFee ? money(c.annualFee) : 'None');
   const cats = CATEGORY_IDS.map((cat) => ({ cat, ra: rowFor(a, cat), rb: rowFor(b, cat) })).filter((x) => x.ra && x.rb);
-  const cell = (r?: Ranked) => (r ? `${rateText(r)} <small>$${r.cents.toFixed(2)} per $100</small>` : '');
-  const winsA = cats.filter((x) => x.ra!.cents > x.rb!.cents + 0.005).map((x) => x.cat);
-  const winsB = cats.filter((x) => x.rb!.cents > x.ra!.cents + 0.005).map((x) => x.cat);
+  const cell = (r?: Ranked) => (r ? `${rateText(r)} <small>$${r.cashCents.toFixed(2)} per $100</small>` : '');
+  const winsA = cats.filter((x) => x.ra!.cashCents > x.rb!.cashCents + 0.005).map((x) => x.cat);
+  const winsB = cats.filter((x) => x.rb!.cashCents > x.ra!.cashCents + 0.005).map((x) => x.cat);
   const list = (cs: CategoryId[]) => (cs.length ? cs.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_PHRASE[c])}</a>`).join(', ') : 'no category');
   const feeLine = (c: Card, n: string) => `The ${esc(n)} has ${c.annualFee ? `a ${money(c.annualFee)} annual fee` : 'no annual fee'}`;
   return {
@@ -587,7 +588,7 @@ function comparePage(pair: [string, string], a: Card, b: Card): Page {
 <tr><td>APR</td><td>${esc(a.apr)}</td><td>${esc(b.apr)}</td></tr>
 ${cats.map((x) => `<tr><td><a href="/best/${CATEGORY_SLUGS[x.cat]}">${esc(CATEGORY_LABELS[x.cat])}</a></td><td>${cell(x.ra)}</td><td>${cell(x.rb)}</td></tr>`).join('\n')}
 </tbody></table></div>
-<p class="note">Per $100 counts points at a typical transfer-partner value (about 1.25–1.8¢ per point on the big bank programs); welcome offers and credits are not included. Rates checked ${CHECKED}.</p>
+<p class="note">Per $100 counts points at what they’re worth as cash (about 1¢ a point on most programs, less on Amex, Bilt and hotel points); transferring to airline or hotel partners can be worth more. Welcome offers and credits are not included. Rates checked ${CHECKED}.</p>
 <p>Read each card in full: <a href="/cards/${a.id}">${esc(na)}</a> and <a href="/cards/${b.id}">${esc(nb)}</a>.</p>
 ${cta('See which one fits your spending')}`,
   };

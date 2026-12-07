@@ -78,7 +78,7 @@ export function App() {
   const [overrides, setOverrides] = useState<Record<string, CategoryId>>(SAVED?.overrides ?? {});
   const [removed, setRemoved] = useState<string[]>(SAVED?.removed ?? []);
   const [cardLabels, setCardLabels] = useState<Record<string, string>>({});
-  const [mode, setModeState] = useState<PointMode>(recallPoints() ?? SAVED?.mode ?? 'best');
+  const [mode, setModeState] = useState<PointMode>(recallPoints() ?? SAVED?.mode ?? 'cash');
   const setMode = (m: PointMode) => {
     setModeState(m);
     rememberPoints(m);
@@ -212,7 +212,7 @@ export function App() {
     setOverrides({});
     setRemoved([]);
     setCardLabels({});
-    setModeState('best');
+    setModeState('cash');
     setTheme(null);
     applyTheme(null);
     forgetLabs();

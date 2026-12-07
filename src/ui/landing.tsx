@@ -316,7 +316,7 @@ export function Landing(props: LandingProps) {
               {props.todo}
               <CheatGlance
                 held={props.held.filter((c) => !props.paused?.includes(c.id))}
-                mode={props.mode ?? 'best'}
+                mode={props.mode ?? 'cash'}
                 overrides={props.overrides ?? {}}
                 onCategory={props.onCategory}
                 onExample={props.onExample}
