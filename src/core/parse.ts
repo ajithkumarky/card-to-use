@@ -96,11 +96,52 @@ function rawAmount(row: Cell[], cols: ColumnMap): number {
   return cols.amount >= 0 ? parseAmount(row[cols.amount]) : 0;
 }
 
+/** True when no top row has header-like words but the first row starts like data (Wells Fargo exports have no header row). */
+function isHeaderless(table: Table): boolean {
+  const first = table[0] ?? [];
+  if (table.slice(0, 15).some((r) => r.some((c) => HEADER_WORDS.test(text(c)) && !looksLikeDate(c) && !/^[\d.,$()\s-]+$/.test(text(c))))) return false;
+  return first.some(looksLikeDate);
+}
+
+/** For a file with no header row: the amount is the column of numbers, the description the longest text column. */
+function guessByContent(rows: Table, columns: ColumnMap): void {
+  const width = Math.max(0, ...rows.slice(0, 20).map((r) => r.length));
+  const sample = rows.slice(0, 20);
+  const stat = (i: number) => {
+    const cells = sample.map((r) => text(r[i])).filter(Boolean);
+    const numeric = cells.filter((c) => /^\(?-?[$\d.,\s]+\)?$/.test(c) && /\d/.test(c)).length;
+    const avgLen = cells.reduce((n, c) => n + c.length, 0) / (cells.length || 1);
+    return { cells: cells.length, numeric, avgLen };
+  };
+  for (let i = 0; i < width; i++) {
+    if (i === columns.date) continue;
+    const st = stat(i);
+    if (columns.amount < 0 && st.cells && st.numeric >= st.cells * 0.8 && st.avgLen < 14) columns.amount = i;
+  }
+  let best = -1;
+  let bestLen = 0;
+  for (let i = 0; i < width; i++) {
+    if (i === columns.date || i === columns.amount) continue;
+    const st = stat(i);
+    if (st.cells && st.numeric < st.cells * 0.5 && st.avgLen > bestLen && st.avgLen > 3) {
+      best = i;
+      bestLen = st.avgLen;
+    }
+  }
+  if (columns.description < 0) columns.description = best;
+}
+
 export function readTable(table: Table): ParsedFile {
-  const h = findHeaderRow(table);
-  const headers = (table[h] ?? []).map(text);
+  const headerless = isHeaderless(table);
+  const h = headerless ? -1 : findHeaderRow(table);
+  const width = Math.max(0, ...table.slice(0, 20).map((r) => r.length));
+  const headers = headerless ? Array.from({ length: width }, (_, i) => `Column ${i + 1}`) : (table[h] ?? []).map(text);
   const rows = table.slice(h + 1).filter((r) => r.some((c) => text(c) !== ''));
   const columns = guessColumns(headers);
+  if (headerless) {
+    columns.date = dateColumnByContent(rows, columns);
+    guessByContent(rows, columns);
+  }
   // Headers like "Posted On" or "When" don't say "date": find the column whose cells read as dates instead.
   if (columns.date < 0) columns.date = dateColumnByContent(rows, columns);
   const usesSeparateColumns = columns.debit >= 0 || columns.credit >= 0;
@@ -109,7 +150,7 @@ export function readTable(table: Table): ParsedFile {
   if (!usesSeparateColumns && columns.amount >= 0) {
     const mostlyNegative = (rs: Table) => {
       const values = rs
-        .filter((r) => !PAYMENT_PATTERN.test(text(r[columns.description])))
+        .filter((r) => !PAYMENT_PATTERN.test(text(r[columns.description])) && !NOT_PURCHASE_PATTERN.test(text(r[columns.description])))
         .map((r) => parseAmount(r[columns.amount]))
         .filter(Boolean);
       return values.filter((v) => v < 0).length > values.length / 2;
