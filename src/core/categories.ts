@@ -72,14 +72,16 @@ const MERCHANT_RULES: [RegExp, CategoryId][] = [
   [/uber\W*eats|doordash|grubhub|seamless|postmates/, 'dining'],
   [/amazon|amzn/, 'amazon'],
   [/costco|sam'?s\s*club|bj'?s\s*wholesale/, 'wholesale'],
-  [/netflix|spotify|hulu|disney\s*\+|disneyplus|hbo|max\.com|youtube\s*(premium|tv)|apple\s*music|peacock|paramount|sirius/, 'streaming'],
+  [/netflix|prime video|spotify|hulu|disney\s*\+|disneyplus|hbo|max\.com|youtube\s*(premium|tv)|apple\s*music|peacock|paramount|sirius/, 'streaming'],
   [/\buber\b|lyft|\bmta\b|metro|transit|bart\b|clipper|parking|toll|e-?zpass|fastrak/, 'transit'],
   [/airline|airways|delta air|united air|american air|southwest air|jetblue|alaska air|spirit air|frontier/, 'airfare'],
   [/marriott|hilton|hyatt|\bihg\b|holiday inn|westin|sheraton|airbnb|vrbo|hotel|motel|resort/, 'hotels'],
   [/expedia|booking\.com|priceline|hertz|avis|enterprise rent|national car|amtrak|cruise/, 'travel'],
   [/whole\s*foods|wholefds|trader joe|safeway|kroger|publix|aldi|wegmans|h-e-b|\bheb\b|grocery|sprouts|albertsons|food lion|giant eagle|harris teeter|meijer|instacart/, 'groceries'],
   [/shell|chevron|exxon|mobil|valero|arco|sunoco|speedway|wawa|citgo|marathon petro|fuel|supercharg|chargepoint|electrify america|\bbp\b|quiktrip|racetrac|circle k/, 'gas'],
-  [/restaurant|cafe|coffee|starbucks|dunkin|mcdonald|chipotle|pizza|taco|sushi|burger|bistro|diner|bakery|panera|sweetgreen|chick-fil|wendy|subway|kitchen|grill/, 'dining'],
+  [/brewery|brewing|taphouse|tap house|tavern|\bpub\b|brass tap|sweets\b/, 'dining'],
+  [/\b(food )?(mart|market)\b|sendik|supermarket/, 'groceries'],
+  [/restaurant|(?<!school)cafe|coffee|starbucks|dunkin|mcdonald|chipotle|pizza|taco|sushi|burger|bistro|diner|bakery|panera|sweetgreen|chick-fil|wendy|subway|kitchen|grill/, 'dining'],
   [/ticketmaster|\bamc\b|regal|cinema|theat(er|re)|stubhub|live nation|bowling|museum/, 'entertainment'],
   [/cvs|walgreens|rite aid|pharmacy/, 'drugstore'],
   [/comcast|xfinity|verizon|at&t|t-mobile|spectrum|pg&e|con ?ed|electric|utilit|water dept|internet/, 'utilities'],
@@ -108,7 +110,7 @@ export const PAYMENT_PATTERN = /payment|autopay|thank you|pymt|\bpmt\b|balance t
 
 /** Rows that move money but aren't purchases and earn no rewards: transfers, pay, interest and card fees. */
 export const NOT_PURCHASE_PATTERN =
-  /\btransfer\b|\bxfer\b|zelle|direct dep|payroll|interest charge|interest paid|late fee|annual (membership )?fee|cash advance|atm withdrawal|foreign transaction fee/i;
+  /\btransfer\b|\bxfer\b|rewards? redeemed|zelle|direct dep|payroll|interest charge|interest paid|late fee|annual (membership )?fee|cash advance|atm withdrawal|foreign transaction fee/i;
 
 /** Bank or budgeting-app categories that aren't card purchases. */
 export const NOT_PURCHASE_CATEGORY = /^(payments?|transfers?|credit card payment|income|paycheck|salary|investments?|interest|fees?\b|fees & adjustments|loan)/i;

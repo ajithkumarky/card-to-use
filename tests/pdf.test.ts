@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { categorize } from '../src/core/categories';
 import { detectCardFromPdf, detectStatementPeriod, extractPdfLines, parsePdfLines, parsePdfPages } from '../src/core/pdf';
 import { readTable, toTransactions } from '../src/core/parse';
 
@@ -123,5 +124,35 @@ describe('PDF statement parsing', () => {
       ['STARBUCKS', 5.4],
       ['TARGET', 42.1],
     ]);
+  });
+
+  it('parses a Post/Trans/Ref # layout: uses the trans date, drops the ref number and reward redemptions', () => {
+    const lines = [
+      'December 2026 Statement 11/06/2026 - 12/05/2026 Page 2 of 4',
+      'Transactions',
+      'Payments and Other Credits',
+      'Post Trans Ref # Transaction Description Amount',
+      '11/20 REWARDS REDEEMED FOR STATEMENT CREDIT $10.00CR',
+      '12/02 0000 INTERNET PAYMENT THANK YOU $500.00CR',
+      'Purchases and Other Debits',
+      'Post Trans Ref # Transaction Description Amount',
+      '11/09 11/08 8515 AMAZON MKTPL*ABC123 Amzn.com/bill WA $20.69',
+      '11/10 11/09 4343 SMITHS MARKET #12 SPRINGFIELD WI $31.88',
+      '11/12 11/10 6089 TST* THE CORNER TAP SPRINGFIELD WI $130.00',
+      '11/12 11/11 3351 SPRINGFIELD SWEETS SPRINGFIELD WI $23.09',
+      '11/13 11/12 3773 1116 GREAT CLIPS AT OA SPRINGFIELD WI $27.00',
+    ];
+    const parsed = parsePdfLines(lines);
+    expect(parsed.rowCount).toBe(5);
+    const tx = toTransactions(readTable(parsed.table));
+    expect(tx.map((t) => t.description)).toEqual([
+      'AMAZON MKTPL*ABC123 Amzn.com/bill WA',
+      'SMITHS MARKET #12 SPRINGFIELD WI',
+      'TST* THE CORNER TAP SPRINGFIELD WI',
+      'SPRINGFIELD SWEETS SPRINGFIELD WI',
+      '1116 GREAT CLIPS AT OA SPRINGFIELD WI',
+    ]);
+    expect(parsed.table[1][0]).toBe('2026-11-08');
+    expect(tx.map((t) => categorize(t.description, ''))).toEqual(['amazon', 'groceries', 'dining', 'dining', 'other']);
   });
 });
