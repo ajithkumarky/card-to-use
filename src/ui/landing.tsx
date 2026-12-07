@@ -198,13 +198,22 @@ function CheatGlance({ held, mode, overrides, onCategory }: { held: Card[]; mode
           {rows.map((r) => (
             <li key={r.label}>
               <button type="button" className="cheat-btn" onClick={() => r.cat && onCategory?.(r.cat)} aria-label={`${r.label}: ${r.pick.card.name}. Show the ranking`}>
-                <Mini card={r.pick.card} />
-                <span className="cheat-name" title={r.folds?.length ? `Also: ${r.folds.join(', ')}` : undefined}>{r.label}{r.folds && <small>All other purchases</small>}</span>
-                <span className="cheat-card"><b>{r.pick.card.name}</b> <em className="meta">{cardMeta(r.pick.card)}</em> <small>{pct(r.pick.cents)} {r.pick.card.program === 'cash' || mode === 'cash' ? 'cash' : 'pts'}</small></span>
+                <span className="cheat-top">
+                  <span className="cheat-name" title={r.folds?.length ? `Also: ${r.folds.join(', ')}` : undefined}>{r.label}</span>
+                  <small className="cheat-pct">{pct(r.pick.cents)} {r.pick.card.program === 'cash' || mode === 'cash' ? 'cash' : 'pts'}</small>
+                </span>
+                <span className="cheat-who">
+                  <Mini card={r.pick.card} />
+                  <span className="cheat-card"><b>{r.pick.card.name}</b><em className="meta">{cardMeta(r.pick.card)}</em></span>
+                </span>
               </button>
             </li>
           ))}
         </ul>
+        {(() => {
+          const f = rows.find((r) => r.folds?.length)?.folds ?? [];
+          return f.length ? <p className="note fold-note">Everything else also covers: {f.slice(0, 5).join(', ')}{f.length > 5 ? ` +${f.length - 5} more` : ''}</p> : null;
+        })()}
         {rows.length > 8 && (
           <button type="button" className="linkish cheat-more" aria-expanded={all} onClick={() => setAll(!all)}>
             {all ? 'Fewer categories ▴' : `All ${rows.length} categories ▾`}

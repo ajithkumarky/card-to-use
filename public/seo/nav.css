@@ -20,3 +20,6 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 .topnav .navtabs{position:fixed;left:0;right:0;bottom:0;z-index:50;width:auto;overflow:visible;flex-wrap:nowrap;justify-content:space-around;gap:0;background:var(--nav);border-top:1px solid color-mix(in srgb,var(--nav-ink) 18%,transparent);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px -10px rgba(0,0,0,.4)}
 .topnav .navtabs a{flex:1;justify-content:center;min-height:48px;padding:0 4px;font-size:14px;border-radius:12px}
 }
+
+/* The header stays put while the page scrolls; sticky side panels sit just below it. */
+.topnav{position:sticky;top:0;z-index:40}
