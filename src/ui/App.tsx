@@ -42,7 +42,7 @@ type Page = 'home' | 'plan' | 'cards' | 'privacy';
 type Tab = 'plan' | 'suggest' | 'wallet' | 'verdict' | 'merchants' | 'columns';
 const TABS: [Tab, string][] = [
   ['plan', 'Which card where'],
-  ['suggest', 'Cards to consider'],
+  ['suggest', 'Wallet solver'],
   ['wallet', 'Card values'],
   ['verdict', 'Keep or cancel'],
   ['merchants', 'Merchants'],
@@ -149,6 +149,8 @@ export function App() {
       }
       const q = new URLSearchParams(window.location.hash.split('?')[1] ?? '');
       if (q.get('focus') === '1') setFocusSearch(true);
+      const t = q.get('tab');
+      if (t && TABS.some(([id]) => id === t)) setTabState(t as Tab);
       setPage(pageFor(window.location.hash));
     };
     const onOnline = () => setOnline(true);
@@ -162,7 +164,10 @@ export function App() {
       window.removeEventListener('offline', onOffline);
     };
   }, []);
-  const [tab, setTabState] = useState<Tab>('plan');
+  const [tab, setTabState] = useState<Tab>(() => {
+    const t = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tab');
+    return t && TABS.some(([id]) => id === t) ? (t as Tab) : 'plan';
+  });
   const setTab = (t: Tab) => {
     setTabState(t);
     track({ event: 'tab', detail: t });
@@ -303,7 +308,11 @@ export function App() {
     if (page === 'home') window.location.hash = '#plan';
   }
 
-  // A card made inside a picker is only added to the catalog; the picker keeps it ticked and saves it with the rest.
+  function openWalletSolver() {
+    if (!loaded) loadSample();
+    setTab('suggest');
+    window.location.hash = '#plan?tab=suggest';
+  }
   const addCustom = (c: Card) => {
     track({ event: 'custom_card' });
     setCustom((x) => [...x, c]);
@@ -500,12 +509,16 @@ export function App() {
               <>
                 <ThisQuarter held={heldCards} feed={feed} />
                 {wallet}
+                <div className="wallet-tools">
+                  <button type="button" className="btn ghost" onClick={openWalletSolver}>
+                    {loaded ? 'Open minimalist wallet solver →' : 'Simplify to 1–3 cards (Wallet solver) →'}
+                  </button>
+                  <ShareSetupButton cards={heldCards} mode={mode} label="Share setup PNG" />
+                </div>
                 <ValuesDrawer held={heldCards} values={values} onChange={setValue} />
                 <TransferPanel held={held} mode={mode} rotating={rotating} choices={choices} custom={custom} subTargets={subTargets} household={household} />
                 <p className="note cards-foot-note">
                   <button className="linkish" onClick={() => setChangingCards(true)}>Pick my cards from the full list</button>
-                  {' · '}
-                  <ShareSetupButton cards={heldCards} mode={mode} label="Share setup PNG" compact />
                   {remembered && ' · '}
                   {remembered && <button className="linkish" onClick={forgetMe}>Forget me</button>}
                 </p>

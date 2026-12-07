@@ -92,32 +92,12 @@ export function SuggestionsView({ spend, held, library, mode, household }: { spe
 
   return (
     <section className="suggest">
-      <h2>Cards to consider</h2>
+      <h2>Minimalist wallet solver</h2>
       <p className="sub">
-        Worked out in your browser from about {usd(yearly)} a year of spending and the {library.length} cards in the catalog. “A year” is what a card is worth
-        every year: the extra rewards over your current cards, less its annual fee. The first year adds a welcome offer when your usual spending reaches its
-        minimum in time.
+        Worked out in your browser from about {usd(yearly)} a year of spending across {library.length} cards. See how few cards you actually need to carry — your current{' '}
+        {held.length} card{held.length === 1 ? '' : 's'} net <b>{usd(advice.current.net)} a year</b> after {usd(advice.current.fees)} in fees (
+        {minimalist.current.blendedPct.toFixed(1)}% back).
       </p>
-      <div className="modebar">
-        <label htmlFor="sug-order">Rank by</label>
-        <select id="sug-order" value={order} onChange={(e) => setOrder(e.target.value as 'ongoing' | 'firstYear')}>
-          <option value="ongoing">Value every year</option>
-          <option value="firstYear">First-year value, with welcome offers</option>
-        </select>
-        <label className="ck">
-          <input type="checkbox" checked={business} onChange={(e) => setBusiness(e.target.checked)} />
-          Include business cards
-        </label>
-      </div>
-
-      <h3>Best card to add</h3>
-      {worthIt.length ? (
-        <ol className="suglist">
-          {adds.map((s, i) => <AddRow key={s.cards[0].id} s={s} rank={i + 1} />)}
-        </ol>
-      ) : (
-        <p className="note">At your spending, no listed card adds more than its annual fee to the cards you hold.</p>
-      )}
 
       {overlaps.length > 0 && (
         <div className="hh-overlaps" role="region" aria-label="Household annual-fee overlaps">
@@ -132,11 +112,6 @@ export function SuggestionsView({ spend, held, library, mode, household }: { spe
         </div>
       )}
 
-      <h3>Minimalist wallet solver</h3>
-      <p className="note">
-        See how few cards you actually need to carry. Your current {held.length} card{held.length === 1 ? '' : 's'} net <b>{usd(advice.current.net)} a year</b> after{' '}
-        {usd(advice.current.fees)} in fees ({minimalist.current.blendedPct.toFixed(1)}% back).
-      </p>
       <div className="solver-controls">
         <div className="seg" role="group" aria-label="Card pool">
           <button type="button" className={scope === 'held' ? 'on' : ''} onClick={() => setScope('held')} disabled={held.length === 0}>
@@ -250,6 +225,26 @@ export function SuggestionsView({ spend, held, library, mode, household }: { spe
           No {focusSize === 'all' ? '' : `${focusSize}-card `}combo fits under {maxFee === 0 ? '$0 in annual fees' : `${usd(maxFee ?? 0)} in fees`} in{' '}
           {scope === 'held' ? 'your current cards — try Whole catalog or raise the fee cap.' : 'this filter.'}
         </p>
+      )}
+
+      <h3>Best card to add</h3>
+      <div className="modebar">
+        <label htmlFor="sug-order">Rank by</label>
+        <select id="sug-order" value={order} onChange={(e) => setOrder(e.target.value as 'ongoing' | 'firstYear')}>
+          <option value="ongoing">Value every year</option>
+          <option value="firstYear">First-year value, with welcome offers</option>
+        </select>
+        <label className="ck">
+          <input type="checkbox" checked={business} onChange={(e) => setBusiness(e.target.checked)} />
+          Include business cards
+        </label>
+      </div>
+      {worthIt.length ? (
+        <ol className="suglist">
+          {adds.map((s, i) => <AddRow key={s.cards[0].id} s={s} rank={i + 1} />)}
+        </ol>
+      ) : (
+        <p className="note">At your spending, no listed card adds more than its annual fee to the cards you hold.</p>
       )}
 
       {advice.keep.length > 0 && (
