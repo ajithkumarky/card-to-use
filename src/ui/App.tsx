@@ -288,6 +288,7 @@ export function App() {
       onRotating={(id, cats) => setRotating((r) => ({ ...r, [tickKey(id)]: cats }))}
       choices={choices}
       onChoice={(id, picks) => setChoices((c) => ({ ...c, [id]: picks }))}
+      title={`My cards (${heldCards.length})`}
     />
   );
 
@@ -353,7 +354,7 @@ export function App() {
         {topnav}
         <main className="band">
           <div className="wrap">
-            <h1>My cards{heldCards.length && !changingCards ? ` (${heldCards.length})` : ''}</h1>
+            {!(heldCards.length && !changingCards) && <h1>My cards</h1>}
             {heldCards.length && !changingCards ? (
               <>
                 <ThisQuarter held={heldCards} />
@@ -430,7 +431,36 @@ export function App() {
       <header className="band top">
         <div className="wrap grid">
           <div>
-            {source === 'sample' && <span className={`badge${showNumbers ? ' hide-phone' : ''}`}>Sample data, not yours</span>}
+            {source === 'sample' && <span className={`badge${showNumbers ? ' hide-phone hide-wide' : ''}`}>Sample data, not yours</span>}
+            {showNumbers && (
+              <div className="wide-only dash">
+                <div className="dash-top">
+                  <div className="dash-title">
+                    <h1>{gain >= 1 ? `+${usd(gain)}/yr potential` : 'Your plan'}</h1>
+                    <span className="dash-meta">
+                      {source === 'sample' ? 'Sample' : 'Your file'} · {transactions.length} purchases over {months === 1 ? '1 mo' : `${months} mo`}{fewPurchases ? ' · rough estimate' : ''}
+                    </span>
+                  </div>
+                  <div className="dash-actions">
+                    <button className="linkish" onClick={() => input.current?.click()}>{source === 'file' ? 'Add more files' : 'Use your own file'}</button>
+                    {source === 'sample' && <button className="linkish" onClick={loadSample}>Reload sample</button>}
+                    <PointsToggle mode={mode} onMode={setMode} />
+                  </div>
+                </div>
+                <dl className="kpis">
+                  <div><dt>Annual spend</dt><dd>{usd(plan.yearlySpend)}</dd></div>
+                  <div><dt>Rewards now</dt><dd>{usd(plan.baseline)}<small> ({pct(plan.baseline)})</small></dd></div>
+                  <div className="best"><dt>Best card each time</dt><dd>{usd(plan.total)}<small> ({pct(plan.total)}{gain >= 1 ? ` · +${usd(gain)}` : ''})</small></dd></div>
+                  <div><dt>Net after fees</dt><dd>{usd(plan.total - plan.fees)}<small> (after {usd(plan.fees)} fees · {usd(otherPlan.total)} {otherMode === 'cash' ? 'as cash' : 'at best value'})</small></dd></div>
+                </dl>
+                {unmatched > 0 && (
+                  <p className="stmt-warn" role="status">
+                    ⚠ {unmatched}% of purchases couldn’t be matched (counted at 1%) · <button className="linkish" onClick={() => setTab('columns')}>Map them on File columns →</button>
+                  </p>
+                )}
+                <p className="dash-priv">Your file stays on your device and is never saved.</p>
+              </div>
+            )}
             {showNumbers && (
               <div className="phone-only stmt">
                 <p className="stmt-top">
@@ -452,11 +482,11 @@ export function App() {
                 )}
               </div>
             )}
-            <h1 className={showNumbers ? 'hide-phone' : undefined}>{headline}</h1>
+            <h1 className={showNumbers ? 'hide-phone hide-wide' : undefined}>{headline}</h1>
             {showNumbers && (
               <>
                 <RatesChecked />
-                <p className="lede hide-phone">
+                <p className="lede hide-phone hide-wide">
                   Based on {transactions.length} purchases totaling {usd(fileSpend)} over {months} month{months === 1 ? '' : 's'}, scaled to a year.
                   {plan.baselineKind === 'actual'
                     ? ' “Now” is what the card used for each purchase earned'
@@ -465,19 +495,19 @@ export function App() {
                   {top?.segments[0] && ` Your biggest earner is ${top.brand ? BRANDS[top.brand].name : CATEGORY_LABELS[top.category].toLowerCase()} on ${top.segments[0].card.name}.`}
                 </p>
                 {unmatched > 0 && (
-                  <p className="flag hide-phone" role="status" id="unmatched-flag">
+                  <p className="flag hide-phone hide-wide" role="status" id="unmatched-flag">
                     <b>⚠ {unmatched}% of purchases couldn’t be matched to a card.</b> They count at 1% in “rewards now”, so the gain above is likely overstated.{' '}
                     <button className="linkish" onClick={() => setTab('columns')}>Match them on File columns</button> for an accurate baseline.
                   </p>
                 )}
                 {fewPurchases && (
-                  <p className="flag hide-phone" role="status">
+                  <p className="flag hide-phone hide-wide" role="status">
                     <b>⚠ Rough estimate.</b> This is only {transactions.length} purchase{transactions.length === 1 ? '' : 's'}
                     {spanDays ? ` over ${Math.round(spanDays)} day${Math.round(spanDays) === 1 ? '' : 's'}` : ''}, scaled up to a year. A file with two or three
                     months of activity gives steadier numbers.
                   </p>
                 )}
-                <div className="figs hide-phone">
+                <div className="figs hide-phone hide-wide">
                   <div>
                     <span className="fig-n">{usd(plan.yearlySpend)}</span>
                     <small>spent a year</small>
@@ -496,7 +526,7 @@ export function App() {
                     </small>
                   </div>
                 </div>
-                <p className="basis hide-phone">
+                <p className="basis hide-phone hide-wide">
                   {plan.fees > 0 && (
                     <>
                       After {usd(plan.fees)} in annual fees, your cards net <b>{usd(plan.total - plan.fees)}</b> a year with the best card each time.{' '}
@@ -505,7 +535,7 @@ export function App() {
                   These figures value points at {MODE_TEXT[mode]}. At {MODE_TEXT[otherMode]} they’d be {usd(otherPlan.total)} ({pct(otherPlan.total)} back)
                   {otherPlan.total - otherPlan.baseline >= 1 ? `, +${usd(otherPlan.total - otherPlan.baseline)} a year` : ''}.
                 </p>
-                <PointsToggle mode={mode} onMode={setMode} />
+                <div className="hide-wide"><PointsToggle mode={mode} onMode={setMode} /></div>
                 {undated && (
                   <p className="flag" role="alert">
                     <b>⚠ Couldn’t read dates</b> for most purchases, so the app assumed the file covers {months} month{months === 1 ? '' : 's'}. If it covers
@@ -541,7 +571,7 @@ export function App() {
             {loaded && asking && !missing.length && <p className="lede">Your file is loaded. Tick your cards below and the app will work out which one to use for each category.</p>}
           </div>
           <div
-            className={`drop${dragging ? ' on' : ''}${showNumbers ? ' compact' : ''}${showNumbers && source === 'sample' ? ' hide-phone' : ''}`}
+            className={`drop${dragging ? ' on' : ''}${showNumbers ? ' compact' : ''}${showNumbers && source === 'sample' ? ' hide-phone hide-wide' : ''}${showNumbers && source === 'file' ? ' file-strip' : ''}`}
             onDragOver={(e) => {
               e.preventDefault();
               setDragging(true);

@@ -530,6 +530,8 @@ button.proof{font:inherit;color:inherit;text-align:left;border:0;cursor:pointer;
 
 /* ---- Mobile density (phones): the answer first, the chrome last ---- */
 .phone-only{display:none}
+.wide-only{display:none}
+.tile-head{display:none}
 .long{display:inline}.short{display:none}
 .foot-forget{margin-left:8px}
 @media(max-width:640px){
@@ -619,3 +621,106 @@ label.find.big{margin:0}
 }
 
 .cheat-name small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+
+/* ---- Desktop density ---- */
+.rates-checked{display:none}
+@media(min-width:641px){
+.hide-wide{display:none!important}
+.wide-only{display:block}
+}
+@media(min-width:1000px){.saved-note{display:none}}
+
+/* Home, saved cards: one split. The wallet rail stays put while the search, the cheat sheet and the rest scroll beside it. */
+.home-saved{text-align:left;padding-top:20px}
+.home-saved .lb-search{max-width:none}
+.home-saved .quick label.find.big{position:static}
+@media(min-width:1000px){
+.split{grid-template-columns:280px minmax(0,1fr)}
+.home-saved .rail-wallet{margin-top:0;top:16px}
+.quick.saved .pts-toggle{display:none}
+.quick.saved .idle-hint,.quick.saved .cat-wrap.idle{display:none}
+.idle-try{display:block}
+}
+.idle-try{display:none;margin:8px 0 0}
+.idle-try .linkish{min-height:32px}
+.home-saved .glance{max-width:none;margin:22px 0 28px}
+.home-saved .glance-statement{max-width:none}
+/* The cheat sheet is a grid of tiles everywhere, not a list. */
+.glance .cheat{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.glance .cheat li{border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.glance .cheat li:hover{border-color:var(--primary)}
+.glance .cheat-btn{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"mini name" "card card";gap:6px 10px;padding:12px 14px}
+.glance .cheat-btn .mini{grid-area:mini}
+.glance .cheat-name{grid-area:name;font-size:13px;color:var(--mut);font-weight:400;line-height:1.25}
+.glance .cheat-card{grid-area:card;text-align:left;font-size:15px;line-height:1.25}
+.glance .cheat-card small{color:var(--gain);font-weight:600;font-size:15px;display:inline}
+@media(max-width:1100px){.glance .cheat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* The winning card's art is small so the answer and the runners-up fit above the fold. */
+@media(min-width:641px){
+.answer-card{grid-template-columns:132px minmax(0,1fr);gap:16px;padding:14px}
+.answer-card .cc{padding:9px 10px;border-radius:9px}
+.answer-card .cc .nm{font-size:12px}
+.answer-card .cc .is{font-size:10px}
+.answer-card .chip{width:22px;height:15px}
+.answer-card h2{margin:0}
+.also li{padding:6px 0}
+}
+
+/* My cards: a header row, no art, tiles that don't stretch */
+.wallet-head{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-bottom:16px}
+.wallet-head h1{margin:0}
+.wallet-head .addbar{margin:0}
+.tile-bar{display:flex;align-items:center;gap:12px;min-height:44px}
+.tile-bar .mini{width:48px;height:30px}
+.tb-name{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.tb-name b{font-size:17px}
+.tb-name small{color:var(--mut);font-size:13px}
+.fee-pill{flex:none;padding:2px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;background:var(--band)}
+.tb-remove{flex:none;min-height:32px;font-size:14px;color:var(--mut)}
+.kvline{margin:0;font-size:14px;color:var(--mut)}
+@media(min-width:641px){
+.tile>.cc,.tile-remove{display:none}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-items:start;gap:14px}
+.tile{gap:8px;padding:14px}
+}
+@media(max-width:640px){.tile-bar{display:none}}
+
+/* Statement: a full-width dashboard header */
+.dash-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px 24px;flex-wrap:wrap;margin-bottom:12px}
+.dash-title{display:flex;flex-direction:column;gap:2px}
+.dash-title h1{margin:0;font-size:clamp(28px,3vw,36px);color:var(--gain)}
+.dash-meta{color:var(--mut);font-size:14px}
+.dash-actions{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap}
+.dash-actions .pts-toggle{margin:0}
+.dash-actions .seg-tip{max-width:40ch}
+.dash .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.dash .kpis>div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.dash .kpis dt{font-size:13px;color:var(--mut)}
+.dash .kpis dd{margin:2px 0 0;font:600 26px/1.15 Outfit,Inter,sans-serif}
+.dash .kpis dd small{display:block;font:400 12.5px/1.3 Inter,sans-serif;color:var(--mut)}
+.dash .kpis .best{border-color:var(--gain)}
+.dash .kpis .best dd{color:var(--gain)}
+.dash .kpis .best dd small{color:var(--gain)}
+.dash .stmt-warn{margin:0 0 8px}
+.dash-priv{margin:0;font-size:13px;color:var(--mut)}
+@media(max-width:1100px){.dash .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:641px){
+.top .grid:has(.dash){grid-template-columns:minmax(0,1fr)}
+.top .grid:has(.dash) .drop.file-strip{padding:10px 14px}
+}
+@media(max-width:640px){.dash{display:none}}
+.glance-sub{margin:-4px 0 6px;font-size:13px}
+.new-card-link{margin:28px 0;font-size:16px}
+@media(min-width:1000px){.home-saved .idle-try{display:block}}
+@media(min-width:641px){
+.top:has(.dash){padding-top:14px;padding-bottom:0}
+.dash .kpis dd{font-size:24px}
+.dash .kpis>div{padding:8px 14px}
+.dash-priv{display:none}
+}
+@media(min-width:641px){
+.quick .answer-card{grid-template-columns:110px minmax(0,1fr);gap:16px;padding:12px 14px;margin-top:8px}
+.quick .answer-card .cc{width:110px;max-width:110px;height:70px;aspect-ratio:auto;padding:8px 9px}
+.quick .answer-card h2{font-size:26px}
+.quick .also li{padding:4px 0}
+}

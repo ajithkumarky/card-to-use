@@ -228,6 +228,7 @@ function CheatGlance({ held, mode, overrides, onCategory }: { held: Card[]; mode
     <section className="glance" aria-labelledby="glance-h">
       <details open>
         <summary><h2 id="glance-h">Your cheat sheet</h2></summary>
+        <p className="note glance-sub">From your saved cards</p>
         <ul className={`cheat${all ? ' open' : ''}`}>
           {rows.map((r) => (
             <li key={r.label}>
@@ -256,7 +257,7 @@ export function Landing(props: LandingProps) {
   if (props.held?.length)
     return (
       <>
-        <header className="band top lhero lb lb-compact">
+        <main className="band lb lb-compact home-saved">
           <div className="wrap split">
             {props.onToggleCard && props.onMode && (
               <WalletRail held={props.held} paused={props.paused ?? []} onToggle={props.onToggleCard} mode={props.mode ?? 'best'} onMode={props.onMode} />
@@ -264,23 +265,19 @@ export function Landing(props: LandingProps) {
             <div className="rail-main">
               <h1 className="sr-only">Use the right card, every time</h1>
               <div className="lb-search">{props.search}</div>
+              <CheatGlance held={props.held.filter((c) => !props.paused?.includes(c.id))} mode={props.mode ?? 'best'} overrides={props.overrides ?? {}} onCategory={props.onCategory} />
+              <section className="glance-statement">
+                <h2 className="h3">Check a statement</h2>
+                <p className="note">A yearly plan from any bank export: which card to use for each category, and what you would earn.</p>
+                <span className="row-btns">
+                  <button className="btn ghost" onClick={props.onFile}>Check my statement</button>
+                  <button className="linkish" onClick={props.onSample}>Try sample data</button>
+                </span>
+                <PrivacyBadge text="Private by design: your statements never leave your device" />
+              </section>
+              <DataSection />
+              <p className="new-card-link">Thinking of a new card? <a href="/best/">Compare the best cards across every issuer →</a></p>
             </div>
-          </div>
-        </header>
-        <main className="band">
-          <div className="wrap">
-            <CheatGlance held={props.held.filter((c) => !props.paused?.includes(c.id))} mode={props.mode ?? 'best'} overrides={props.overrides ?? {}} onCategory={props.onCategory} />
-            <section className="glance-statement">
-              <h2 className="h3">Check a statement</h2>
-              <p className="note">A yearly plan from any bank export: which card to use for each category, and what you would earn.</p>
-              <span className="row-btns">
-                <button className="btn ghost" onClick={props.onFile}>Check my statement</button>
-                <button className="linkish" onClick={props.onSample}>Try sample data</button>
-              </span>
-              <PrivacyBadge text="Private by design: your statements never leave your device" />
-            </section>
-            <DataSection />
-            <GuideTiles />
           </div>
         </main>
       </>

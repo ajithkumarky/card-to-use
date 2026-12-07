@@ -173,6 +173,14 @@ export function QuickPick({ held, all, picking, mode, onMode, overrides, picker,
         <>
           <p className={`note${unsure ? '' : ' idle-hint'}`}>{unsure ? `I don’t know “${typed}”. Pick what you’re buying for a better answer:` : 'Type a store, or pick what you’re buying:'}</p>
           <CatChips cat={cat} onPick={setChosen} idle />
+          {saved && !typed && (
+            <p className="note idle-try">
+              Try:{' '}
+              {['Costco', 'Starbucks', 'Whole Foods', 'Amazon', 'Delta'].map((n, i) => (
+                <span key={n}>{i > 0 && ' · '}<button type="button" className="linkish" onClick={() => onMerchant(n)}>{n}</button></span>
+              ))}
+            </p>
+          )}
         </>
       )}
       {best && saved && held.filter((c) => c.rotating?.stale).map((c) => <StaleNotice key={c.id} card={c} />)}
