@@ -662,7 +662,7 @@ label.find.big{margin:0}
 .wallet-head h1{margin:0}
 .wallet-head .addbar{margin:0}
 .tile-bar{display:flex;align-items:center;gap:12px;min-height:44px}
-.tile-bar .mini{width:48px;height:30px}
+.tile-bar .mini{width:54px;height:34px}
 .tb-name{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .tb-name b{font-size:17px}
 .tb-name small{color:var(--mut);font-size:13px}
@@ -716,21 +716,34 @@ label.find.big{margin:0}
 .quick .also li{padding:4px 0}
 }
 
-/* Card swatches: rim, monogram, network mark, motif. 48x32 by default, 72x48 on winner cards. */
-.mini{width:48px;height:32px;border-radius:6px;overflow:hidden;border:1px solid rgba(15,23,42,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.25);font-family:Inter,system-ui,sans-serif}
-@media(prefers-color-scheme:dark){.mini,.cc{border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.4)}}
-.mini::after{display:none}
-.mini .mg{position:absolute;left:4px;bottom:2px;font-size:10.5px;line-height:1;font-weight:800;letter-spacing:.02em;white-space:nowrap}
-.mini .nw{position:absolute;right:4px;top:3px;font-size:8px;line-height:1;font-weight:700;font-style:normal;opacity:.85;white-space:nowrap}
-.mini.lg{width:72px;height:48px;border-radius:8px}
-.mini.lg .mg{left:6px;bottom:4px;font-size:15px}
-.mini.lg .nw{right:6px;top:5px;font-size:10px}
-.mini.m-slash::before,.cc.m-slash::before{content:"";position:absolute;inset:-20% 40% -20% 30%;background:linear-gradient(90deg,rgba(255,255,255,.0),rgba(255,255,255,.22),rgba(255,255,255,0));transform:skewX(-24deg)}
-.mini.m-edge::before,.cc.m-edge::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(90deg,#DC2626 0 3px,#2563EB 3px 6px)}
-.mini.m-edge .mg{left:9px}
-.mini.m-bar::before,.cc.m-bar::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#F59E0B}
-.mini.m-bar .mg{bottom:5px}
-.mini.m-frame::before,.cc.m-frame::before{content:"";position:absolute;inset:2px;border:1px solid rgba(255,255,255,.55);border-radius:4px}
+/* Tactile miniature cards: EMV chip, contactless waves, specular sheen, metallic finishes, network marks. 54x34 default, 88x56 on winner cards. */
+.mini{position:relative;display:inline-flex;flex-direction:column;justify-content:space-between;width:54px;height:34px;padding:4px 5px;border-radius:6px;overflow:hidden;border:1px solid rgba(15,23,42,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.35),0 3px 8px -3px rgba(0,0,0,.45);font-family:Inter,system-ui,sans-serif;flex:none;box-sizing:border-box}
+@media(prefers-color-scheme:dark){.mini,.cc{border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.48),0 4px 10px -3px rgba(0,0,0,.68)}}
+.mini::after{content:"";display:block;position:absolute;inset:0;background:radial-gradient(120% 85% at 15% 0%,rgba(255,255,255,.28) 0%,rgba(255,255,255,.04) 45%,transparent 65%);pointer-events:none}
+.mini .m-top,.mini .m-bot{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:2px;line-height:1}
+.mini .m-bot{align-items:flex-end}
+.mini .m-chip-row{display:inline-flex;align-items:center;gap:2px}
+.mini .emv{display:block;position:relative;width:10px;height:7px;border-radius:2px;background:linear-gradient(135deg,#fef08a 0%,#d97706 55%,#fde047 100%);box-shadow:inset 0 0 0 .5px rgba(0,0,0,.38)}
+.mini .emv.emv-s{background:linear-gradient(135deg,#f8fafc 0%,#94a3b8 55%,#e2e8f0 100%)}
+.mini .emv::after{content:"";position:absolute;inset:25% 0;border-top:.5px solid rgba(0,0,0,.3);border-bottom:.5px solid rgba(0,0,0,.3)}
+.mini .m-tap{opacity:.55;flex:none}
+.mini .m-vx{font-style:normal;font-weight:900;font-size:9px;letter-spacing:-.05em;opacity:.92}
+.mini .mg{position:static;font-size:6.8px;line-height:1;font-weight:700;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mini .nw{position:static;font-size:6.5px;line-height:1;font-weight:800;font-style:normal;letter-spacing:.03em;opacity:.9;white-space:nowrap;flex:none}
+.mini .nw.nw-v{font-style:italic;font-weight:900;letter-spacing:-.03em;font-size:7.2px}
+.mini .nw-mc{display:block;flex:none}
+.mini.lg{width:88px;height:56px;padding:6px 8px;border-radius:9px}
+.mini.lg .emv{width:15px;height:11px;border-radius:2.5px}
+.mini.lg .m-chip-row{gap:3px}
+.mini.lg .m-vx{font-size:13px}
+.mini.lg .mg{font-size:9.5px}
+.mini.lg .nw{font-size:8.5px}
+.mini.lg .nw.nw-v{font-size:10px}
+.mini.m-edge{padding-left:7px}
+.mini.lg.m-edge{padding-left:10px}
+.mini.m-edge::before,.cc.m-edge::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#ef4444 0 50%,#3b82f6 50% 100%)}
+.mini.m-bar::before,.cc.m-bar::before{content:"";position:absolute;left:0;right:0;bottom:0;height:2.5px;background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.mini.m-frame::before,.cc.m-frame::before{content:"";position:absolute;inset:2.5px;border:1px solid rgba(58,39,4,.22);border-radius:4px;pointer-events:none}
 .cc.m-edge{padding-left:24px}
 .meta{font-size:12.5px;font-weight:400;color:var(--mut);font-style:normal}
 .cheat-card .meta{display:block}
@@ -768,9 +781,9 @@ label.find.big{margin:0}
 .portal-hint{margin:2px 0 4px;font-size:12.5px}
 .th-fee{flex:none;color:var(--mut);font-size:13px;font-weight:600}
 @media(max-width:520px){
-.quick .answer-card{grid-template-columns:76px minmax(0,1fr);gap:12px}
+.quick .answer-card{grid-template-columns:90px minmax(0,1fr);gap:12px}
 .scope{flex-wrap:nowrap}
-.scope-pill{white-space:nowrap}
+.scope-pill,.scope-switch{white-space:nowrap}
 }
 .glance .cheat-name{white-space:normal;overflow:visible;text-overflow:clip;font-size:12px;line-height:1.15}
 .glance .cheat-pct{font-size:12.5px}
@@ -787,3 +800,27 @@ label.find.big{margin:0}
 .reminders-bar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .reminders-bar .note{margin:0}
 .reminders-bar .btn{min-height:36px;padding:6px 12px;font-size:14px}
+
+/* Mobile 1-screen fit: collapse verbose disclaimers and footer boilerplate behind a single expandable line */
+@media(max-width:640px){
+.stack-note,.cards-foot-note,.answer-disclaimer,.glance-hint{display:none}
+.addbar .btn{white-space:nowrap}
+.glance .cheat{gap:6px;margin:6px 0}
+.glance .cheat-btn{gap:4px;padding:7px 9px}
+.glance .cheat-who{gap:7px}
+.glance .mini{width:46px;height:29px;padding:3px 4px}
+.glance .mini .emv{width:8px;height:6px}
+.glance .mini .mg{font-size:6.2px}
+.glance .mini .nw{font-size:5.8px}
+.glance .mini .nw.nw-v{font-size:6.4px}
+.glance .mini.m-edge{padding-left:6px}
+.glance .fold-note{font-size:11.5px;line-height:1.3;margin:4px 0 2px}
+.home-saved .glance{margin:10px 0 8px}
+.new-card-link{margin:10px 0 4px;font-size:13.5px}
+.foot{padding-top:10px;padding-bottom:76px}
+.foot-toggle{display:block;width:100%;text-align:left;font-size:12.5px;color:var(--mut);min-height:32px;padding:2px 0;margin:0 0 6px}
+.foot-body{display:none}
+.foot-body.open{display:block;margin:6px 0 10px}
+.foot .fb{margin:4px 0}
+.foot .foot-links{margin:6px 0 0;font-size:12.5px;gap:4px 12px}
+}
