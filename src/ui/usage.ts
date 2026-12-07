@@ -18,6 +18,7 @@ export type UsageEvent =
   | { event: 'lookup_kind'; detail: 'store' | 'category' | 'unknown' }
   | { event: 'cheat'; detail: 'tap' | 'image' | 'print' }
   | { event: 'sync'; detail: 'open' | 'copy' | 'import' }
+  | { event: 'solver'; detail: 'held' | 'catalog' | 'fee0' | 'fee150' | 'share_png' }
   | { event: 'pwa'; detail: 'standalone' }
   | { event: 'upload' | 'sample' | 'lookup' | 'reminders' | 'credit_tick' | 'custom_card' | 'cards_saved' | 'forget' | 'feedback' };
 

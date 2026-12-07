@@ -28,6 +28,7 @@ export const EVENTS: Record<string, readonly string[]> = {
   lookup_kind: ['store', 'category', 'unknown'], // whether a lookup matched a known store, a category pill, or fell back to unknown
   cheat: ['tap', 'image', 'print'], // Home cheat sheet tile tapped, saved as phone image, or printed
   sync: ['open', 'copy', 'import'], // Zero-account QR/#sync transfer opened, link copied, or imported
+  solver: ['held', 'catalog', 'fee0', 'fee150', 'share_png'], // Minimalist wallet solver filter or shareable setup PNG
   pwa: ['standalone'], // Opened as installed Home Screen / standalone PWA
   reminders: [], // activation reminders (.ics) calendar downloaded
   credit_tick: [], // an annual-fee credit checkbox was ticked on Keep or cancel
