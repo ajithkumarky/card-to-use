@@ -80,7 +80,7 @@ const MERCHANT_RULES: [RegExp, CategoryId][] = [
   [/whole\s*foods|wholefds|trader joe|safeway|kroger|publix|aldi|wegmans|h-e-b|\bheb\b|grocery|sprouts|albertsons|food lion|giant eagle|harris teeter|meijer|instacart/, 'groceries'],
   [/shell|chevron|exxon|mobil|valero|arco|sunoco|speedway|wawa|citgo|marathon petro|fuel|supercharg|chargepoint|electrify america|\bbp\b|quiktrip|racetrac|circle k/, 'gas'],
   [/brewery|brewing|taphouse|tap house|tavern|\bpub\b|brass tap|sweets\b/, 'dining'],
-  [/food (mart|market)|\bfoods?\b.*\b(mart|market)\b|sendik|supermarket/, 'groceries'],
+  [/\b(food )?(mart|market)\b|sendik|supermarket/, 'groceries'],
   [/restaurant|(?<!school)cafe|coffee|starbucks|dunkin|mcdonald|chipotle|pizza|taco|sushi|burger|bistro|diner|bakery|panera|sweetgreen|chick-fil|wendy|subway|kitchen|grill/, 'dining'],
   [/ticketmaster|\bamc\b|regal|cinema|theat(er|re)|stubhub|live nation|bowling|museum/, 'entertainment'],
   [/cvs|walgreens|rite aid|pharmacy/, 'drugstore'],
