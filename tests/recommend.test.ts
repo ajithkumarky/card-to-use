@@ -25,7 +25,7 @@ describe('plan', () => {
       mode: 'best',
     });
     expect(plan.categories[0].segments[0].card.id).toBe('amex-gold');
-    expect(plan.total).toBeCloseTo(8, 5);
+    expect(plan.total).toBeCloseTo(5.2, 5);
   });
 
   it('switches when points are valued at cash-out', () => {

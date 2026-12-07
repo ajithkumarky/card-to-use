@@ -25,6 +25,8 @@ import { useAnalysis, tickKey } from './useAnalysis';
 import { useRotatingFeed } from './useRotatingFeed';
 import { statementFrom, type Statement } from './statements';
 import { forgetLabs, recallLabs, rememberLabs, type LabsState } from './labsState';
+import { applyValues, forgetValues, recallValues, rememberValues } from './valueOverrides';
+import { ValuesDrawer } from './valuesDrawer';
 import { PrivacyPage, VerdictView } from './labsView';
 import { startNetLog } from './netlog';
 
@@ -45,6 +47,8 @@ const usdShort = (n: number) => (n >= 10000 ? `$${(n / 1000).toFixed(1)}k` : usd
 const EMPTY = readTable([['Date', 'Description', 'Amount']]);
 const SAVED = recall();
 const SAVED_LABS = recallLabs();
+const SAVED_VALUES = recallValues();
+applyValues(SAVED_VALUES);
 // Start the in-tab network observer at load so Privacy check can verify every request from the start.
 startNetLog();
 
@@ -77,6 +81,15 @@ export function App() {
   const [remembered, setRemembered] = useState(!!SAVED);
   const [theme, setTheme] = useState<ThemeChoice | null>(() => recallTheme());
   const [labs, setLabsState] = useState<LabsState>(SAVED_LABS);
+  const [values, setValues] = useState<Record<string, number>>(SAVED_VALUES);
+  const setValue = (id: string, cents: number | null) => {
+    const next = { ...values };
+    if (cents === null) delete next[id];
+    else next[id] = cents;
+    setValues(next);
+    rememberValues(next);
+    applyValues(next);
+  };
   const setLabs = (next: LabsState) => {
     setLabsState(next);
     rememberLabs(next);
@@ -128,7 +141,7 @@ export function App() {
   const setNegative = (v: boolean) => editCurrent({ negative: v });
   const missing = missingColumns(cols);
   const { allCards, combined, allTransactions, fileRows, transactions, heldCards, months, yearlySpend, plan, otherMode, otherPlan, adds } = useAnalysis({
-    statements, held, custom, rotating, choices, overrides, removed, cardLabels, mode, monthsOverride, feed,
+    statements, held, custom, rotating, choices, overrides, removed, cardLabels, mode, monthsOverride, feed, values,
   });
 
   // Remember choices once the person has made one. The sample's cards are never saved.
@@ -141,6 +154,8 @@ export function App() {
 
   function forgetMe() {
     forget();
+    forgetValues();
+    setValues({});
     track({ event: 'forget' });
     setRemembered(false);
     setTouched(false);
@@ -363,6 +378,7 @@ export function App() {
               <>
                 <ThisQuarter held={heldCards} feed={feed} />
                 {wallet}
+                <ValuesDrawer held={heldCards} values={values} onChange={setValue} />
                 <p className="note cards-foot-note">
                   <button className="linkish" onClick={() => setChangingCards(true)}>Pick my cards from the full list</button>
                   {remembered && ' · '}

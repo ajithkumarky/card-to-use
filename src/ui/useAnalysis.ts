@@ -24,10 +24,12 @@ export interface AnalysisInput {
   mode: PointMode;
   monthsOverride: number | null;
   feed: RotatingFeed;
+  /** The person's own cents-per-point values. The catalog is updated in place, so this only tells the memos to recompute. */
+  values?: Record<string, number>;
 }
 
 /** Everything derived from the person's statements, cards and settings: the card list, the plan and what each card adds. Pure memoized maths. */
-export function useAnalysis({ statements, held, custom, rotating, choices, overrides, removed, cardLabels, mode, monthsOverride, feed }: AnalysisInput) {
+export function useAnalysis({ statements, held, custom, rotating, choices, overrides, removed, cardLabels, mode, monthsOverride, feed, values }: AnalysisInput) {
   const allCards = useMemo(
     () =>
       [...libraryCards, ...custom].map((c) => {
@@ -67,19 +69,19 @@ export function useAnalysis({ statements, held, custom, rotating, choices, overr
   const yearlySpend = useMemo(() => yearlySpendByGroup(transactions, months, overrides), [transactions, months, overrides]);
   const plan = useMemo(
     () => buildPlan({ transactions, months, held: heldCards, programs, mode, overrides, cardLabels }),
-    [transactions, months, heldCards, mode, overrides, cardLabels],
+    [transactions, months, heldCards, mode, overrides, cardLabels, values],
   );
   // The same plan at the other point value, so the headline can say what it would be either way.
   const otherMode: PointMode = mode === 'cash' ? 'best' : 'cash';
   const otherPlan = useMemo(
     () => buildPlan({ transactions, months, held: heldCards, programs, mode: otherMode, overrides, cardLabels }),
-    [transactions, months, heldCards, otherMode, overrides, cardLabels],
+    [transactions, months, heldCards, otherMode, overrides, cardLabels, values],
   );
   // What each held card adds over the rest of the wallet. My cards and the annual-fee check both judge fees by this.
   const adds = useMemo(() => {
     const all = earnedWith(yearlySpend, heldCards, programs, mode).total;
     return new Map(heldCards.map((c) => [c.id, all - earnedWith(yearlySpend, heldCards.filter((h) => h.id !== c.id), programs, mode).total]));
-  }, [yearlySpend, heldCards, mode]);
+  }, [yearlySpend, heldCards, mode, values]);
 
   return { allCards, combined, allTransactions, fileRows, transactions, heldCards, months, yearlySpend, plan, otherMode, otherPlan, adds };
 }

@@ -31,7 +31,7 @@ export type PointMode = 'best' | 'cash' | 'both';
 export interface Program {
   id: ProgramId;
   name: string;
-  /** Cents per point at a realistic best redemption, such as transfers to partners or award stays (published estimate). */
+  /** Cents per point at a typical good redemption, such as transfers to partners or award stays (rounded-down published estimates). A person can override it in the app. */
   bestCents: number;
   /** Cents per point when cashed out or used as a statement credit, or for airline and hotel programs a typical low-effort redemption. */
   cashCents: number;
