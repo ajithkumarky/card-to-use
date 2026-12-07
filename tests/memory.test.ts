@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { forget, recall, recallPoints, remember, rememberPoints } from '../src/ui/memory';
+import { forget, recall, recallPoints, recallTheme, remember, rememberPoints, rememberTheme } from '../src/ui/memory';
 
 function fakeStorage() {
   const data = new Map<string, string>();
@@ -54,6 +54,19 @@ describe('memory', () => {
     rememberPoints('cash');
     forget();
     expect(recallPoints()).toBeNull();
+  });
+
+  it('remembers the theme choice under its own key, and forgets it', () => {
+    const data = fakeStorage();
+    expect(recallTheme()).toBeNull();
+    rememberTheme('dark');
+    expect(data.get('card-to-use:theme')).toBe('dark');
+    expect(recallTheme()).toBe('dark');
+    data.set('card-to-use:theme', 'neon');
+    expect(recallTheme()).toBeNull();
+    rememberTheme('light');
+    forget();
+    expect(recallTheme()).toBeNull();
   });
 
   it('drops malformed saved data', () => {

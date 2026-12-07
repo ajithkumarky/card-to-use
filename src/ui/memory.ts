@@ -20,6 +20,9 @@ export interface Memory {
 const KEY = 'card-to-use:v1';
 /** The point-value choice has its own key so the static guide pages (public/seo/points.js) can read and write it too. */
 const POINTS_KEY = 'card-to-use:points';
+/** The manual light/dark override, shared with public/theme.js across the app and static guide pages. */
+export const THEME_KEY = 'card-to-use:theme';
+export type ThemeChoice = 'light' | 'dark';
 
 const asMode = (v: unknown): PointMode => (v === 'cash' || v === 'both' ? v : 'best');
 
@@ -107,10 +110,28 @@ export function rememberPoints(mode: PointMode): void {
   }
 }
 
+export function recallTheme(): ThemeChoice | null {
+  try {
+    const v = window.localStorage.getItem(THEME_KEY);
+    return v === 'light' || v === 'dark' ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function rememberTheme(theme: ThemeChoice): void {
+  try {
+    window.localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Storage is blocked: the choice lasts for this visit.
+  }
+}
+
 export function forget(): void {
   try {
     window.localStorage.removeItem(KEY);
     window.localStorage.removeItem(POINTS_KEY);
+    window.localStorage.removeItem(THEME_KEY);
     // The date of the last counted visit (src/ui/usage.ts).
     window.localStorage.removeItem('card-to-use:counted');
   } catch {

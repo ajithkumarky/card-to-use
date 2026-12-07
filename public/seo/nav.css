@@ -23,3 +23,9 @@ body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 
 /* The header stays put while the page scrolls; sticky side panels sit just below it. */
 .topnav{position:sticky;top:0;z-index:40}
+.hdr-tools{display:inline-flex;align-items:center;gap:6px}
+.theme-btn{width:28px;height:28px;border-radius:50%;border:1px solid color-mix(in srgb,var(--nav-ink) 55%,transparent);background:transparent;color:var(--nav-ink);display:inline-flex;align-items:center;justify-content:center;padding:0;min-height:0;cursor:pointer;flex:none}
+.theme-btn:hover{background:rgba(255,255,255,.12)}
+.theme-btn[hidden]{display:none}
+.theme-btn[data-state="dark"] .ic-moon{display:none}
+.theme-btn[data-state="light"] .ic-sun{display:none}
