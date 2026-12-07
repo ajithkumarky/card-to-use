@@ -3,6 +3,7 @@ import { checkedOn } from '../core/catalog';
 import { missingColumns, readTable, type ColumnMap } from '../core/parse';
 import type { Card, CategoryId, PointMode } from '../core/types';
 import { BRANDS, CATEGORY_LABELS } from '../core/categories';
+import { unmatchedLabels } from '../core/recommend';
 import { type Choices } from '../core/choices';
 import { MODE_TEXT, usd } from './format';
 import { ModeToggle } from './pointsToggle';
@@ -275,6 +276,8 @@ export function App() {
   const fewPurchases = transactions.length > 0 && (transactions.length < 30 || (!undated && spanDays < 28));
   // Purchases whose card couldn't be matched count at 1% in "rewards now", which makes the gain look bigger than it is.
   const unmatched = plan.baselineKind === 'actual' ? Math.round((1 - plan.matchedShare) * 100) : 0;
+  const unmatchedList = unmatched > 0 ? unmatchedLabels(transactions, heldCards, cardLabels).slice(0, 3) : [];
+  const unmatchedNames = unmatchedList.map((u) => `“${u.label}” (${u.count})`).join(', ');
   const looksHigh = plan.yearlySpend > 500000 || (plan.yearlySpend > 0 && plan.total / plan.yearlySpend > 0.08);
   const hasPdf = statements.some((s) => /\.pdf$/i.test(s.name));
   const loaded = source !== 'none';
@@ -491,7 +494,7 @@ export function App() {
                 </dl>
                 {unmatched > 0 && (
                   <p className="stmt-warn" role="status">
-                    ⚠ {unmatched}% of purchases couldn’t be matched (counted at 1%) · <button className="linkish" onClick={() => setTab('columns')}>Map them on File columns →</button>
+                    ⚠ {unmatched}% of purchases couldn’t be matched to a card{unmatchedNames ? `: ${unmatchedNames}` : ''} (counted at 1%) · <button className="linkish" onClick={() => setTab('columns')}>Map them on File columns →</button>
                   </p>
                 )}
               </div>
@@ -531,7 +534,7 @@ export function App() {
                 </p>
                 {unmatched > 0 && (
                   <p className="flag hide-phone hide-wide" role="status" id="unmatched-flag">
-                    <b>⚠ {unmatched}% of purchases couldn’t be matched to a card.</b> They count at 1% in “rewards now”, so the gain above is likely overstated.{' '}
+                    <b>⚠ {unmatched}% of purchases couldn’t be matched to a card{unmatchedNames ? `: ${unmatchedNames}` : ''}.</b> Add the card to your wallet or pick it on File columns. They count at 1% in “rewards now”, so the gain above is likely overstated.{' '}
                     <button className="linkish" onClick={() => setTab('columns')}>Match them on File columns</button> for an accurate baseline.
                   </p>
                 )}

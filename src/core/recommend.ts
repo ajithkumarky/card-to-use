@@ -119,22 +119,67 @@ function earnedOnOneCard(card: Card, spend: number, cat: CategoryId, brand: Bran
   return ((atRate * r.rate + (spend - atRate) * card.base) * cpp) / 100;
 }
 
-/** Guesses which held card a label from the file means, by the card's aliases. */
+const FILLER = /\b(credit|card|cards|visa|mastercard|master|amex|signature|world|elite|account|acct|ending|in|no|number|the|my|personal)\b/g;
+const ISSUER_WORDS: Record<string, string[]> = {
+  Chase: ['chase'],
+  'American Express': ['amex', 'american express'],
+  Citi: ['citi', 'citibank'],
+  'Capital One': ['capital one', 'capitalone', 'cap one'],
+  'U.S. Bank': ['us bank', 'usbank', 'u s bank'],
+  'Wells Fargo': ['wells fargo', 'wellsfargo'],
+  'Bank of America': ['bank of america', 'bofa', 'boa'],
+  Discover: ['discover'],
+  Barclays: ['barclays', 'barclaycard'],
+};
+
+/** Lowercase, no ®/™ or punctuation, single spaces: "Chase Sapphire® Preferred - 1234" becomes "chase sapphire preferred 1234". */
+const plainLabel = (s: string) => s.toLowerCase().replace(/[®™©]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+const words = (s: string) => plainLabel(s).replace(FILLER, ' ').split(' ').filter(Boolean);
+
+/**
+ * Guesses which held card a label from the file means, by the card's name and aliases.
+ * Punctuation and trademark signs are ignored; a name whose words all appear in any order counts; and a label that only
+ * names the issuer ("Chase", "Amex Card ...1234") matches when exactly one held card comes from that issuer.
+ */
 export function matchCardLabel(label: string, held: Card[]): Card | undefined {
-  const l = label.toLowerCase();
+  const l = plainLabel(label);
   if (!l) return undefined;
+  const lw = new Set(words(label));
   // The longest matching name wins, so "Delta SkyMiles Gold" picks the Delta card over the Amex Gold Card.
   let best: Card | undefined;
   let bestLen = 0;
   for (const c of held) {
-    for (const a of [c.name.toLowerCase(), ...c.aliases]) {
-      if (a && a.length > bestLen && l.includes(a)) {
+    for (const a of [c.name, ...c.aliases]) {
+      const pa = plainLabel(a);
+      if (!pa) continue;
+      let len = 0;
+      if (` ${l} `.includes(` ${pa} `) || (pa.length > 3 && l.includes(pa))) len = pa.length;
+      else {
+        const aw = words(a).filter((w) => w.length > 1);
+        // Needs two or more distinctive words, so "Gold" alone never pulls in every Gold card.
+        if (aw.length >= 2 && aw.every((w) => lw.has(w))) len = pa.length - 1;
+      }
+      if (len > bestLen) {
         best = c;
-        bestLen = a.length;
+        bestLen = len;
       }
     }
   }
-  return best;
+  if (best) return best;
+  const byIssuer = held.filter((c) => (ISSUER_WORDS[c.issuer] ?? [c.issuer.toLowerCase()]).some((w) => ` ${l} `.includes(` ${w} `)));
+  return byIssuer.length === 1 ? byIssuer[0] : undefined;
+}
+
+/** Card labels in the file that match none of the held cards, most purchases first. Blank labels are left out. */
+export function unmatchedLabels(transactions: { cardLabel: string }[], held: Card[], cardLabels: Record<string, string> = {}): { label: string; count: number }[] {
+  const byId = new Set(held.map((c) => c.id));
+  const counts = new Map<string, number>();
+  for (const t of transactions) {
+    if (!t.cardLabel) continue;
+    if (byId.has(cardLabels[t.cardLabel] ?? '') || matchCardLabel(t.cardLabel, held)) continue;
+    counts.set(t.cardLabel, (counts.get(t.cardLabel) ?? 0) + 1);
+  }
+  return [...counts].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
 }
 
 const groupKey = (cat: CategoryId, brand?: BrandId) => (brand ? `${cat}:${brand}` : cat);
