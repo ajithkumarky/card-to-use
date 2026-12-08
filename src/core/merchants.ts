@@ -219,8 +219,9 @@ const SURCHARGES: Record<string, { text: string; source: string }> = {
   'Dominion Energy': { text: 'Paying as a guest online or by phone with a card costs $1.65 per payment (residential) or $14.95 (non-residential). Bank-account payments are free.', source: 'https://www.dominionenergy.com/virginia/paying-my-bill/pay-my-bill' },
   CenturyLink: { text: 'A one-time card payment carries a convenience fee (about $3.50 online, $9.95 with an agent). Bank-account payments are free.', source: 'https://www.centurylink.com/home/help/account/pay-bill/convenience-fee.html' },
   Lumen: { text: 'A one-time card payment carries a convenience fee (about $3.50 online, $9.95 with an agent). Bank-account payments are free.', source: 'https://www.centurylink.com/home/help/account/pay-bill/convenience-fee.html' },
-  'PG&E': { text: 'Paying by credit or debit card adds a transaction fee. Bank-account payments are free.', source: 'https://pge.com/en/account/billing-and-assistance/pay-my-bill.html' },
-  'National Grid': { text: 'Paying by credit card (through Western Union Speedpay) adds a fee.', source: 'https://www.nationalgridus.com/Ways-to-Pay' },
+  'PG&E': { text: 'Paying by card adds a transaction fee, reported at $1.50 residential and $6.95 business in 2025 (PG&E revised its fees again on 9 June 2025). Commercial cards can add 1.95%.', source: 'https://pge.com/en/account/billing-and-assistance/pay-my-bill.html' },
+  'National Grid': { text: 'Paying by card (Speedpay) starts at $1.85 residential and 2.95% for business. Bank-account payments are free.', source: 'https://www.nationalgridus.com/Upstate-NY-Home/Billing-Payments/Ways-to-Pay' },
+  'Xcel Energy': { text: 'Card payments carried a fee of $1.50 residential and 2.2% non-residential as of its 2021 notice; check the current amount.', source: 'https://www.xcelenergy.com/staticfiles/xe-responsive/Billing%20&%20Payment/Understanding%20Your%20Bill/Bill%20Inserts%20and%20Onserts/January%202021/MN_ND_SD_MI_NM_CO_All_Upcoming_Changes_to_Card_Fees_E&G.pdf' },
 };
 for (const m of MERCHANTS) {
   const s = SURCHARGES[m.name];
