@@ -12,6 +12,8 @@ export interface Merchant {
   /** Networks the merchant takes, when it takes only some of them. */
   accepts?: Network[];
   note?: string;
+  /** What the business charges for paying by credit card, if it does. Only filled in from the business's own published page. */
+  surcharge?: { text: string; source: string; checked: string };
 }
 
 const SUPERSTORE = 'Codes as a discount store or superstore, so grocery and supermarket bonuses don’t apply, even to food.';
@@ -208,6 +210,22 @@ export const MERCHANTS: Merchant[] = [
   ...simple('online', ["Shopify", "Zappos", "Overstock", "Newegg", "B&H Photo", "Wish", "AliExpress", "Poshmark", "Mercari", "Depop", "StockX", "Grailed", "ThredUp", "Rakuten", "Uniqlo.com", "Nike.com", "Lululemon.com", "Warby Parker", "Glossier", "Allbirds"]),
   ...simple('other', ["Kohl's", "JCPenney", "Dillard's", "Belk", "Saks Fifth Avenue", "Neiman Marcus", "Bloomingdale's", "Old Navy", "Gap", "Banana Republic", "H&M", "Zara", "Uniqlo", "Forever 21", "American Eagle", "Abercrombie", "Hollister", "J.Crew", "Ann Taylor", "Talbots", "Chico's", "Lululemon", "Nike", "Adidas", "Foot Locker", "Finish Line", "DSW", "Famous Footwear", "Ross Stores", "Burlington", "Five Below", "Big Lots", "Ollie's", "Family Dollar", "Michaels", "Hobby Lobby", "Joann", "Bed Bath", "Crate & Barrel", "Pottery Barn", "Williams-Sonoma", "West Elm", "Pier 1", "Kirkland's", "At Home", "Ashley Furniture", "Rooms To Go", "Mattress Firm", "Menards", "Ace Hardware", "True Value", "Harbor Freight", "Tractor Supply", "AutoZone", "O'Reilly Auto", "Advance Auto", "NAPA Auto", "Pep Boys", "Jiffy Lube", "Valvoline", "Discount Tire", "Firestone", "Goodyear", "Midas", "Dick's Sporting", "Academy Sports", "Bass Pro", "Cabela's", "REI", "GameStop", "Barnes & Noble", "Staples", "Office Depot", "OfficeMax", "FedEx Office", "UPS Store", "USPS", "Bath & Body Works", "Victoria's Secret", "Claire's", "Kay Jewelers", "Zales", "Jared", "Party City", "Spirit Halloween", "Guitar Center", "Planet Fitness", "LA Fitness", "24 Hour Fitness", "Equinox", "Orangetheory", "Anytime Fitness", "Crunch Fitness", "Gold's Gym", "SoulCycle", "Great Clips", "Supercuts", "Sport Clips", "European Wax", "Massage Envy", "H&R Block", "Jackson Hewitt", "Microsoft Store", "Samsung.com", "Dell.com", "Lenovo", "LensCrafters", "Pearle Vision", "America's Best", "Banfield", "VCA Animal"]),
 ];
+
+const CHECKED = '2026-12';
+/** Card-payment fees confirmed on the business's own page. Absence here means "none found", not "none exists". */
+const SURCHARGES: Record<string, { text: string; source: string }> = {
+  'DTE Energy': { text: 'Paying a DTE bill by credit or debit card costs $2.99 per payment (residential) or $9.99 (commercial). Bank-account payments are free.', source: 'https://www.dteenergy.com/card-fee' },
+  'Southern California Edison': { text: 'Paying by card or digital wallet costs a $1.65 fee (residential) or 2.15% (commercial). Bank-account payments are free.', source: 'https://www.sce.com/customer-service-center/help-center/billing-payments/paying-your-bill/card-digital-wallet-payment' },
+  'Dominion Energy': { text: 'Paying as a guest online or by phone with a card costs $1.65 per payment (residential) or $14.95 (non-residential). Bank-account payments are free.', source: 'https://www.dominionenergy.com/virginia/paying-my-bill/pay-my-bill' },
+  CenturyLink: { text: 'A one-time card payment carries a convenience fee (about $3.50 online, $9.95 with an agent). Bank-account payments are free.', source: 'https://www.centurylink.com/home/help/account/pay-bill/convenience-fee.html' },
+  Lumen: { text: 'A one-time card payment carries a convenience fee (about $3.50 online, $9.95 with an agent). Bank-account payments are free.', source: 'https://www.centurylink.com/home/help/account/pay-bill/convenience-fee.html' },
+  'PG&E': { text: 'Paying by credit or debit card adds a transaction fee. Bank-account payments are free.', source: 'https://pge.com/en/account/billing-and-assistance/pay-my-bill.html' },
+  'National Grid': { text: 'Paying by credit card (through Western Union Speedpay) adds a fee.', source: 'https://www.nationalgridus.com/Ways-to-Pay' },
+};
+for (const m of MERCHANTS) {
+  const s = SURCHARGES[m.name];
+  if (s) m.surcharge = { ...s, checked: CHECKED };
+}
 
 /** The directory entry a merchant name matches, if any. */
 export function findMerchant(description: string): Merchant | undefined {

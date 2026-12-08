@@ -40,3 +40,12 @@ describe('rateText', () => {
     expect(rateText(cash, 2, programs, 'best')).toBe('2% cash');
   });
 });
+
+import { MERCHANTS as SURCHARGE_MERCHANTS } from '../src/core/merchants';
+describe('card surcharges', () => {
+  it('only lists surcharges that cite an https source', () => {
+    const withFee = SURCHARGE_MERCHANTS.filter((m) => m.surcharge);
+    expect(withFee.length).toBeGreaterThan(0);
+    for (const m of withFee) expect(m.surcharge!.source).toMatch(/^https:\/\//);
+  });
+});
