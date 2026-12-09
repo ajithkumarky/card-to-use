@@ -7,14 +7,19 @@
  *
  * Usage: node scripts/build-stores.mjs [--out public/stores] [--only Costco,Target] [--from-json file.json]
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BRANDS } from './store-brands.mjs';
 
-const OVERPASS = process.env.OVERPASS_URL ?? 'https://overpass-api.de/api/interpreter';
+/** Public Overpass servers, tried in turn: when one is overloaded (HTTP 502/504/429) the next takes over. */
+const MIRRORS = process.env.OVERPASS_URL
+  ? [process.env.OVERPASS_URL]
+  : ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
 /** Lower 48, Alaska, Hawaii. */
 const BOXES = ['24.3,-125.1,49.6,-66.8', '51,-170,72,-129', '18.5,-161,22.5,-154.5'];
 const UA = 'TapRight-store-build (static store-file generator)';
+const BATCH = 4;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const args = process.argv.slice(2);
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
@@ -24,11 +29,14 @@ const fromJson = opt('--from-json');
 
 const esc = (s) => s.replace(/[\\"]/g, '\\$&');
 
-/** Overpass QL for one brand: places whose brand or name is one of its OSM names, as points (ways and areas by their center). */
+/**
+ * Overpass QL for some brands: places whose brand tag, or whose name on a shop or amenity, is exactly one of their
+ * OSM names, as points (ways and areas by their center). Exact matches use the tag index, which is far lighter on
+ * the public servers than a regular expression.
+ */
 export function queryFor(osm) {
-  const re = `^(${osm.map((n) => esc(n).replace(/[.*+?^${}()|[\]]/g, '\\\\$&')).join('|')})$`;
-  const parts = BOXES.flatMap((box) => [`nwr["brand"~"${re}"](${box});`, `nwr["name"~"${re}"]["shop"](${box});`, `nwr["name"~"${re}"]["amenity"](${box});`]);
-  return `[out:json][timeout:180];(${parts.join('')});out center qt;`;
+  const parts = BOXES.flatMap((box) => osm.flatMap((n) => [`nwr["brand"="${esc(n)}"](${box});`, `nwr["name"="${esc(n)}"]["shop"](${box});`, `nwr["name"="${esc(n)}"]["amenity"](${box});`]));
+  return `[out:json][timeout:240];(${parts.join('')});out center qt;`;
 }
 
 /** Elements to [lat, lon] points, skipping anything marked as not a working store. */
@@ -64,36 +72,115 @@ export function toTiles(byBrand) {
   return [...tiles].map(([id, t]) => [id, { v: 1, b: t.b, s: t.s.sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]) }]);
 }
 
-async function pull(brand) {
-  for (let attempt = 1; attempt <= 4; attempt++) {
-    const res = await fetch(OVERPASS, { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(queryFor(brand.osm))}` });
-    if (res.ok) return (await res.json()).elements ?? [];
-    console.warn(`${brand.merchant}: HTTP ${res.status}, attempt ${attempt}`);
-    await new Promise((r) => setTimeout(r, 15000 * attempt));
+/** Which merchant an element belongs to, by its brand or name tag. */
+export function merchantOf(el, index) {
+  const t = el.tags ?? {};
+  return index.get(String(t.brand ?? '').toLowerCase()) ?? index.get(String(t.name ?? '').toLowerCase());
+}
+
+/** One Overpass request, walking through the mirrors with growing waits. Overpass can answer 200 with a "remark" and no data when it gives up, which counts as a failure. */
+async function request(query, label) {
+  let lastError = 'no attempt';
+  for (let round = 0; round < 3; round++) {
+    for (const url of MIRRORS) {
+      try {
+        const res = await fetch(url, { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(query)}`, signal: AbortSignal.timeout(300_000) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (/error|timed out|out of memory/i.test(json.remark ?? '')) throw new Error(`Overpass remark: ${json.remark}`);
+        return json.elements ?? [];
+      } catch (e) {
+        lastError = `${new URL(url).host}: ${e.message}`;
+        console.warn(`${label}: ${lastError}`);
+        await sleep(5000 + Math.random() * 5000);
+      }
+    }
+    await sleep(30_000 * 2 ** round); // everything is busy: wait 30 s, 60 s, then 120 s
   }
-  throw new Error(`Overpass kept failing for ${brand.merchant}`);
+  throw new Error(`${label}: ${lastError}`);
+}
+
+/** Pulls a group of brands in one request, or one by one if the group fails. Returns { merchant: points } and the merchants that failed. */
+async function pullGroup(group) {
+  const index = new Map(group.flatMap((b) => b.osm.map((n) => [n.toLowerCase(), b.merchant])));
+  const result = {};
+  const failed = [];
+  try {
+    const els = await request(queryFor(group.flatMap((b) => b.osm)), group.map((b) => b.merchant).join(', '));
+    const per = {};
+    for (const el of els) {
+      const m = merchantOf(el, index);
+      if (m) (per[m] ??= []).push(el);
+    }
+    for (const b of group) result[b.merchant] = pointsOf(per[b.merchant] ?? []);
+  } catch {
+    if (group.length === 1) failed.push(group[0].merchant);
+    else
+      for (const b of group) {
+        const r = await pullGroup([b]);
+        Object.assign(result, r.result);
+        failed.push(...r.failed);
+      }
+  }
+  return { result, failed };
+}
+
+/** Points already in the tiles on disk, per merchant, so a brand that fails this month keeps last month's stores. */
+function readExisting(dir, merchants) {
+  const byBrand = {};
+  if (!existsSync(dir)) return byBrand;
+  for (const f of readdirSync(dir).filter((f) => /^-?\d+_-?\d+\.json$/.test(f))) {
+    try {
+      const t = JSON.parse(readFileSync(join(dir, f), 'utf8'));
+      for (const [bi, la, lo] of t.s) if (merchants.has(t.b[bi])) (byBrand[t.b[bi]] ??= []).push([la, lo]);
+    } catch {}
+  }
+  return byBrand;
 }
 
 async function main() {
   const byBrand = {};
+  let failed = [];
+  const brands = BRANDS.filter((b) => !only || only.includes(b.merchant));
   if (fromJson) {
     Object.assign(byBrand, Object.fromEntries(Object.entries(JSON.parse(readFileSync(fromJson, 'utf8'))).map(([m, els]) => [m, pointsOf(els)])));
   } else {
-    for (const brand of BRANDS.filter((b) => !only || only.includes(b.merchant))) {
-      byBrand[brand.merchant] = pointsOf(await pull(brand));
-      console.log(`${brand.merchant}: ${byBrand[brand.merchant].length}`);
-      await new Promise((r) => setTimeout(r, 3000));
+    for (let i = 0; i < brands.length; i += BATCH) {
+      const r = await pullGroup(brands.slice(i, i + BATCH));
+      Object.assign(byBrand, r.result);
+      failed.push(...r.failed);
+      for (const [m, p] of Object.entries(r.result)) console.log(`${m}: ${p.length}`);
+      await sleep(5000);
+    }
+    // One more go at the brands that failed, after the servers have had time to settle.
+    if (failed.length) {
+      console.warn(`Retrying ${failed.length} brands after a pause: ${failed.join(', ')}`);
+      await sleep(120_000);
+      const again = [];
+      for (const m of failed) {
+        const r = await pullGroup(brands.filter((b) => b.merchant === m));
+        Object.assign(byBrand, r.result);
+        again.push(...r.failed);
+      }
+      failed = again;
+    }
+    if (failed.length) {
+      // Keep what the site already has for them rather than dropping the chain.
+      const old = readExisting(out, new Set(failed));
+      for (const m of failed) if (old[m]) byBrand[m] = old[m];
+      console.warn(`Could not refresh ${failed.length} brands (${failed.join(', ')}); kept last month's stores for ${failed.filter((m) => old[m]).length}.`);
     }
   }
   const total = Object.values(byBrand).reduce((n, p) => n + p.length, 0);
-  // A pull that came back nearly empty is a failure, not a reason to wipe the site's data.
+  // A pull that mostly failed or came back nearly empty is an error, not a reason to wipe the site's data.
+  if (!only && failed.length > brands.length * 0.25) throw new Error(`${failed.length} of ${brands.length} brands failed; refusing to replace the files.`);
   if (!only && total < 20000) throw new Error(`Only ${total} stores came back; refusing to replace the files.`);
   if (!only) rmSync(out, { recursive: true, force: true }); // a partial run adds to what's there
   mkdirSync(out, { recursive: true });
   const tiles = toTiles(byBrand);
   for (const [id, tile] of tiles) writeFileSync(join(out, `${id}.json`), JSON.stringify(tile));
   writeFileSync(join(out, 'LICENSE.txt'), 'Store locations © OpenStreetMap contributors, available under the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/).\nSee https://www.openstreetmap.org/copyright\n');
-  console.log(`Wrote ${tiles.length} files, ${total} stores.`);
+  console.log(`Wrote ${tiles.length} files, ${total} stores${failed.length ? `; ${failed.length} brands not refreshed: ${failed.join(', ')}` : ''}.`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => (console.error(e), process.exit(1)));

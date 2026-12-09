@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { findMerchant } from '../src/core/merchants';
 import { distanceM, isStoreTile, nearbyStores, tileId, tileIdsFor, type StoreTile } from '../src/core/stores';
 import { BRANDS } from '../scripts/store-brands.mjs';
-import { pointsOf, queryFor, toTiles } from '../scripts/build-stores.mjs';
+import { merchantOf, pointsOf, queryFor, toTiles } from '../scripts/build-stores.mjs';
 
 const tile: StoreTile = {
   v: 1,
@@ -55,13 +55,21 @@ describe('nearbyStores', () => {
 
 describe('store build script', () => {
   it('only lists merchants the app already knows', () => {
-    for (const b of BRANDS) expect(findMerchant(b.merchant)?.name, b.merchant).toBe(b.merchant);
+    const bad = BRANDS.filter((b) => findMerchant(b.merchant)?.name !== b.merchant).map((b) => `${b.merchant} -> ${findMerchant(b.merchant)?.name}`);
+    expect(bad).toEqual([]);
     expect(new Set(BRANDS.map((b) => b.merchant)).size).toBe(BRANDS.length);
   });
   it('builds a query that escapes names', () => {
-    const q = queryFor(["Dunkin'", 'Stop & Shop', 'T.J. Maxx']);
-    expect(q).toContain('T\\\\.J\\\\. Maxx');
+    const q = queryFor(['Dunkin\'', 'Say "hi"', 'T.J. Maxx']);
+    expect(q).toContain('["brand"="Say \\"hi\\""]');
+    expect(q).toContain('["name"="T.J. Maxx"]["shop"]');
     expect(q).toContain('out center');
+  });
+  it('assigns elements to their brand by brand or name tag, ignoring case', () => {
+    const index = new Map([['costco wholesale', 'Costco'], ['costco', 'Costco'], ['target', 'Target']]);
+    expect(merchantOf({ tags: { brand: 'Costco Wholesale' } }, index)).toBe('Costco');
+    expect(merchantOf({ tags: { name: 'TARGET' } }, index)).toBe('Target');
+    expect(merchantOf({ tags: { name: 'Corner Shop' } }, index)).toBeUndefined();
   });
   it('rounds to 4 places, uses a way center, and skips closed stores', () => {
     const pts = pointsOf([
