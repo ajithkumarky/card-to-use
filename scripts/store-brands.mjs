@@ -114,13 +114,21 @@ const SAME_NAME = [
 ];
 // Where OSM's tag differs from the app's merchant name.
 const OSM_NAMES = {
+  "Cheesecake Factory": ['The Cheesecake Factory', 'Cheesecake Factory'],
+  Regal: ['Regal', 'Regal Cinemas', 'Regal Theatres'],
+  'American Eagle': ['American Eagle Outfitters', 'American Eagle'],
+  Bojangles: ["Bojangles'", 'Bojangles', "Bojangles' Famous Chicken 'n Biscuits"],
+  "Jersey Mike's": ["Jersey Mike's Subs", "Jersey Mike's"],
+  'Save A Lot': ['Save-A-Lot', 'Save A Lot'],
+  'Weis Markets': ['Weis Markets', 'Weis'],
+  "Fry's Food": ["Fry's Food Stores", "Fry's Food and Drug", "Fry's Marketplace", "Fry's"],
+  'Alamo Drafthouse': ['Alamo Drafthouse Cinema', 'Alamo Drafthouse'],
   'In-N-Out': ['In-N-Out Burger', 'In-N-Out'],
   'Tropical Smoothie': ['Tropical Smoothie Cafe'],
   "Moe's Southwest": ["Moe's Southwest Grill"],
   "McAlister's": ["McAlister's Deli"],
   'Einstein Bros': ['Einstein Bros. Bagels'],
   'Cold Stone': ['Cold Stone Creamery'],
-  "Fry's Food": ["Fry's Food Stores", "Fry's"],
   "Smith's Food": ["Smith's", "Smith's Food and Drug"],
   'Stater Bros': ['Stater Bros.'],
   '99 Ranch': ['99 Ranch Market'],
