@@ -1,0 +1,31 @@
+name: Refresh store locations
+
+# Monthly: pulls chain-store locations from OpenStreetMap (Overpass) into public/stores/ and opens a PR with the
+# result. Runs on GitHub's side and touches no user data. Merging the PR deploys the new files with the site.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 2 * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  stores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/build-stores.mjs
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: chore/refresh-stores
+          title: Refresh store locations from OpenStreetMap
+          commit-message: Refresh store locations from OpenStreetMap
+          body: |
+            Monthly pull of chain-store locations for "Where am I?" (scripts/build-stores.mjs). Data © OpenStreetMap contributors, ODbL.
+          add-paths: public/stores

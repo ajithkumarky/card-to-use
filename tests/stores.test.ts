@@ -1,0 +1,94 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { findMerchant } from '../src/core/merchants';
+import { distanceM, isStoreTile, nearbyStores, tileId, tileIdsFor, type StoreTile } from '../src/core/stores';
+import { BRANDS } from '../scripts/store-brands.mjs';
+import { pointsOf, queryFor, toTiles } from '../scripts/build-stores.mjs';
+
+const tile: StoreTile = {
+  v: 1,
+  b: ['Costco', 'Starbucks', 'Shell'],
+  s: [
+    [0, 377000, -1219000], // 37.7000, -121.9000
+    [1, 377003, -1219002], // a few meters away
+    [2, 377040, -1219000], // ~445 m north
+    [0, 377001, -1219001], // Costco mapped twice (building + point)
+  ],
+};
+
+describe('store tiles', () => {
+  it('names the one-degree square, including for negative longitudes', () => {
+    expect(tileId(37.7, -121.9)).toBe('37_-122');
+    expect(tileId(40.0, -74.0)).toBe('40_-74');
+  });
+  it('adds a neighbor only near an edge', () => {
+    expect(tileIdsFor(37.5, -121.5)).toEqual(['37_-122']);
+    expect(tileIdsFor(37.999, -121.5).sort()).toEqual(['37_-122', '38_-122']);
+    expect(tileIdsFor(37.999, -121.001)).toHaveLength(4);
+  });
+  it('rejects anything that is not a store tile, such as the app page', () => {
+    expect(isStoreTile(tile)).toBe(true);
+    expect(isStoreTile(null)).toBe(false);
+    expect(isStoreTile({ v: 1, b: ['A'], s: [[3, 1, 1]] })).toBe(false);
+    expect(isStoreTile('<!doctype html>')).toBe(false);
+  });
+});
+
+describe('nearbyStores', () => {
+  it('measures distance', () => {
+    expect(distanceM(37.7, -121.9, 37.7, -121.9)).toBe(0);
+    expect(Math.round(distanceM(37.7, -121.9, 37.8, -121.9))).toBeGreaterThan(11000);
+  });
+  it('lists the stores you are at, nearest first, with a doubly mapped store once', () => {
+    const r = nearbyStores([tile], 37.7, -121.9);
+    expect(r.map((s) => s.name)).toEqual(['Costco', 'Starbucks']);
+  });
+  it('falls back to the nearest one when nothing is within a short walk', () => {
+    const r = nearbyStores([tile], 37.7025, -121.9);
+    expect(r).toHaveLength(1);
+    expect(r[0].name).toBe('Shell');
+  });
+  it('finds nothing far from every store', () => {
+    expect(nearbyStores([tile], 38.5, -121.9)).toEqual([]);
+  });
+});
+
+describe('store build script', () => {
+  it('only lists merchants the app already knows', () => {
+    for (const b of BRANDS) expect(findMerchant(b.merchant)?.name, b.merchant).toBe(b.merchant);
+    expect(new Set(BRANDS.map((b) => b.merchant)).size).toBe(BRANDS.length);
+  });
+  it('builds a query that escapes names', () => {
+    const q = queryFor(["Dunkin'", 'Stop & Shop', 'T.J. Maxx']);
+    expect(q).toContain('T\\\\.J\\\\. Maxx');
+    expect(q).toContain('out center');
+  });
+  it('rounds to 4 places, uses a way center, and skips closed stores', () => {
+    const pts = pointsOf([
+      { lat: 37.700049, lon: -121.900051, tags: {} },
+      { center: { lat: 40.1, lon: -74.2 }, tags: {} },
+      { lat: 1, lon: 1, tags: { disused: 'yes' } },
+    ]);
+    expect(pts).toEqual([[377000, -1219001], [401000, -742000]]);
+  });
+  it('groups by square and the output round-trips through the runtime reader', () => {
+    const tiles = toTiles({ Costco: [[377000, -1219000], [377000, -1219000], [401000, -742000]], Target: [[377001, -1219000]] });
+    expect(tiles.map(([id]) => id).sort()).toEqual(['37_-122', '40_-75']);
+    const [, t] = tiles.find(([id]) => id === '37_-122')!;
+    expect(isStoreTile(t)).toBe(true);
+    expect(t.s).toHaveLength(2);
+  });
+});
+
+describe('privacy of the nearby feature', () => {
+  const ui = readFileSync('src/ui/nearby.tsx', 'utf8');
+  it('reads the position once, on tap, never watching it', () => {
+    expect(ui).toContain('getCurrentPosition');
+    expect(ui).not.toMatch(/watchPosition/);
+  });
+  it('keeps the position and the matched store out of every network call and counter', () => {
+    expect(ui).not.toMatch(/track\(|sendBeacon|localStorage|sessionStorage|\/api\//);
+    expect(ui).toContain('fetch(tileUrl(id))');
+    expect(readFileSync('src/core/stores.ts', 'utf8')).not.toMatch(/fetch\(/);
+  });
+});

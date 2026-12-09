@@ -92,7 +92,7 @@ test.describe('Security headers', () => {
       expect(csp).not.toMatch(/script-src[^;]*('unsafe-inline'|'unsafe-eval'|\*)/);
       expect(h['x-content-type-options']).toBe('nosniff');
       expect(h['referrer-policy']).toBe('no-referrer');
-      expect(h['permissions-policy']).toContain('geolocation=()');
+      expect(h['permissions-policy']).toContain('geolocation=(self)');
       expect(h['strict-transport-security']).toMatch(/max-age=\d{7,}/);
     });
   }
