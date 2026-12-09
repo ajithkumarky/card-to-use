@@ -1,7 +1,9 @@
 name: Refresh store locations
 
 # Monthly: pulls chain-store locations from OpenStreetMap (Overpass) into public/stores/ and opens a PR with the
-# result. Runs on GitHub's side and touches no user data. Merging the PR deploys the new files with the site.
+# result. The chains are split across parallel jobs so each finishes quickly on the shared public servers; a chain
+# whose job fails keeps last month's stores. Runs on GitHub's side and touches no user data. Merging the PR
+# deploys the new files with the site.
 on:
   workflow_dispatch:
   schedule:
@@ -12,15 +14,41 @@ permissions:
   pull-requests: write
 
 jobs:
-  stores:
+  pull:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/build-stores.mjs
+      - run: node scripts/build-stores.mjs --shard ${{ matrix.shard }}/12 --points-out out/${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shard-${{ matrix.shard }}
+          path: out/
+          if-no-files-found: ignore
+
+  build:
+    needs: pull
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: shards
+      - run: node scripts/build-stores.mjs --merge shards
       - uses: peter-evans/create-pull-request@v7
         with:
           branch: chore/refresh-stores
@@ -28,4 +56,5 @@ jobs:
           commit-message: Refresh store locations from OpenStreetMap
           body: |
             Monthly pull of chain-store locations for "Where am I?" (scripts/build-stores.mjs). Data © OpenStreetMap contributors, ODbL.
+            Chains that failed to refresh keep last month's stores; see the build job's log for the list.
           add-paths: public/stores
