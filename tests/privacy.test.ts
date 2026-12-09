@@ -37,13 +37,14 @@ describe('Content-Security-Policy (public/_headers)', () => {
 });
 
 describe('network calls in the app', () => {
-  it('only uses fetch, and only for the three same-site endpoints', () => {
+  it('only uses fetch, and only for same-site endpoints and static store files', () => {
     const urls = new Set<string>();
     for (const f of source) {
       const text = readFileSync(f, 'utf8');
       for (const m of text.matchAll(/\bfetch\(\s*([^,)]+)/g)) urls.add(m[1].trim());
     }
-    expect([...urls].sort()).toEqual(["'/api/event'", "'/api/feedback'", "'/api/rotating'"]);
+    // tileUrl(id) is a static file for a one-degree map square, so the site never sees a point (see src/core/stores.ts).
+    expect([...urls].sort()).toEqual(["'/api/event'", "'/api/feedback'", "'/api/rotating'", 'tileUrl(id']);
   });
 
   it('has no beacons, sockets, XHR, event streams or injected scripts', () => {

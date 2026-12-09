@@ -31,6 +31,8 @@ self.addEventListener('fetch', (event) => {
   // Never cache analytics, feedback, stats, or sign-in endpoints.
   if (url.pathname.startsWith('/api/') && url.pathname !== '/api/rotating') return;
   if (url.pathname.startsWith('/signin')) return;
+  // Store files are refreshed monthly and fetched by map square: leave them to the browser's own HTTP cache.
+  if (url.pathname.startsWith('/stores/')) return;
 
   // Quarterly rotating categories: serve cached copy immediately offline, refresh in background when online.
   if (url.pathname === '/api/rotating') {

@@ -10,6 +10,7 @@ import { cardMeta } from './views/cardLook';
 import { Mini, OnlineOnly } from './views';
 import { StaleNotice } from './rotatingNotice';
 import { track } from './usage';
+import { NearbyStores } from './nearby';
 import { CATEGORY_SLUGS } from '../seo/pages';
 
 /** Places to pay, offered as suggestions: the merchant directory plus the brands whose cards pay a bonus. */
@@ -195,6 +196,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
           />
         </label>
       </div>
+      {!typed && !chosen && <NearbyStores onPick={onMerchant} />}
       {activeSub && activeSubCard && onToggleSub && (
         <div className={`sub-banner${activeSub.active ? '' : ' paused'}`} role="status">
           <span>

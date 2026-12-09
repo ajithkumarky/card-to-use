@@ -166,3 +166,12 @@ What the catalog leaves out on purpose:
 - Combined caps shared by several categories are applied to each category separately, and each card's note says so.
 
 Point values (`programs`) come in two numbers. `bestCents` is TapRight's own estimate of a realistic best value, an assumption for comparing cards (Wells Fargo at 1.5¢ is the roughest). Change it here when you decide a program is worth more or less. `cashCents` is the cash-out or statement-credit value, or, for airline and hotel programs that can't be cashed out, a typical low-effort redemption such as Delta's Pay with Miles at 1¢.
+
+## Nearby stores ("Where am I?")
+
+Home has a **Where am I?** button. When tapped, the browser reads its position once (nothing runs in the background) and finds the closest chain stores, which the person taps to run the normal lookup. It is built so that nothing about where someone is ever leaves the device:
+
+- The store data is static files in `public/stores/`, one per one-degree map square (`37_-122.json`, about 110 km across). The page requests only the square it is in, plus a neighbor when within about 1 km of an edge, so the host learns a region, not a point. Matching runs in the browser (`src/core/stores.ts`, `src/ui/nearby.tsx`). The position is never sent, stored or counted, no analytics event records the matched store, and no third-party places service is used. `tests/privacy.test.ts` and `tests/stores.test.ts` guard this.
+- `scripts/build-stores.mjs` builds the files from OpenStreetMap through the Overpass API for the chains in `scripts/store-brands.mjs` (each must be a merchant in `src/core/merchants.ts`). Coordinates are rounded to about 10 m. `.github/workflows/stores.yml` runs it monthly (or by hand: Actions → Refresh store locations) and opens a PR. Locally: `node scripts/build-stores.mjs`. It refuses to replace the files if the pull comes back nearly empty.
+- The files are ODbL data and stay separate from the card data, linked only by merchant name. The app shows "© OpenStreetMap contributors" next to the button and `public/stores/LICENSE.txt` ships with the data.
+- Until the first pull is merged there are no files, and the button says there's no data for the area yet. Local shops are only as good as OpenStreetMap's coverage, so typing a store stays the fallback.

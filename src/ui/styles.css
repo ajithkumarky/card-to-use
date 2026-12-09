@@ -945,3 +945,10 @@ label.find.big{margin:0}
 .hh-overlaps h3{margin:0 0 8px;font-size:16px}
 .hh-overlaps ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5}
 .hh-overlaps li+li{margin-top:4px}
+
+/* "Where am I?" on Home */
+.nearby{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0}
+.nearby-list{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%}
+.nearby-note{color:var(--mut);font-size:13px}
+.nearby-note.credit{flex-basis:100%;font-size:12px}
+.nearby-btn:disabled{opacity:.6;cursor:progress}
