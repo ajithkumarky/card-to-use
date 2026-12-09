@@ -6,9 +6,11 @@
  * Coordinates are rounded to 4 decimals (about 10 m). Data © OpenStreetMap contributors, ODbL (public/stores/LICENSE.txt).
  *
  * Usage: node scripts/build-stores.mjs [--out public/stores] [--only Costco,Target] [--from-json file.json]
+ *   In CI the pull is split so each job finishes quickly: `--shard 2/8 --points-out shards/2.json` pulls one slice,
+ *   then `--merge shards` combines every slice into the tile files.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { BRANDS } from './store-brands.mjs';
 
 /** Public Overpass servers, tried in turn: when one is overloaded (HTTP 502/504/429) the next takes over. */
@@ -19,6 +21,9 @@ const MIRRORS = process.env.OVERPASS_URL
 const BOXES = ['24.3,-125.1,49.6,-66.8', '51,-170,72,-129', '18.5,-161,22.5,-154.5'];
 const UA = 'TapRight-store-build (static store-file generator)';
 const BATCH = 4;
+const T0 = Date.now();
+/** Progress line with elapsed time, written straight away so a running job's log shows it. */
+const log = (msg) => console.log(`[${String(Math.round((Date.now() - T0) / 1000)).padStart(5)}s] ${msg}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const args = process.argv.slice(2);
@@ -26,6 +31,9 @@ const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : unde
 const out = opt('--out') ?? 'public/stores';
 const only = opt('--only')?.split(',');
 const fromJson = opt('--from-json');
+const shard = opt('--shard'); // "2/8": the second of eight slices of the chains
+const pointsOut = opt('--points-out') ?? 'shard.json';
+const mergeDir = opt('--merge'); // a folder of the shards' files
 
 const esc = (s) => s.replace(/[\\"]/g, '\\$&');
 
@@ -84,14 +92,17 @@ async function request(query, label) {
   for (let round = 0; round < 3; round++) {
     for (const url of MIRRORS) {
       try {
+        const started = Date.now();
+        log(`${label}: asking ${new URL(url).host}`);
         const res = await fetch(url, { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(query)}`, signal: AbortSignal.timeout(300_000) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         if (/error|timed out|out of memory/i.test(json.remark ?? '')) throw new Error(`Overpass remark: ${json.remark}`);
+        log(`${label}: ${json.elements?.length ?? 0} elements in ${Math.round((Date.now() - started) / 1000)}s`);
         return json.elements ?? [];
       } catch (e) {
         lastError = `${new URL(url).host}: ${e.message}`;
-        console.warn(`${label}: ${lastError}`);
+        log(`${label}: failed (${lastError})`);
         await sleep(5000 + Math.random() * 5000);
       }
     }
@@ -138,49 +149,80 @@ function readExisting(dir, merchants) {
   return byBrand;
 }
 
-async function main() {
+/** Pulls every brand given, with one more try at the end for those that failed. Returns { byBrand, failed }. */
+async function pullAll(brands) {
   const byBrand = {};
   let failed = [];
-  const brands = BRANDS.filter((b) => !only || only.includes(b.merchant));
-  if (fromJson) {
-    Object.assign(byBrand, Object.fromEntries(Object.entries(JSON.parse(readFileSync(fromJson, 'utf8'))).map(([m, els]) => [m, pointsOf(els)])));
-  } else {
-    for (let i = 0; i < brands.length; i += BATCH) {
-      const r = await pullGroup(brands.slice(i, i + BATCH));
+  for (let i = 0; i < brands.length; i += BATCH) {
+    const r = await pullGroup(brands.slice(i, i + BATCH));
+    Object.assign(byBrand, r.result);
+    failed.push(...r.failed);
+    for (const [m, p] of Object.entries(r.result)) log(`${m}: ${p.length} stores${p.length < 50 ? '  <-- very few, check its OSM spelling' : ''}`);
+    log(`${Math.min(i + BATCH, brands.length)} of ${brands.length} chains done`);
+    await sleep(3000);
+  }
+  if (failed.length) {
+    console.warn(`Retrying ${failed.length} brands after a pause: ${failed.join(', ')}`);
+    await sleep(120_000);
+    const again = [];
+    for (const m of failed) {
+      const r = await pullGroup(brands.filter((b) => b.merchant === m));
       Object.assign(byBrand, r.result);
-      failed.push(...r.failed);
-      for (const [m, p] of Object.entries(r.result)) console.log(`${m}: ${p.length}`);
-      await sleep(5000);
+      again.push(...r.failed);
     }
-    // One more go at the brands that failed, after the servers have had time to settle.
-    if (failed.length) {
-      console.warn(`Retrying ${failed.length} brands after a pause: ${failed.join(', ')}`);
-      await sleep(120_000);
-      const again = [];
-      for (const m of failed) {
-        const r = await pullGroup(brands.filter((b) => b.merchant === m));
-        Object.assign(byBrand, r.result);
-        again.push(...r.failed);
-      }
-      failed = again;
-    }
-    if (failed.length) {
-      // Keep what the site already has for them rather than dropping the chain.
-      const old = readExisting(out, new Set(failed));
-      for (const m of failed) if (old[m]) byBrand[m] = old[m];
-      console.warn(`Could not refresh ${failed.length} brands (${failed.join(', ')}); kept last month's stores for ${failed.filter((m) => old[m]).length}.`);
-    }
+    failed = again;
+  }
+  return { byBrand, failed };
+}
+
+/** Writes the tile files from per-brand points. Brands in `failed` keep what the files on disk already hold. */
+function writeTiles(byBrand, failed, brandCount, partial) {
+  if (failed.length) {
+    const old = readExisting(out, new Set(failed));
+    for (const m of failed) if (old[m]) byBrand[m] = old[m];
+    console.warn(`Could not refresh ${failed.length} brands (${failed.join(', ')}); kept last month's stores for ${failed.filter((m) => old[m]).length}.`);
   }
   const total = Object.values(byBrand).reduce((n, p) => n + p.length, 0);
   // A pull that mostly failed or came back nearly empty is an error, not a reason to wipe the site's data.
-  if (!only && failed.length > brands.length * 0.25) throw new Error(`${failed.length} of ${brands.length} brands failed; refusing to replace the files.`);
-  if (!only && total < 20000) throw new Error(`Only ${total} stores came back; refusing to replace the files.`);
-  if (!only) rmSync(out, { recursive: true, force: true }); // a partial run adds to what's there
+  if (!partial && failed.length > brandCount * 0.25) throw new Error(`${failed.length} of ${brandCount} brands failed; refusing to replace the files.`);
+  if (!partial && total < 20000) throw new Error(`Only ${total} stores came back; refusing to replace the files.`);
+  if (!partial) rmSync(out, { recursive: true, force: true }); // a partial run adds to what's there
   mkdirSync(out, { recursive: true });
   const tiles = toTiles(byBrand);
   for (const [id, tile] of tiles) writeFileSync(join(out, `${id}.json`), JSON.stringify(tile));
   writeFileSync(join(out, 'LICENSE.txt'), 'Store locations © OpenStreetMap contributors, available under the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/).\nSee https://www.openstreetmap.org/copyright\n');
   console.log(`Wrote ${tiles.length} files, ${total} stores${failed.length ? `; ${failed.length} brands not refreshed: ${failed.join(', ')}` : ''}.`);
+}
+
+async function main() {
+  let brands = BRANDS.filter((b) => !only || only.includes(b.merchant));
+  if (shard) {
+    // Pull one slice of the chains and save the raw points, for the matrix job in .github/workflows/stores.yml.
+    const [i, n] = shard.split('/').map(Number);
+    brands = brands.filter((_, k) => k % n === i - 1);
+    const { byBrand, failed } = await pullAll(brands);
+    mkdirSync(dirname(pointsOut), { recursive: true });
+    writeFileSync(pointsOut, JSON.stringify({ points: byBrand, failed }));
+    console.log(`Shard ${shard}: ${Object.keys(byBrand).length} brands, ${failed.length} failed.`);
+  } else if (mergeDir) {
+    // Combine the shards' files. A chain whose shard never reported counts as failed.
+    const byBrand = {};
+    const failed = new Set();
+    for (const f of (existsSync(mergeDir) ? readdirSync(mergeDir, { recursive: true }) : []).filter((f) => f.endsWith('.json'))) {
+      const part = JSON.parse(readFileSync(join(mergeDir, f), 'utf8'));
+      Object.assign(byBrand, part.points);
+      for (const m of part.failed) failed.add(m);
+    }
+    for (const b of brands) if (!(b.merchant in byBrand)) failed.add(b.merchant);
+    for (const m of failed) delete byBrand[m];
+    writeTiles(byBrand, [...failed], brands.length, !!only);
+  } else if (fromJson) {
+    const byBrand = Object.fromEntries(Object.entries(JSON.parse(readFileSync(fromJson, 'utf8'))).map(([m, els]) => [m, pointsOf(els)]));
+    writeTiles(byBrand, [], brands.length, !!only);
+  } else {
+    const { byBrand, failed } = await pullAll(brands);
+    writeTiles(byBrand, failed, brands.length, !!only);
+  }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main().catch((e) => (console.error(e), process.exit(1)));
