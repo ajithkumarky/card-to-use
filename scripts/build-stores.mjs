@@ -21,6 +21,9 @@ const MIRRORS = process.env.OVERPASS_URL
 const BOXES = ['24.3,-125.1,49.6,-66.8', '51,-170,72,-129', '18.5,-161,22.5,-154.5'];
 const UA = 'TapRight-store-build (static store-file generator)';
 const BATCH = 4;
+const T0 = Date.now();
+/** Progress line with elapsed time, written straight away so a running job's log shows it. */
+const log = (msg) => console.log(`[${String(Math.round((Date.now() - T0) / 1000)).padStart(5)}s] ${msg}`);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const args = process.argv.slice(2);
@@ -89,14 +92,17 @@ async function request(query, label) {
   for (let round = 0; round < 3; round++) {
     for (const url of MIRRORS) {
       try {
+        const started = Date.now();
+        log(`${label}: asking ${new URL(url).host}`);
         const res = await fetch(url, { method: 'POST', headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded' }, body: `data=${encodeURIComponent(query)}`, signal: AbortSignal.timeout(300_000) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         if (/error|timed out|out of memory/i.test(json.remark ?? '')) throw new Error(`Overpass remark: ${json.remark}`);
+        log(`${label}: ${json.elements?.length ?? 0} elements in ${Math.round((Date.now() - started) / 1000)}s`);
         return json.elements ?? [];
       } catch (e) {
         lastError = `${new URL(url).host}: ${e.message}`;
-        console.warn(`${label}: ${lastError}`);
+        log(`${label}: failed (${lastError})`);
         await sleep(5000 + Math.random() * 5000);
       }
     }
@@ -151,7 +157,8 @@ async function pullAll(brands) {
     const r = await pullGroup(brands.slice(i, i + BATCH));
     Object.assign(byBrand, r.result);
     failed.push(...r.failed);
-    for (const [m, p] of Object.entries(r.result)) console.log(`${m}: ${p.length}`);
+    for (const [m, p] of Object.entries(r.result)) log(`${m}: ${p.length} stores${p.length < 50 ? '  <-- very few, check its OSM spelling' : ''}`);
+    log(`${Math.min(i + BATCH, brands.length)} of ${brands.length} chains done`);
     await sleep(3000);
   }
   if (failed.length) {
