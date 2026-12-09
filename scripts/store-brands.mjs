@@ -2,7 +2,7 @@
  * Chains the store files cover. `merchant` must be a name in src/core/merchants.ts (tests check it), so tapping a
  * nearby store runs the normal lookup. `osm` lists the OpenStreetMap `brand` / `name` values to match, exactly.
  */
-export const BRANDS = [
+const CURATED = [
   { merchant: 'Costco', osm: ['Costco', 'Costco Wholesale'] },
   { merchant: "Sam's Club", osm: ["Sam's Club"] },
   { merchant: "BJ's Wholesale", osm: ["BJ's Wholesale Club", "BJ's"] },
@@ -81,3 +81,61 @@ export const BRANDS = [
   { merchant: 'PetSmart', osm: ['PetSmart'] },
   { merchant: 'Petco', osm: ['Petco'] },
 ];
+
+/**
+ * Every other in-person chain the merchant directory knows, matched by its exact name unless OSM spells it differently
+ * (a few overrides below). Online-only, subscription, airline, utility and transit merchants have no storefront to find
+ * and are left out on purpose, as are names too generic to match safely (Giant, Visible, Wish, Gap).
+ */
+const SAME_NAME = [
+  // Dining
+  "Arby's", 'Jack in the Box', "Popeyes", 'KFC', 'Little Caesars', "Papa John's", "Jimmy John's", "Jersey Mike's", 'Firehouse Subs', 'Wingstop', 'Buffalo Wild Wings',
+  "Raising Cane's", 'Whataburger', 'In-N-Out', "Culver's", "Zaxby's", 'Bojangles', 'Dairy Queen', 'Krispy Kreme', 'Tim Hortons', 'Dutch Bros', "Peet's Coffee",
+  'Caribou Coffee', 'Tropical Smoothie', 'Smoothie King', 'Qdoba', "Moe's Southwest", 'Del Taco', 'El Pollo Loco', 'Noodles & Company', 'Potbelly',
+  "McAlister's", "Jason's Deli", 'Einstein Bros', "Auntie Anne's", 'Cinnabon', 'Baskin-Robbins', 'Cold Stone', "Denny's", 'IHOP', 'Waffle House',
+  'Cracker Barrel', "Chili's", 'Sweetgreen', 'Shake Shack', 'Cheesecake Factory',
+  // Groceries
+  'Smart & Final', 'Grocery Outlet', 'Lidl', 'Save A Lot', 'Piggly Wiggly', 'Winn-Dixie', 'Ingles', 'Weis Markets', 'Price Chopper', 'Hannaford', "Shaw's", 'Jewel-Osco',
+  'Tom Thumb', 'Randalls', 'Pavilions', 'King Soopers', "Fry's Food", "Smith's Food", 'QFC', 'Dillons', "Mariano's", "Pick 'n Save", 'Schnucks', "Raley's", 'Stater Bros',
+  '99 Ranch', 'H Mart', 'Natural Grocers', 'The Fresh Market', 'Cub Foods', 'Festival Foods', 'Food 4 Less',
+  // Gas and charging
+  'Phillips 66', 'Conoco', 'Texaco', 'Sinclair', 'Kum & Go', "Love's Travel", 'Pilot Travel', 'Flying J', 'Murphy USA', 'Thorntons', 'Kwik Trip', 'GetGo', 'Cumberland Farms', 'Maverik',
+  "Rutter's", 'Royal Farms', 'Marathon Petroleum', 'Arco', 'EVgo',
+  // Drugstores
+  'Duane Reade', 'Bartell Drugs',
+  // Entertainment
+  'Regal', 'Cinemark', 'Alamo Drafthouse', 'Topgolf', 'Main Event', 'Chuck E. Cheese', 'Bowlero',
+  // Hotels and rentals
+  'Best Western', 'Motel 6', 'Red Roof', 'Extended Stay America', 'Hertz', 'Avis', 'Enterprise Rent-A-Car',
+  // Everyday stores
+  "Kohl's", 'JCPenney', "Dillard's", 'Old Navy', 'Banana Republic', 'H&M', 'Zara', 'Uniqlo', 'American Eagle', 'Abercrombie', 'Hollister', 'Foot Locker', 'DSW',
+  'Famous Footwear', 'Ross Stores', 'Burlington', 'Five Below', 'Big Lots', "Ollie's", 'Family Dollar', 'Michaels', 'Hobby Lobby', 'Joann',
+  'Menards', 'Ace Hardware', 'Harbor Freight', 'AutoZone', "O'Reilly Auto", 'Advance Auto', 'Staples', 'Office Depot', 'GameStop', 'Verizon', 'AT&T', 'T-Mobile',
+];
+// Where OSM's tag differs from the app's merchant name.
+const OSM_NAMES = {
+  'In-N-Out': ['In-N-Out Burger', 'In-N-Out'],
+  'Tropical Smoothie': ['Tropical Smoothie Cafe'],
+  "Moe's Southwest": ["Moe's Southwest Grill"],
+  "McAlister's": ["McAlister's Deli"],
+  'Einstein Bros': ['Einstein Bros. Bagels'],
+  'Cold Stone': ['Cold Stone Creamery'],
+  "Fry's Food": ["Fry's Food Stores", "Fry's"],
+  "Smith's Food": ["Smith's", "Smith's Food and Drug"],
+  'Stater Bros': ['Stater Bros.'],
+  '99 Ranch': ['99 Ranch Market'],
+  "Love's Travel": ["Love's", "Love's Travel Stop"],
+  'Pilot Travel': ['Pilot', 'Pilot Travel Center'],
+  'Marathon Petroleum': ['Marathon'],
+  'Chuck E. Cheese': ["Chuck E. Cheese's", 'Chuck E. Cheese'],
+  'Red Roof': ['Red Roof Inn'],
+  'Abercrombie': ['Abercrombie & Fitch'],
+  'Ross Stores': ['Ross Dress for Less', 'Ross'],
+  "Ollie's": ["Ollie's Bargain Outlet"],
+  'Harbor Freight': ['Harbor Freight Tools'],
+  "O'Reilly Auto": ["O'Reilly Auto Parts"],
+  'Advance Auto': ['Advance Auto Parts'],
+  'Enterprise Rent-A-Car': ['Enterprise Rent-A-Car', 'Enterprise'],
+};
+
+export const BRANDS = [...CURATED, ...SAME_NAME.map((n) => ({ merchant: n, osm: OSM_NAMES[n] ?? [n] }))];
