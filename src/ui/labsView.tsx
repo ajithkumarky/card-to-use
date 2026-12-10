@@ -182,7 +182,7 @@ function PrivacySection({ secrets }: { secrets: string[] }) {
       </div>
       {grouped.size > 0 && (
         <>
-          <h3>What was sent</h3>
+          <h2 className="h3">What was sent</h2>
           <ul className="remind">
             {[...grouped.entries()].map(([k, g]) => {
               const path = k.split(' ')[1];
@@ -194,10 +194,10 @@ function PrivacySection({ secrets }: { secrets: string[] }) {
       {other.length > 0 && (
         <p className="note">From other sites: {[...new Set(other.map((o) => o.target))].join(', ')}. These are downloads to your browser (for example Cloudflare’s own traffic measurement), not uploads of your data.</p>
       )}
-      <h3>The rules the browser enforces</h3>
+      <h2 className="h3">The rules the browser enforces</h2>
       <p className="note">This site’s Content-Security-Policy tells the browser which addresses the page may contact. If the code ever tried another one, the browser would block it.</p>
       <pre className="csp">{directive('connect-src') || 'connect-src \'self\''}{'\n'}{directive('form-action')}{'\n'}{directive('frame-ancestors')}</pre>
-      <h3>Check it yourself</h3>
+      <h2 className="h3">Check it yourself</h2>
       <ol className="steps2">
         <li>Open your browser’s developer tools (F12, or Option+Command+I on a Mac) and choose the <b>Network</b> tab.</li>
         <li>Drop in a statement. You’ll see no request carrying it. The only posts are the counts above.</li>

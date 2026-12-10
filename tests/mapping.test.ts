@@ -71,3 +71,17 @@ describe('unmatched labels', () => {
     expect(unmatchedLabels([t('5678')], w, { '5678': 'chase-sapphire-preferred' })).toEqual([]);
   });
 });
+
+describe('names that collide with Object.prototype', () => {
+  it('categorizes a merchant called "constructor" instead of throwing', () => {
+    expect(categorize('CONSTRUCTOR', '')).toBe('other');
+    expect(categorize('constructor', '', {})).toBe('other');
+  });
+});
+
+describe('abbreviated card labels', () => {
+  it('reads "pref" as Preferred', () => {
+    const csp = cards.find((c) => c.name === 'Sapphire Preferred')!;
+    expect(matchCardLabel('chase sapphire pref visa ending 1234', [csp])?.id).toBe(csp.id);
+  });
+});

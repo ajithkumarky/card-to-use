@@ -105,7 +105,7 @@ export function ColumnsView({ files, activeId, onActive, file, cols, onCols, neg
             {labels.slice(0, 20).map((l) => (
               <label key={l}>
                 “{l}”
-                <select value={cardLabels[l] ?? matchCardLabel(l, held)?.id ?? ''} onChange={(e) => onCardLabel(l, e.target.value)}>
+                <select value={(Object.prototype.hasOwnProperty.call(cardLabels, l) ? cardLabels[l] : undefined) ?? matchCardLabel(l, held)?.id ?? ''} onChange={(e) => onCardLabel(l, e.target.value)}>
                   <option value="">Not one of my cards</option>
                   {held.map((c) => <option key={c.id} value={c.id}>{fullName(c)}</option>)}
                 </select>

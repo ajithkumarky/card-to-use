@@ -91,8 +91,13 @@ export function TransferPanel({ held, mode, rotating, choices, custom, subTarget
                 </svg>
               </div>
             ) : (
-              <p className="note">Your wallet (with custom cards) is larger than one QR code — use the private link button instead.</p>
+              <p className="note">Your wallet (with custom cards) is larger than one QR code — use the private link button instead, and open that link on your phone (for example by sending it to yourself).</p>
             )}
+            <ol className="note qr-steps">
+              <li>Open your phone’s <b>Camera</b> app (there is no scan button inside TapRight).</li>
+              <li>Point it at this code and tap the link that pops up.</li>
+              <li>TapRight opens on your phone and asks before it imports anything.</li>
+            </ol>
             <div className="transfer-actions">
               {household?.enabled && (
                 <label className="ck" style={{ marginBottom: 10 }}>

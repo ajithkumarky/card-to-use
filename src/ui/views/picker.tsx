@@ -40,7 +40,7 @@ export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommend
   );
   return (
     <section className="form picker">
-      <h3>Which cards do you hold?</h3>
+      <h2 className="h3">Which cards do you hold?</h2>
       <p className="note">{intro ?? `Search for each card you have, or tap a popular one.${onCustom ? ' Not listed? Add your own card below.' : ''}`}</p>
       <label className="find big">
         Find a card

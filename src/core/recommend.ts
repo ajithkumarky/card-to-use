@@ -120,6 +120,9 @@ function earnedOnOneCard(card: Card, spend: number, cat: CategoryId, brand: Bran
   return ((atRate * r.rate + (spend - atRate) * card.base) * cpp) / 100;
 }
 
+/** A saved choice for a file label, ignoring Object.prototype names such as a card label "constructor". */
+const savedCard = (cardLabels: Record<string, string>, label: string) => (Object.prototype.hasOwnProperty.call(cardLabels, label) ? cardLabels[label] : '');
+
 const FILLER = /\b(credit|card|cards|visa|mastercard|master|amex|signature|world|elite|account|acct|ending|in|no|number|the|my|personal)\b/g;
 const ISSUER_WORDS: Record<string, string[]> = {
   Chase: ['chase'],
@@ -134,7 +137,8 @@ const ISSUER_WORDS: Record<string, string[]> = {
 };
 
 /** Lowercase, no ®/™ or punctuation, single spaces: "Chase Sapphire® Preferred - 1234" becomes "chase sapphire preferred 1234". */
-const plainLabel = (s: string) => s.toLowerCase().replace(/[®™©]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
+const plainLabel = (s: string) =>
+  s.toLowerCase().replace(/[®™©]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').replace(/\b(pref|prefd|prfd)\b/g, 'preferred').trim();
 const words = (s: string) => plainLabel(s).replace(FILLER, ' ').split(' ').filter(Boolean);
 
 /**
@@ -177,7 +181,7 @@ export function unmatchedLabels(transactions: { cardLabel: string }[], held: Car
   const counts = new Map<string, number>();
   for (const t of transactions) {
     if (!t.cardLabel) continue;
-    if (byId.has(cardLabels[t.cardLabel] ?? '') || matchCardLabel(t.cardLabel, held)) continue;
+    if (byId.has(savedCard(cardLabels, t.cardLabel)) || matchCardLabel(t.cardLabel, held)) continue;
     counts.set(t.cardLabel, (counts.get(t.cardLabel) ?? 0) + 1);
   }
   return [...counts].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count);
@@ -212,7 +216,7 @@ export function buildPlan(input: PlanInput): Plan {
   if (hasLabels && held.length) {
     actualByCat = new Map();
     for (const { t, cat, brand } of tagged) {
-      const card = byId.get(cardLabels[t.cardLabel] ?? '') ?? matchCardLabel(t.cardLabel, held);
+      const card = byId.get(savedCard(cardLabels, t.cardLabel)) ?? matchCardLabel(t.cardLabel, held);
       if (card) matched++;
       // Unmatched purchases are assumed to earn 1 cent per dollar.
       const cents = card ? rateFor(card, cat, brand).rate * centsPerPoint(card, programs, mode) : 1;

@@ -313,7 +313,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                 <Mini card={c} />
                 <span className="tb-name"><b>{c.name}</b> <small>{cardMeta(c)}</small></span>
                 <span className="fee-pill">{c.annualFee ? `${usd(c.annualFee)}/yr` : 'No fee'}</span>
-                <button type="button" className="linkish tb-remove" onClick={() => onHeld(ids.filter((x) => x !== c.id))}>Remove</button>
+                <button type="button" className="linkish tb-remove" aria-label={`Remove ${c.name}`} onClick={() => onHeld(ids.filter((x) => x !== c.id))}>Remove</button>
               </div>
               <CardArt card={c} />
               <p className="kvline">{program.name}{c.program !== 'cash' ? ` · ${program.bestCents}¢ best / ${program.cashCents}¢ cash` : ''}</p>
@@ -441,7 +441,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                   <WalletVerdict card={c} earned={sum.earned} adds={adds?.get(c.id)} />
                 </>
               )}
-              <button className="btn ghost tile-remove" onClick={() => onHeld(ids.filter((x) => x !== c.id))}>Remove</button>
+              <button className="btn ghost tile-remove" aria-label={`Remove ${c.name}`} onClick={() => onHeld(ids.filter((x) => x !== c.id))}>Remove</button>
             </article>
           );
         })}
