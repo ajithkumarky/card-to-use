@@ -150,7 +150,7 @@ function readExisting(dir, merchants) {
 }
 
 /** Pulls every brand given, with one more try at the end for those that failed. Returns { byBrand, failed }. */
-async function pullAll(brands) {
+async function pullAll(brands, onProgress = () => {}) {
   const byBrand = {};
   let failed = [];
   for (let i = 0; i < brands.length; i += BATCH) {
@@ -159,6 +159,7 @@ async function pullAll(brands) {
     failed.push(...r.failed);
     for (const [m, p] of Object.entries(r.result)) log(`${m}: ${p.length} stores${p.length < 50 ? '  <-- very few, check its OSM spelling' : ''}`);
     log(`${Math.min(i + BATCH, brands.length)} of ${brands.length} chains done`);
+    onProgress(byBrand, failed);
     await sleep(3000);
   }
   if (failed.length) {
@@ -200,9 +201,11 @@ async function main() {
     // Pull one slice of the chains and save the raw points, for the matrix job in .github/workflows/stores.yml.
     const [i, n] = shard.split('/').map(Number);
     brands = brands.filter((_, k) => k % n === i - 1);
-    const { byBrand, failed } = await pullAll(brands);
     mkdirSync(dirname(pointsOut), { recursive: true });
-    writeFileSync(pointsOut, JSON.stringify({ points: byBrand, failed }));
+    // Saved after every batch, so a job that is cut off by its time limit still hands over what it finished.
+    const save = (points, failed) => writeFileSync(pointsOut, JSON.stringify({ points, failed }));
+    const { byBrand, failed } = await pullAll(brands, save);
+    save(byBrand, failed);
     console.log(`Shard ${shard}: ${Object.keys(byBrand).length} brands, ${failed.length} failed.`);
   } else if (mergeDir) {
     // Combine the shards' files. A chain whose shard never reported counts as failed.

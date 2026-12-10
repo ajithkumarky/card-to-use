@@ -20,13 +20,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/build-stores.mjs --shard ${{ matrix.shard }}/12 --points-out out/${{ matrix.shard }}.json
+      # Stopped at 35 minutes so the upload below still runs with whatever this shard finished.
+      - run: node scripts/build-stores.mjs --shard ${{ matrix.shard }}/24 --points-out out/${{ matrix.shard }}.json
+        timeout-minutes: 35
+        continue-on-error: true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -49,6 +52,12 @@ jobs:
           pattern: shard-*
           path: shards
       - run: node scripts/build-stores.mjs --merge shards
+      # Kept for a week in case the PR step below can't open the PR (see the note in the README).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-files
+          path: public/stores
+          retention-days: 7
       - uses: peter-evans/create-pull-request@v7
         with:
           branch: chore/refresh-stores
