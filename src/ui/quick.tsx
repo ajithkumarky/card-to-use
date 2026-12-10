@@ -236,6 +236,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
             </div>
           </div>
           {known && !chosen && known.note && <p className="matched-note">{known.note}</p>}
+          {known && !chosen && known.surcharge && <p className="matched-note surcharge-note">💳 Card fee: {known.surcharge.text} <a href={known.surcharge.source} target="_blank" rel="noopener noreferrer">Source</a></p>}
           {changing && (
             <CatChips cat={cat} onPick={(k) => { setChosen(k); setChanging(false); }} />
           )}
