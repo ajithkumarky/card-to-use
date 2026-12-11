@@ -150,6 +150,10 @@ A **Country** menu in the top bar switches the whole app between countries. One 
 - US-only features are switched off elsewhere: the rotating 5% feed, the "Where am I?" store tiles (`Region.nearby`) and the static `/best/` and `/cards/` guide pages (`Region.guides`).
 - Tests choose a country by setting `globalThis.__TAPRIGHT_REGION__` before importing a module (`tests/region.test.ts`).
 
+### India (draft data)
+
+`src/data/in/cards.json` holds about 15 popular Indian cards (HDFC, SBI Card, ICICI, Axis, HSBC, Amex India) with `"draft": true`: the figures were written from general knowledge and have **not** been compared with the banks' pages, so every screen says "Draft rates, not yet checked against the issuers" until someone verifies each card against its `issuerUrl` (and the bank's MITC document) and removes the flag. Cards publish earn rates as "N points per ₹150", stored per ₹100 (4 per ₹150 is 2.67). Exclusions (fuel, rent, wallet loads) are rate `0` or noted. Merchants, brands and statement wording are in `src/core/regions/in*.ts`.
+
 ## Updating card data
 
 Edit `src/data/cards.json` and set `lastChecked` (and `asOf`, its month) when you review rates. Each card's `issuerUrl` is the issuer's own page for it. A scheduled task checks every card against that page on the 1st of each month and opens a PR with any changes for review; it never merges. The steps and rules are in `docs/card-check.md`. Rates are per dollar (points) or percent (cash back); `cap` is a yearly dollar limit for that rate. Rotating 5% cards (Freedom Flex, Discover it) get this quarter's categories from the crawler below; the person can still change the ticks, which are saved per quarter.

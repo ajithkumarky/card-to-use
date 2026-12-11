@@ -1,5 +1,6 @@
 import type { Card } from '../core/types';
 import { Mini } from './views';
+import { money } from './format';
 
 interface RailProps {
   held: Card[];
@@ -25,7 +26,7 @@ export function WalletRail({ held, paused, onToggle }: RailProps) {
                 <Mini card={c} />
                 <span className="nm">
                   {c.name}
-                  <small>{c.network ? c.network[0].toUpperCase() + c.network.slice(1) : c.issuer} · {c.annualFee ? `$${c.annualFee} a year` : 'no annual fee'}</small>
+                  <small>{c.network ? c.network[0].toUpperCase() + c.network.slice(1) : c.issuer} · {c.annualFee ? `${money(c.annualFee)} a year` : 'no annual fee'}</small>
                 </span>
                 <span className={off ? '' : 'on'} aria-hidden="true">{off ? '+' : '✓'}</span>
               </button>

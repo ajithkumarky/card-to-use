@@ -127,7 +127,7 @@ function perkLine(c: Card): string {
   if (c.ftf === 0) bits.push('No foreign fee');
   else if (c.ftf) bits.push(`${c.ftf}% foreign fee`);
   if (c.protections?.rentalCdw === 'primary') bits.push('Primary rental CDW');
-  if (c.protections?.cellPhone) bits.push(`$${c.protections.cellPhone} cell phone protection`);
+  if (c.protections?.cellPhone) bits.push(`${money(c.protections.cellPhone)} cell phone protection`);
   if (c.protections?.extendedWarranty) bits.push('+1 yr warranty');
   if (c.protections?.tripDelay) bits.push('Trip delay');
   return bits.join(' · ');
@@ -307,7 +307,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                   <b>{c.name}</b>
                   <small>{subline(c)}</small>
                 </span>
-                <span className="th-fee">{c.annualFee ? `$${c.annualFee}` : '$0'}</span>
+                <span className="th-fee">{money(c.annualFee)}</span>
                 <span className="th-chev" aria-hidden="true">▾</span>
               </button>
               <div className="tile-bar">

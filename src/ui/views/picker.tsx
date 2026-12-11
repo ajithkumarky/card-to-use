@@ -3,6 +3,7 @@ import { type Card } from '../../core/types';
 import { fullName } from '../format';
 import { Mini, byIssuer } from './shared';
 import { CustomCardForm } from '../customCard';
+import { REGION } from '../../core/region';
 
 interface PickerProps {
   cards: Card[];
@@ -44,7 +45,7 @@ export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommend
       <p className="note">{intro ?? `Search for each card you have, or tap a popular one.${onCustom ? ' Not listed? Add your own card below.' : ''}`}</p>
       <label className="find big">
         Find a card
-        <input type="search" autoComplete="off" value={query} placeholder="Search cards, e.g. Sapphire" onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" autoComplete="off" value={query} placeholder={`Search cards, e.g. ${REGION.cardExample}`} onChange={(e) => setQuery(e.target.value)} />
       </label>
       {mine.length > 0 && (
         <div className="mine" aria-label="Cards you picked">

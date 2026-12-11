@@ -100,7 +100,7 @@ export function ColumnsView({ files, activeId, onActive, file, cols, onCols, neg
       {labels.length > 0 && held.length > 0 && (
         <>
           <h3>Which card is which?</h3>
-          <p className="note">Used to work out what you earn today. Purchases on a card you don’t match are counted at 1¢ per dollar.</p>
+          <p className="note">Used to work out what you earn today. Purchases on a card you don’t match are counted at 1% back.</p>
           <div className="map">
             {labels.slice(0, 20).map((l) => (
               <label key={l}>

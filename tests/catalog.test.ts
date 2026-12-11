@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalog, checkedOn, libraryCards, programs } from '../src/core/catalog';
+import { catalog, catalogFor, checkedOn, libraryCards, programs } from '../src/core/catalog';
 import { matchCardLabel } from '../src/core/recommend';
 import { CATEGORY_IDS, PROGRAM_IDS } from '../src/core/types';
 
@@ -11,7 +11,10 @@ describe('catalog', () => {
     expect(catalog.lastChecked).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(catalog.lastChecked.slice(0, 7)).toBe(catalog.asOf);
     expect(checkedOn).toMatch(/^[A-Z][a-z]+ \d{4}$/);
-    expect(Object.keys(programs).sort()).toEqual([...PROGRAM_IDS].sort());
+    // Programs of other countries live in their own catalogs (tests/india.test.ts); 'cash' is in each.
+    const elsewhere = new Set(catalogFor('in').programs.map((p) => p.id).concat(catalogFor('uk').programs.map((p) => p.id)));
+    elsewhere.delete('cash');
+    expect(Object.keys(programs).sort()).toEqual(PROGRAM_IDS.filter((id) => !elsewhere.has(id)).sort());
     for (const p of catalog.programs) {
       expect(p.bestCents).toBeGreaterThan(0);
       expect(p.cashCents).toBeGreaterThan(0);

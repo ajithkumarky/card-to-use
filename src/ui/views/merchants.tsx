@@ -5,6 +5,7 @@ import { centsPerPoint, rateFor } from '../../core/recommend';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode, type Transaction } from '../../core/types';
 import { cleanMerchant, rateText, money } from '../format';
 import { label, Mini } from './shared';
+import { REGION } from '../../core/region';
 
 interface MerchantsProps {
   transactions: Transaction[];
@@ -58,7 +59,7 @@ export function MerchantsView({ transactions, held, mode, overrides, onOverride,
       </p>
       <label className="find">
         Find a merchant
-        <input type="search" value={query} placeholder="Like Starbucks, Delta or Costco" onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" value={query} placeholder={`Like ${REGION.examples.slice(0, 3).join(', ')}`} onChange={(e) => setQuery(e.target.value)} />
       </label>
       <p className="note">
         {q
