@@ -16,6 +16,7 @@ import { applyChoices } from '../core/choices';
 import { MERCHANTS, type Merchant } from '../core/merchants';
 import { officialSite } from '../core/issuers';
 import { POINT_HELP } from '../ui/format';
+import { REGION, regionKey } from '../core/region';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { SOURCES, issuerPage, offerFor, quarterLabel, quarterOf, type RotatingFeed, type RotatingOffer } from '../core/rotating';
 import { CATEGORY_IDS, type Card, type CategoryId, type Network } from '../core/types';
@@ -27,7 +28,29 @@ const TOP = 10;
 
 export const slugify = (s: string) =>
   s.toLowerCase().replace(/\.com\b/g, ' com').replace(/&/g, ' and ').replace(/\+/g, ' plus ').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const money = (n: number) => `$${n.toLocaleString('en-US')}`;
+/** Country-specific wording. The US pages stay at the site root; the other countries live under /uk/ and /in/. */
+const NON_US = REGION.id !== 'us';
+export const PFX = NON_US ? `/${REGION.id}` : '';
+const SYM = REGION.symbol;
+const DEMONYM = { us: 'US', in: 'Indian', uk: 'UK' }[REGION.id];
+const UNIT_WORD = { us: 'dollar', in: 'rupee', uk: 'pound' }[REGION.id];
+/** The flat-rate card the fee sections compare against, in percent back. */
+const FLAT = { us: 2, in: 1.5, uk: 1 }[REGION.id];
+const money = (n: number) => `${SYM}${n.toLocaleString(REGION.locale)}`;
+/** A point's value: "1¢" in the US, "1p" in the UK, "₹0.5" in India. */
+const pv = (n: number) => (REGION.id === 'in' ? `₹${n}` : `${n}${REGION.valueSymbol}`);
+/** A rate for one category: "5x" for points, "5%" for cash; India's points are per ₹100. */
+const unitOf = (rate: number, isCash: boolean) => (isCash ? `${rate}%` : REGION.id === 'in' ? `${rate} pts per ₹100` : `${rate}x`);
+const POINTS_NOTE = {
+  us: 'about 1¢ a point on most programs, less on Amex, Bilt and hotel points',
+  uk: 'about 1p a point on most programs, less on Amex Membership Rewards and Nectar',
+  in: 'about ₹0.25 to ₹0.50 a point on most bank programs',
+}[REGION.id];
+const POINTS_BEST_NOTE = {
+  us: 'about 1.25–1.8¢ per point on the big bank programs',
+  uk: 'up to about 1.2p per Avios or Virgin point on flights',
+  in: 'up to about ₹1 per point on the premium cards’ travel portals',
+}[REGION.id];
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** "2026-11" → "November 2026". */
 const monthYear = (ym: string) => {
@@ -79,13 +102,21 @@ const CATEGORY_PHRASE: Record<CategoryId, string> = {
   other: 'everyday spending',
 };
 
+if (REGION.id === 'in') Object.assign(CATEGORY_PHRASE, { gas: 'fuel', transit: 'cabs and transit', drugstore: 'pharmacies', wholesale: 'wholesale and cash and carry', utilities: 'bills and recharges' });
+if (REGION.id === 'uk') Object.assign(CATEGORY_PHRASE, { gas: 'petrol and EV charging', transit: 'Uber and transit', drugstore: 'chemists', wholesale: 'cash and carry', utilities: 'bills and utilities' });
+
 /** Merchants with their own page, by the name in MERCHANTS. Picked for how often people search for them. */
-const MERCHANT_PAGES = [
+const MERCHANT_PAGES_BY_REGION: Record<string, string[]> = {
+  in: ['Swiggy', 'Zomato', 'Amazon', 'Flipkart', 'BigBasket', 'Blinkit', 'Myntra', 'IndiGo', 'MakeMyTrip', 'Uber', 'Ola', 'BookMyShow', 'Indian Oil', 'Reliance Digital', 'Apollo Pharmacy', 'Netflix', 'Airtel', 'Zepto', 'Nykaa', 'Croma', 'DMart', 'Cleartrip', 'IRCTC'],
+  uk: ['Tesco', "Sainsbury's", 'Asda', 'Morrisons', 'Waitrose', 'Aldi', 'Lidl', 'Amazon', 'Uber', 'Deliveroo', 'Costa', 'Greggs', 'Pret A Manger', 'Netflix', 'Trainline', 'easyJet', 'British Airways', 'Ryanair', 'Boots', 'TfL', 'Shell', 'BP', 'John Lewis', "Marks & Spencer", 'Primark', 'Just Eat'],
+};
+const MERCHANT_PAGES_US = [
   'Costco', 'Costco.com', 'Costco gas', "Sam's Club", 'Walmart', 'Walmart.com', 'Target', 'Target.com', 'Amazon', 'Whole Foods Market', "Trader Joe's", 'Kroger', 'Safeway',
   'Publix', 'H-E-B', 'Aldi', 'Instacart', 'Shell', 'Chevron', 'Exxon', 'Tesla Supercharger', 'Uber', 'Lyft', 'Uber Eats', 'DoorDash',
   'Starbucks', "McDonald's", 'Chipotle', 'Netflix', 'Spotify', 'Disney+', 'CVS', 'Walgreens', 'Airbnb', 'Expedia', 'Home Depot',
   'Best Buy', 'Apple Store', 'Verizon', 'Comcast Xfinity', 'Ticketmaster',
 ];
+const MERCHANT_PAGES = NON_US ? MERCHANT_PAGES_BY_REGION[REGION.id] : MERCHANT_PAGES_US;
 
 // ---- Ranking ----
 
@@ -132,13 +163,17 @@ const rankCategory = (cat: CategoryId) => {
 /** A flat-rate card earns the same everywhere; others fall back to a base rate outside their bonus categories. */
 const isFlat = (c: Card) => !Object.keys(c.rates).length && !c.brands && !c.choice && !c.rotating;
 
-const ROTATING_NOTE_COSTCO = `<p class="note"><b>Rotating 5% note:</b> Chase Freedom Flex (Mastercard) and Discover it (Discover) can earn 5% during warehouse quarters, but <b>online at Costco.com only</b>, since US Costco warehouses take Visa exclusively. See <a href="/rotating-categories">this quarter’s 5% categories</a>.</p>`;
+const ROTATING_NOTE_COSTCO_US = `<p class="note"><b>Rotating 5% note:</b> Chase Freedom Flex (Mastercard) and Discover it (Discover) can earn 5% during warehouse quarters, but <b>online at Costco.com only</b>, since US Costco warehouses take Visa exclusively. See <a href="/rotating-categories">this quarter’s 5% categories</a>.</p>`;
 
-const ROTATING_NOTE = `<p class="note">Chase Freedom Flex and Discover it can earn 5% here in quarters when this is one of their rotating categories. See <a href="/rotating-categories">this quarter’s 5% categories</a>.</p>`;
+const ROTATING_NOTE_US = `<p class="note">Chase Freedom Flex and Discover it can earn 5% here in quarters when this is one of their rotating categories. See <a href="/rotating-categories">this quarter’s 5% categories</a>.</p>`;
+
+const ROTATING_NOTE_COSTCO = NON_US ? '' : ROTATING_NOTE_COSTCO_US;
+const ROTATING_NOTE = NON_US ? '' : ROTATING_NOTE_US;
 
 function rateText(p: PurchasePick): string {
   if (p.card.program === 'cash') return `${p.rate}% back`;
   const word = MILES.has(p.card.program) ? 'mile' : 'point';
+  if (REGION.id === 'in') return `${p.rate} ${word}s per ₹100`;
   return `${p.rate}x ${p.rate === 1 ? word : `${word}s`}`;
 }
 
@@ -175,8 +210,22 @@ interface Page {
 const findBox = (label: string, placeholder: string) =>
   `<form class="find" role="search" action="#" data-filter><label for="hub-find">${esc(label)}</label><input id="hub-find" type="search" autocomplete="off" placeholder="${esc(placeholder)}"><p class="no-match" hidden>No guide matches that yet. <a href="/#use">Look up any store</a> to see which of your cards wins there.</p></form>`;
 
-export function layout({ path, title, description, body, jsonLd = [], crumbs = [], filter = false, points = false, mine = false }: Page): string {
-  const url = `${SITE}${path}`;
+/** Puts the country's folder on the guide links and the app's country on the home links, for the pages of a country other than the US. */
+function localize(html: string): string {
+  if (!NON_US) return html;
+  return html
+    .replace(/href="\/(best|cards|compare)(?=[\/"])/g, `href="${PFX}/$1`)
+    .replace(new RegExp(`${SITE}/(best|cards|compare)(?=[/"])`, 'g'), `${SITE}${PFX}/$1`)
+    .replace(/href="\/#/g, `href="/?country=${REGION.id}#`)
+    .replace(/href="\/"/g, `href="/?country=${REGION.id}"`);
+}
+
+export function layout(page: Page): string {
+  return localize(layoutHtml(page));
+}
+
+function layoutHtml({ path, title, description, body, jsonLd = [], crumbs = [], filter = false, points = false, mine = false }: Page): string {
+  const url = `${SITE}${PFX}${path}`;
   const trail = [['TapRight', '/'] as [string, string], ...crumbs];
   const ld = [
     ...jsonLd,
@@ -189,7 +238,7 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
       : []),
   ];
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${REGION.locale}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -211,7 +260,7 @@ export function layout({ path, title, description, body, jsonLd = [], crumbs = [
 <meta name="twitter:card" content="summary_large_image">
 ${ld.map((x) => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('\n')}
 </head>
-<body>
+<body${NON_US ? ` data-held-key="${regionKey('card-to-use:v1')}" data-sym="${SYM}"` : ''}>
 <nav class="topnav" aria-label="Pages"><div class="wrap"><a class="brand" href="/#home"><img src="/logo-on-dark.svg" alt="" width="24" height="24">TapRight</a>
 <div class="navtabs"><a href="/#home">Home</a><a href="/#cards">My cards</a><a href="/#plan">Statement</a><a href="/best/" aria-current="page">Guides</a></div>${points || path !== '/rotating-categories' ? `<div class="hdr-tools">${points ? HEADER_MODE : ''}${path !== '/rotating-categories' ? HEADER_THEME : ''}</div>` : ''}</div></nav>
 <main class="wrap">
@@ -255,22 +304,22 @@ function table(all: Ranked[], bizDefault = false): string {
   const rows = all.filter((p, i) => i < TOP + 8 || p.cashRank < TOP + 8);
   const filters = `<div class="fchips" data-filters${bizDefault ? ' data-biz-default="1"' : ''} role="group" aria-label="Filter the list" hidden><button type="button" data-f="biz" aria-pressed="false"><span class="long">Hide business cards</span><span class="short">Hide business</span></button><button type="button" data-f="nofee" aria-pressed="false"><span class="long">No annual fee</span><span class="short">No fee</span></button><button type="button" data-f="mine" aria-pressed="false" hidden>My cards</button></div>`;
   return `<p class="scope-label" data-scope>All cards (overall)</p><div class="tbar">${filters}</div><div class="scroll"><table data-top="${TOP}">
-<thead><tr><th>Card</th><th>Earns</th><th>Per $100</th></tr></thead>
+<thead><tr><th>Card</th><th>Earns</th><th>Per ${SYM}100</th></tr></thead>
 <tbody>
 ${[...rows]
   .sort((a, b) => a.cashRank - b.cashRank)
   .map(
-    (p, j) => `<tr data-best="${all.indexOf(p)}" data-cash="${p.cashRank}" data-id="${esc(p.card.id)}" data-biz="${isBusinessCard(p.card) ? 1 : 0}" data-fee="${p.card.annualFee ? 1 : 0}"${j < TOP ? '' : ' hidden'}><td><span class="n">${j + 1}.</span> <a href="/cards/${p.card.id}">${esc(cardName(p.card))}</a><span class="tag yours" hidden>Yours</span>${isBusinessCard(p.card) ? '<span class="tag">Business</span>' : ''}<small>${[fee(p.card), p.why].filter(Boolean).map(esc).join(' · ')}</small></td><td>${rateText(p)}</td><td data-vb="$${p.cents.toFixed(2)}" data-vc="$${p.cashCents.toFixed(2)}"><span class="v">$${p.cashCents.toFixed(2)}</span>${pts(p) && Math.abs(p.cashCents - p.cents) > 0.005 ? `<small class="c" hidden>$${p.cashCents.toFixed(2)} as cash</small>` : ''}</td></tr>`,
+    (p, j) => `<tr data-best="${all.indexOf(p)}" data-cash="${p.cashRank}" data-id="${esc(p.card.id)}" data-biz="${isBusinessCard(p.card) ? 1 : 0}" data-fee="${p.card.annualFee ? 1 : 0}"${j < TOP ? '' : ' hidden'}><td><span class="n">${j + 1}.</span> <a href="/cards/${p.card.id}">${esc(cardName(p.card))}</a><span class="tag yours" hidden>Yours</span>${isBusinessCard(p.card) ? '<span class="tag">Business</span>' : ''}<small>${[fee(p.card), p.why].filter(Boolean).map(esc).join(' · ')}</small></td><td>${rateText(p)}</td><td data-vb="${SYM}${p.cents.toFixed(2)}" data-vc="${SYM}${p.cashCents.toFixed(2)}"><span class="v">${SYM}${p.cashCents.toFixed(2)}</span>${pts(p) && Math.abs(p.cashCents - p.cents) > 0.005 ? `<small class="c" hidden>${SYM}${p.cashCents.toFixed(2)} as cash</small>` : ''}</td></tr>`,
   )
   .join('\n')}
 </tbody></table></div>
 <p class="note nomatch" hidden>No cards match these filters.</p>
-<p class="note" data-pm="best both" hidden>“Per $100” counts points at a typical transfer-partner value (about 1.25–1.8¢ per point on the big bank programs); the smaller figure is what they’re worth as cash. Welcome offers and credits aren’t included.</p>
-<p class="note" data-pm="cash">“Per $100” counts points at what they’re worth as cash (a statement credit or cash out: about 1¢ a point on most programs, less on Amex, Bilt and hotel points). Welcome offers and credits aren’t included.</p>`;
+<p class="note" data-pm="best both" hidden>“Per ${SYM}100” counts points at a typical transfer-partner value (${POINTS_BEST_NOTE}); the smaller figure is what they’re worth as cash. Welcome offers and credits aren’t included.</p>
+<p class="note" data-pm="cash">“Per ${SYM}100” counts points at what they’re worth as cash (a statement credit or cash out: ${POINTS_NOTE}). Welcome offers and credits aren’t included.</p>`;
 }
 
 /** Programs that call their currency miles. */
-const MILES = new Set(['c1', 'delta', 'united', 'aa', 'southwest', 'jetblue', 'aeroplan', 'frontier', 'emirates', 'lufthansa']);
+const MILES = new Set(['axis-miles', 'avios-uk', 'virgin', 'c1', 'delta', 'united', 'aa', 'southwest', 'jetblue', 'aeroplan', 'frontier', 'emirates', 'lufthansa']);
 
 const cardName = (c: Card) => (c.name.toLowerCase().startsWith(c.issuer.toLowerCase().split(' ')[0].toLowerCase()) ? c.name : `${c.issuer} ${c.name}`);
 
@@ -287,7 +336,7 @@ function itemList(name: string, rows: Ranked[]) {
 function summary(rows: Ranked[], what: string, attrs = ''): string {
   const top = rows[0];
   const free = rows.find((p) => !p.card.annualFee);
-  let s = `<p class="lede"${attrs}>The top earner for ${esc(what)} is the <b>${esc(cardName(top.card))}</b>${isBusinessCard(top.card) ? ' (a business card)' : ''}, at ${rateText(top)} (about $${top.cents.toFixed(2)} per $100 spent${top.card.annualFee ? `, with a ${money(top.card.annualFee)} annual fee` : ', with no annual fee'}).`;
+  let s = `<p class="lede"${attrs}>The top earner for ${esc(what)} is the <b>${esc(cardName(top.card))}</b>${isBusinessCard(top.card) ? ' (a business card)' : ''}, at ${rateText(top)} (about ${SYM}${top.cents.toFixed(2)} per ${SYM}100 spent${top.card.annualFee ? `, with a ${money(top.card.annualFee)} annual fee` : ', with no annual fee'}).`;
   if (free && free !== top) s += ` The best card with no annual fee is the <b>${esc(cardName(free.card))}</b>, at ${rateText(free)}.`;
   const cash = rows.find((p) => p.card.program === 'cash');
   if (cash && cash !== top && cash !== free) s += ` For simple cash back, the <b>${esc(cardName(cash.card))}</b> pays ${rateText(cash)}${cash.card.annualFee ? ` (${money(cash.card.annualFee)} fee)` : ' with no annual fee'}.`;
@@ -298,7 +347,7 @@ function summary(rows: Ranked[], what: string, attrs = ''): string {
 function summaries(rows: Ranked[], what: string): string {
   const cash = asCash(rows);
   if (!differs(rows.slice(0, TOP), cash.slice(0, TOP)) && !rows.some((p) => p.card.program !== 'cash' && Math.abs(p.cashCents - p.cents) > 0.005)) return summary(rows, what);
-  return `${summary(cash, what, ' data-pm="cash"').replace('per $100 spent', 'per $100 spent when points are cashed out')}\n${summary(rows, what, ' data-pm="best both" hidden')}`;
+  return `${summary(cash, what, ' data-pm="cash"').replace(`per ${SYM}100 spent`, `per ${SYM}100 spent when points are cashed out`)}\n${summary(rows, what, ' data-pm="best both" hidden')}`;
 }
 
 // ---- Guide layout: channel tabs, "your best card", quick picks ----
@@ -330,7 +379,7 @@ function picks(rows: Ranked[], attrs: string): string {
   const personal = rows.filter((p) => !isBusinessCard(p.card));
   const fee = (c: Card) => (c.annualFee ? `${money(c.annualFee)} a year` : 'No annual fee');
   const tile = (label: string, p?: Ranked) =>
-    p ? `<a class="pick" href="/cards/${p.card.id}"><span class="k">${label}</span><b>${esc(cardName(p.card))}</b><span class="s">${rateText(p)} · ${fee(p.card)}</span><span class="v">$${p.cents.toFixed(2)}<small> per $100</small></span></a>` : '';
+    p ? `<a class="pick" href="/cards/${p.card.id}"><span class="k">${label}</span><b>${esc(cardName(p.card))}</b><span class="s">${rateText(p)} · ${fee(p.card)}</span><span class="v">${SYM}${p.cents.toFixed(2)}<small> per ${SYM}100</small></span></a>` : '';
   const tiles = [
     tile('Best overall', personal[0]),
     tile('Best no annual fee', personal.find((p) => !p.card.annualFee)),
@@ -400,7 +449,7 @@ function categoryPage(cat: CategoryId): Page {
   return {
     path: `/best/${CATEGORY_SLUGS[cat]}`,
     title,
-    description: `The ${TOP} credit cards that earn the most on ${what}, ranked by value per dollar, with caps and annual fees. From about 100 US cards, checked ${AS_OF}.`,
+    description: `The ${TOP} credit cards that earn the most on ${what}, ranked by value per ${UNIT_WORD}, with caps and annual fees. From ${libraryCards.length} ${DEMONYM} cards, checked ${AS_OF}.`,
     crumbs: [['Best cards', '/best/'], [CATEGORY_LABELS[cat], `/best/${CATEGORY_SLUGS[cat]}`]],
     jsonLd: [itemList(title, rows)],
     points: true,
@@ -425,7 +474,7 @@ function merchantPage(m: Merchant): Page {
   return {
     path: `/best/${slug}`,
     title,
-    description: `Which credit card earns the most at ${m.name}? ${m.accepts?.length === 1 ? `${m.name} takes only ${m.accepts[0] === 'visa' ? 'Visa' : m.accepts[0]} credit cards. ` : ''}The top ${TOP} cards ranked by value per dollar, with caps and fees.`,
+    description: `Which credit card earns the most at ${m.name}? ${m.accepts?.length === 1 ? `${m.name} takes only ${m.accepts[0] === 'visa' ? 'Visa' : m.accepts[0]} credit cards. ` : ''}The top ${TOP} cards ranked by value per ${UNIT_WORD}, with caps and fees.`,
     crumbs: [['Best cards', '/best/'], [CATEGORY_LABELS[m.category], `/best/${CATEGORY_SLUGS[m.category]}`], [m.name, `/best/${slug}`]],
     jsonLd: [itemList(title, rows)],
     points: true,
@@ -448,7 +497,7 @@ ${cta(`Check your cards for ${m.name}`, m.name)}`,
 function cardPage(card: Card): Page {
   const prog = programs[card.program];
   const isCash = card.program === 'cash';
-  const unit = (r: number) => (isCash ? `${r}%` : `${r}x`);
+  const unit = (r: number) => unitOf(r, isCash);
   const lines: string[] = [];
   for (const cat of CATEGORY_IDS) {
     const r = card.rates[cat];
@@ -468,17 +517,17 @@ function cardPage(card: Card): Page {
   const name = cardName(card);
   // Details that are unique to this card, so each page says something the others don't.
   const bestRow = CATEGORY_IDS.map((cat) => ({ cat, p: rankCategory(cat).find((r) => r.card.id === card.id) })).filter((x): x is { cat: CategoryId; p: Ranked } => !!x.p).sort((a, b) => b.p.cashCents - a.p.cashCents)[0];
-  const flatCents = 2;
+  const flatCents = FLAT;
   const feeText = (() => {
     if (!card.annualFee) return `The ${esc(name)} has no annual fee, so there is no minimum spend to make it worth keeping.`;
     const gain = bestRow ? bestRow.p.cashCents - flatCents : 0;
     if (isFlat(card) && bestRow && gain > 0) {
       const needFlat = Math.ceil((card.annualFee / (gain / 100)) / 100) * 100;
-      return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat 2% card, you would need to spend about ${money(needFlat)} a year on everyday purchases (${rateText({ card, rate: card.base } as PurchasePick)}, worth about ${bestRow.p.cashCents.toFixed(1)}¢ per dollar as cash) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
+      return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat ${FLAT}% card, you would need to spend about ${money(needFlat)} a year on everyday purchases (${rateText({ card, rate: card.base } as PurchasePick)}, worth about ${bestRow.p.cashCents.toFixed(1)}% back as cash) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
     }
-    if (!bestRow || gain <= 0) return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. At its rewards rates it does not beat a flat 2% card on rewards alone, so its value comes from perks and credits rather than everyday earning.`;
+    if (!bestRow || gain <= 0) return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. At its rewards rates it does not beat a flat ${FLAT}% card on rewards alone, so its value comes from perks and credits rather than everyday earning.`;
     const need = Math.ceil((card.annualFee / (gain / 100)) / 100) * 100;
-    return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat 2% card, you would need to spend about ${money(need)} a year on ${esc(CATEGORY_PHRASE[bestRow.cat])} (its best category, worth about ${bestRow.p.cashCents.toFixed(1)}¢ per dollar as cash) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
+    return `The ${esc(name)} charges a ${money(card.annualFee)} annual fee. Compared with a flat ${FLAT}% card, you would need to spend about ${money(need)} a year on ${esc(CATEGORY_PHRASE[bestRow.cat])} (its best category, worth about ${bestRow.p.cashCents.toFixed(1)}% back as cash) for the extra rewards alone to cover the fee, before counting any credits or perks.`;
   })();
   const sameIssuer = libraryCards.filter((c) => c.issuer === card.issuer && c.id !== card.id).slice(0, 6);
   const feeSection = `<h2>Is the annual fee worth it?</h2>\n<p>${feeText}</p>`;
@@ -494,13 +543,13 @@ function cardPage(card: Card): Page {
     jsonLd: [{ '@context': 'https://schema.org', '@type': 'FinancialProduct', name, provider: { '@type': 'Organization', name: card.issuer }, feesAndCommissionsSpecification: card.annualFee ? `${money(card.annualFee)} annual fee` : 'No annual fee', url: `${SITE}/cards/${card.id}` }],
     body: `<h1>${esc(name)}</h1>
 <p class="kicker">${esc(card.issuer)}${card.network ? ` · ${card.network === 'amex' ? 'American Express' : card.network[0].toUpperCase() + card.network.slice(1)}` : ''} · ${esc(prog.name)}</p>
-<div class="facts"><div><span>Annual fee</span><b>${card.annualFee ? money(card.annualFee) : 'None'}</b></div><div><span>APR</span><b>${esc(card.apr)}</b></div>${isCash ? '' : `<div><span>Point value (our estimate)</span><b>${prog.cashCents}¢ to ${prog.bestCents}¢</b></div>`}</div>
+<div class="facts"><div><span>Annual fee</span><b>${card.annualFee ? money(card.annualFee) : 'None'}</b></div><div><span>APR</span><b>${esc(card.apr)}</b></div>${isCash ? '' : `<div><span>Point value (our estimate)</span><b>${pv(prog.cashCents)} to ${pv(prog.bestCents)}</b></div>`}</div>
 <h2>What it earns</h2>
 <ul class="rates">${lines.join('')}</ul>
 ${card.notes ? `<p class="callout">${esc(card.notes)}</p>` : ''}
 ${feeSection}
 ${officialSite(card) ? `<p class="official"><a href="${officialSite(card)}" rel="noopener nofollow" target="_blank">Check current rates, fees and offers on ${esc(card.issuer)}’s site ↗</a><br><small>TapRight isn’t affiliated with ${esc(card.issuer)} and earns nothing from this link.</small></p>` : ''}
-${card.bonus ? `<p>Welcome offer seen ${monthYear(card.bonus.asOf)}: ${card.bonus.unit === 'match' ? 'cash back matched at the end of the first year' : card.bonus.unit === 'dollars' ? `${money(card.bonus.amount)}` : `${card.bonus.amount.toLocaleString('en-US')} bonus ${MILES.has(card.program) ? 'miles' : 'points'}`}${card.bonus.spend ? ` after ${money(card.bonus.spend)} in purchases in ${card.bonus.months} months` : ''}. Offers change often; check the issuer.</p>` : ''}
+${card.bonus ? `<p>Welcome offer seen ${monthYear(card.bonus.asOf)}: ${card.bonus.unit === 'match' ? 'cash back matched at the end of the first year' : card.bonus.unit === 'dollars' ? `${money(card.bonus.amount)}` : `${card.bonus.amount.toLocaleString(REGION.locale)} bonus ${MILES.has(card.program) ? 'miles' : 'points'}`}${card.bonus.spend ? ` after ${money(card.bonus.spend)} in purchases in ${card.bonus.months} months` : ''}. Offers change often; check the issuer.</p>` : ''}
 ${topDiffers ? `${topSection(bestCash, ' data-pm="cash"')}${topSection(best, ' data-pm="best both" hidden')}${bestCash.length ? '' : '<p class="note" data-pm="cash">Valued as cash, this card isn’t a top-3 pick in any category.</p>'}` : topSection(best, '')}
 ${compareSection}
 ${alsoSection}
@@ -512,16 +561,16 @@ function bestHub(merchants: Merchant[]): Page {
   return {
     path: '/best/',
     title: `Best credit card for every category and store (${AS_OF})`,
-    description: 'Which credit card to use for groceries, gas, dining, travel, Amazon, Costco and more. Rankings from about 100 US cards by value per dollar.',
+    description: 'Which credit card to use for groceries, gas, dining, travel, Amazon, Costco and more. Rankings from ${libraryCards.length} ${DEMONYM} cards by value per ${UNIT_WORD}.',
     crumbs: [['Best cards', '/best/']],
     filter: true,
     body: `<h1>Best credit card for every purchase</h1>
-<p class="lede"><b>Best cards across every issuer.</b> Compare all 100+ cards to see if you’re leaving rewards on the table. Ranked by what they earn per dollar, with caps and annual fees.</p>
-${findBox('Find a store or category', 'Like Costco, groceries or Delta')}
+<p class="lede"><b>Best cards across every issuer.</b> Compare all ${libraryCards.length} cards to see if you’re leaving rewards on the table. Ranked by what they earn per ${UNIT_WORD}, with caps and annual fees.</p>
+${findBox('Find a store or category', (NON_US ? `Like ${REGION.examples[0]}, groceries or ${REGION.examples[2]}` : 'Like Costco, groceries or Delta'))}
 <h2>By category</h2><p class="links">${CATEGORY_IDS.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>
 <h2>By store</h2><p class="links">${merchants.map((m) => `<a href="/best/${slugify(m.name)}">${esc(m.name)}</a>`).join('')}</p>
 <h2>Compare cards</h2><p><a href="/compare/">Popular cards head to head, like Sapphire Preferred vs Amex Platinum</a></p>
-<h2>Rotating 5% categories</h2><p><a href="/rotating-categories">This quarter’s 5% categories for Chase Freedom Flex and Discover it</a></p>
+${NON_US ? '' : '<h2>Rotating 5% categories</h2><p><a href="/rotating-categories">This quarter’s 5% categories for Chase Freedom Flex and Discover it</a></p>'}
 ${cta()}`,
   };
 }
@@ -532,12 +581,12 @@ function cardsHub(): Page {
   return {
     path: '/cards/',
     title: `Credit card rewards rates, caps and fees for ${libraryCards.length} cards (${AS_OF})`,
-    description: `Rewards rates, spending caps, annual fees and APRs for ${libraryCards.length} US credit cards from Chase, American Express, Citi, Capital One and more.`,
+    description: `Rewards rates, spending caps, annual fees and APRs for ${libraryCards.length} ${DEMONYM} credit cards from ${REGION.id === 'us' ? 'Chase, American Express, Citi, Capital One' : REGION.id === 'uk' ? 'Barclaycard, American Express, Tesco Bank, Virgin Money' : 'HDFC Bank, Axis Bank, SBI Card, ICICI Bank'} and more.`,
     crumbs: [['All cards', '/cards/']],
     filter: true,
     body: `<h1>All cards</h1>
-<p class="lede">Rewards rates, caps, fees and APRs for ${libraryCards.length} US credit cards.</p>
-${findBox('Find a card', 'Like Sapphire, Gold or Venture')}
+<p class="lede">Rewards rates, caps, fees and APRs for ${libraryCards.length} ${DEMONYM} credit cards.</p>
+${findBox('Find a card', (NON_US ? `Like ${REGION.cardExample}` : 'Like Sapphire, Gold or Venture'))}
 ${[...byIssuer].map(([issuer, cards]) => `<h2>${esc(issuer)}</h2><p class="links">${cards.map((c) => `<a href="/cards/${c.id}">${esc(c.name)}</a>`).join('')}</p>`).join('\n')}
 ${cta()}`,
   };
@@ -557,9 +606,13 @@ export const COMPARE_PAIRS: [string, string][] = [
   ['chase-freedom-unlimited', 'citi-double-cash'],
   ['costco-anywhere-visa', 'citi-double-cash'],
 ];
+const PAIRS_BY_REGION: Record<string, [string, string][]> = {
+  uk: [['amex-preferred-gold', 'barclaycard-avios'], ['barclaycard-rewards', 'lloyds-ultra'], ['amex-cashback-everyday', 'amex-rewards-uk'], ['virgin-reward-plus', 'ba-amex-premium-plus'], ['tesco-clubcard', 'amex-nectar']],
+  in: [['hdfc-swiggy', 'hdfc-millennia'], ['axis-ace', 'sbi-cashback'], ['axis-flipkart', 'icici-amazon-pay'], ['hdfc-infinia', 'axis-atlas'], ['hdfc-regalia-gold', 'axis-magnus']],
+};
 const comparePath = ([a, b]: [string, string]) => `/compare/${a}-vs-${b}`;
 const pairCards = () =>
-  COMPARE_PAIRS.map((pair) => ({ pair, a: libraryCards.find((c) => c.id === pair[0]), b: libraryCards.find((c) => c.id === pair[1]) })).filter(
+  (NON_US ? PAIRS_BY_REGION[REGION.id] : COMPARE_PAIRS).map((pair) => ({ pair, a: libraryCards.find((c) => c.id === pair[0]), b: libraryCards.find((c) => c.id === pair[1]) })).filter(
     (x): x is { pair: [string, string]; a: Card; b: Card } => !!x.a && !!x.b,
   );
 
@@ -569,7 +622,7 @@ function comparePage(pair: [string, string], a: Card, b: Card): Page {
   const rowFor = (card: Card, cat: CategoryId) => rankCategory(cat).find((r) => r.card.id === card.id);
   const fee = (c: Card) => (c.annualFee ? money(c.annualFee) : 'None');
   const cats = CATEGORY_IDS.map((cat) => ({ cat, ra: rowFor(a, cat), rb: rowFor(b, cat) })).filter((x) => x.ra && x.rb);
-  const cell = (r?: Ranked) => (r ? `${rateText(r)} <small>$${r.cashCents.toFixed(2)} per $100</small>` : '');
+  const cell = (r?: Ranked) => (r ? `${rateText(r)} <small>${SYM}${r.cashCents.toFixed(2)} per ${SYM}100</small>` : '');
   const winsA = cats.filter((x) => x.ra!.cashCents > x.rb!.cashCents + 0.005).map((x) => x.cat);
   const winsB = cats.filter((x) => x.rb!.cashCents > x.ra!.cashCents + 0.005).map((x) => x.cat);
   const list = (cs: CategoryId[]) => (cs.length ? cs.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_PHRASE[c])}</a>`).join(', ') : 'no category');
@@ -588,7 +641,7 @@ function comparePage(pair: [string, string], a: Card, b: Card): Page {
 <tr><td>APR</td><td>${esc(a.apr)}</td><td>${esc(b.apr)}</td></tr>
 ${cats.map((x) => `<tr><td><a href="/best/${CATEGORY_SLUGS[x.cat]}">${esc(CATEGORY_LABELS[x.cat])}</a></td><td>${cell(x.ra)}</td><td>${cell(x.rb)}</td></tr>`).join('\n')}
 </tbody></table></div>
-<p class="note">Per $100 counts points at what they’re worth as cash (about 1¢ a point on most programs, less on Amex, Bilt and hotel points); transferring to airline or hotel partners can be worth more. Welcome offers and credits are not included. Rates checked ${CHECKED}.</p>
+<p class="note">Per ${SYM}100 counts points at what they’re worth as cash (${POINTS_NOTE}); transferring to airline or hotel partners can be worth more. Welcome offers and credits are not included. Rates checked ${CHECKED}.</p>
 <p>Read each card in full: <a href="/cards/${a.id}">${esc(na)}</a> and <a href="/cards/${b.id}">${esc(nb)}</a>.</p>
 ${cta('See which one fits your spending')}`,
   };
@@ -650,8 +703,9 @@ export function buildPages(): { files: [string, string][]; urls: string[] } {
     compareHub(),
     ...pairCards().map(({ pair, a, b }) => comparePage(pair, a, b)),
   ];
-  const files = pages.map((p): [string, string] => [p.path.endsWith('/') ? `${p.path}index.html` : `${p.path}.html`, layout(p)]);
-  return { files, urls: ['/', ...pages.map((p) => p.path), '/rotating-categories'] };
+  const at = (path: string) => `${PFX}${path}`;
+  const files = pages.map((p): [string, string] => [p.path.endsWith('/') ? at(`${p.path}index.html`) : at(`${p.path}.html`), layout(p)]);
+  return { files, urls: [...(NON_US ? [] : ['/']), ...pages.map((p) => at(p.path)), ...(NON_US ? [] : ['/rotating-categories'])] };
 }
 
 export function sitemap(urls: string[], lastmod: string): string {

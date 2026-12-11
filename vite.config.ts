@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import { createServer, defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { buildPages, sitemap } from './src/seo/pages';
 import { catalog } from './src/core/catalog';
@@ -35,8 +35,21 @@ function seoPages(): Plugin {
     configResolved(c) {
       outDir = c.build.outDir;
     },
-    closeBundle() {
+    async closeBundle() {
       const { files, urls } = buildPages();
+      // The other countries' pages: the region is fixed when a module loads, so load pages.ts fresh once per country.
+      for (const region of ['in', 'uk']) {
+        (globalThis as { __TAPRIGHT_REGION__?: string }).__TAPRIGHT_REGION__ = region;
+        const server = await createServer({ configFile: false, appType: 'custom', server: { middlewareMode: true }, logLevel: 'silent' });
+        try {
+          const built = (await server.ssrLoadModule('/src/seo/pages.ts')).buildPages();
+          files.push(...built.files);
+          urls.push(...built.urls);
+        } finally {
+          await server.close();
+        }
+      }
+      delete (globalThis as { __TAPRIGHT_REGION__?: string }).__TAPRIGHT_REGION__;
       for (const [path, html] of files) {
         const file = join(outDir, path);
         mkdirSync(dirname(file), { recursive: true });

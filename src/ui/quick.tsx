@@ -12,7 +12,7 @@ import { StaleNotice } from './rotatingNotice';
 import { track } from './usage';
 import { NearbyStores } from './nearby';
 import { CATEGORY_SLUGS } from '../seo/pages';
-import { REGION } from '../core/region';
+import { GUIDE_BASE, REGION } from '../core/region';
 
 /** Places to pay, offered as suggestions: the merchant directory plus the brands whose cards pay a bonus. */
 const SUGGESTIONS = [...new Set([...MERCHANTS.map((m) => m.name), ...Object.values(BRANDS).map((b) => b.name.split(',')[0])])].sort((a, b) =>
@@ -336,7 +336,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
             </p>
           )}
           {REGION.guides && <p className="note guide-link">
-            Thinking of a new card? See the <a href={`/best/${CATEGORY_SLUGS[cat!]}`}>best cards for {CATEGORY_LABELS[cat!].toLowerCase()}</a> across every
+            Thinking of a new card? See the <a href={`${GUIDE_BASE}/best/${CATEGORY_SLUGS[cat!]}`}>best cards for {CATEGORY_LABELS[cat!].toLowerCase()}</a> across every
             issuer.
           </p>}
           <p className="note answer-disclaimer">

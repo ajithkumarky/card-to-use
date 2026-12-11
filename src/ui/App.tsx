@@ -33,7 +33,7 @@ import { periodTodos } from '../core/todos';
 import { ColumnGuide, ColumnsView, Feedback, MerchantsView, PlanView, PrivacyPage, SuggestionsView, SyncImportBanner, TransferPanel, ValuesDrawer, VerdictView, WalletView } from './lazy';
 import { ShareSetupButton } from './setupCard';
 import { startNetLog } from './netlog';
-import { REGION } from '../core/region';
+import { GUIDE_BASE, REGION } from '../core/region';
 
 type Page = 'home' | 'plan' | 'cards' | 'privacy';
 type Tab = 'plan' | 'suggest' | 'wallet' | 'verdict' | 'merchants' | 'columns';
@@ -411,7 +411,7 @@ export function App() {
             <a href="#home" aria-current={page === 'home' ? 'page' : undefined}>Home</a>
             <a href="#cards" aria-current={page === 'cards' ? 'page' : undefined}>My cards</a>
             <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Statement</a>
-            {REGION.guides && <a href="/best/">Guides</a>}
+            {REGION.guides && <a href={`${GUIDE_BASE}/best/`}>Guides</a>}
           </div>
           <div className="hdr-tools">
             {!online && <span className="offline-pill" role="status">Offline</span>}
@@ -480,18 +480,18 @@ export function App() {
           {REGION.guides && <nav className="foot-browse" aria-label="Best card guides">
             <p>
               <b>Best card for</b>
-              <a href="/best/groceries">Groceries</a>
-              <a href="/best/dining">Dining</a>
-              <a href="/best/gas">Gas</a>
-              <a href="/best/flights">Flights</a>
-              <a href="/best/costco">Costco</a>
-              <a href="/best/amazon">Amazon</a>
-              <a href="/best/uber">Uber</a>
-              <a href="/best/">All categories and stores</a>
+              <a href={`${GUIDE_BASE}/best/groceries`}>Groceries</a>
+              <a href={`${GUIDE_BASE}/best/dining`}>Dining</a>
+              <a href={`${GUIDE_BASE}/best/gas`}>{REGION.id === 'us' ? 'Gas' : REGION.id === 'in' ? 'Fuel' : 'Petrol'}</a>
+              <a href={`${GUIDE_BASE}/best/flights`}>Flights</a>
+              {REGION.id === 'us' && <a href="/best/costco">Costco</a>}
+              <a href={`${GUIDE_BASE}/best/amazon`}>Amazon</a>
+              <a href={`${GUIDE_BASE}/best/uber`}>Uber</a>
+              <a href={`${GUIDE_BASE}/best/`}>All categories and stores</a>
             </p>
             <p>
-              <a href="/rotating-categories">This quarter’s 5% categories</a>
-              <a href="/cards/">All cards: rates and fees</a>
+              {REGION.id === 'us' && <a href="/rotating-categories">This quarter’s 5% categories</a>}
+              <a href={`${GUIDE_BASE}/cards/`}>All cards: rates and fees</a>
             </p>
           </nav>}
         </div>

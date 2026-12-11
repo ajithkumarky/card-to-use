@@ -13,7 +13,7 @@
 
   var held = [];
   try {
-    var m = JSON.parse(window.localStorage.getItem('card-to-use:v1') || 'null');
+    var m = JSON.parse(window.localStorage.getItem(document.body.getAttribute('data-held-key') || 'card-to-use:v1') || 'null');
     if (m && Array.isArray(m.held)) held = m.held.filter(function (id) { return typeof id === 'string'; });
   } catch (e) { /* no saved cards */ }
 

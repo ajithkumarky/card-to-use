@@ -38,7 +38,11 @@ export const MODE_TEXT: Record<PointMode, string> = {
 /** Plain-language labels for the toggle, shared with the guide pages (src/seo/pages.ts). */
 export const POINT_LABEL: Record<PointMode, string> = { best: 'Typical points value', cash: 'Cash back', both: 'Both' };
 export const POINT_HELP =
-  'Cash (the default) values points at cash-out value, about 1¢ or less each. Points values them at typical transfer-partner value (about 1.25–1.8¢ each for the big bank programs, and only if a card in your wallet can transfer them). You can set your own values under Advanced on My cards.';
+  REGION.id === 'in'
+    ? 'Cash (the default) values points at what they are worth as a statement credit or voucher, about ₹0.20 to ₹0.50 each. Points values them at their best use, up to about ₹1 each on the premium cards’ travel portals. You can set your own values under Advanced on My cards.'
+    : REGION.id === 'uk'
+      ? 'Cash (the default) values points at cash-out value, about 0.5p to 1p each. Points values them at their best use, up to about 1.2p each for Avios and Virgin points on flights, and only if a card in your wallet can use them. You can set your own values under Advanced on My cards.'
+      : 'Cash (the default) values points at cash-out value, about 1¢ or less each. Points values them at typical transfer-partner value (about 1.25–1.8¢ each for the big bank programs, and only if a card in your wallet can transfer them). You can set your own values under Advanced on My cards.';
 export const POINT_MODES: PointMode[] = ['best', 'cash', 'both'];
 
 /** A bank's merchant text without store numbers and reference codes: "Amazon.com*2K4L1" → "Amazon.com", "Shell Oil 5744" → "Shell Oil". */

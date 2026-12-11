@@ -11,7 +11,7 @@ import { multiplierText, money } from './format';
 import { CheatExport } from './lazy';
 import { track } from './usage';
 import { WalletRail } from './rail';
-import { REGION } from '../core/region';
+import { GUIDE_BASE, REGION } from '../core/region';
 
 /** Store suggestions for the hero box: the merchant directory plus the brands that carry a card bonus. */
 const EXAMPLES = REGION.examples.slice(0, 5);
@@ -333,7 +333,7 @@ export function Landing(props: LandingProps) {
                 cheatTitle={props.cheatTitle}
                 cheatFilename={props.cheatFilename}
               />
-              {REGION.guides && <p className="new-card-link">Thinking of a new card? <a href="/best/">Compare the best cards across every issuer →</a></p>}
+              {REGION.guides && <p className="new-card-link">Thinking of a new card? <a href={`${GUIDE_BASE}/best/`}>Compare the best cards across every issuer →</a></p>}
             </div>
           </div>
         </main>
