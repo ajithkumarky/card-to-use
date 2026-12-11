@@ -65,7 +65,7 @@ export function CustomCardForm({ onSave, onCancel, count, initialName = '' }: { 
         No foreign transaction fee (0% abroad)
       </label>
       <p className="note">
-        The network decides where the card works: Costco warehouses, for example, take only Visa. Then add each bonus category as points per dollar or percent cash back. Everything else earns the rate above.
+        The network decides where the card works{REGION.id === 'us' ? ': Costco warehouses, for example, take only Visa' : ''}. Then add each bonus category as points per {REGION.rateUnit === 100 ? '₹100' : REGION.id === 'uk' ? 'pound' : 'dollar'} or percent cash back. Everything else earns the rate above.
       </p>
       {bonus.map((b, i) => (
         <div className="bonus-row" key={i}>

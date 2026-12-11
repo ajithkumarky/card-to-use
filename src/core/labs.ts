@@ -1,6 +1,6 @@
 import credits from '../data/credits.json';
 import periodic from '../data/periodic.json';
-import { BRANDS, brandOf, categorize, merchantKey } from './categories';
+import { BRANDS, CATEGORY_LABELS, brandOf, categorize, merchantKey } from './categories';
 import { programs as catalogPrograms } from './catalog';
 import { localQuarter, nextQuarter, offerFor, quarterBounds, quarterLabel, issuerPage, type RotatingFeed } from './rotating';
 import { rankForPurchase, type Programs, type PurchasePick } from './recommend';
@@ -127,8 +127,8 @@ const cleanName = (name: string) => {
 
 const CHEAT_CATEGORIES: CategoryId[] = ['dining', 'groceries', 'gas', 'airfare', 'hotels', 'transit', 'streaming', 'drugstore', 'amazon', 'online', 'wholesale', 'utilities', 'other'];
 export const CHEAT_LABELS: Partial<Record<CategoryId, string>> = {
-  dining: 'Restaurants', groceries: 'Groceries', gas: 'Gas and EV charging', airfare: 'Flights', hotels: 'Hotels', transit: 'Rideshare and transit',
-  streaming: 'Streaming', drugstore: 'Drugstores', amazon: 'Amazon', online: 'Online shopping', wholesale: 'Warehouse clubs', utilities: 'Bills and utilities',
+  dining: 'Restaurants', groceries: 'Groceries', gas: CATEGORY_LABELS.gas, airfare: 'Flights', hotels: 'Hotels', transit: 'Rideshare and transit',
+  streaming: 'Streaming', drugstore: 'Drugstores', amazon: 'Amazon', online: 'Online shopping', wholesale: CATEGORY_LABELS.wholesale, utilities: CATEGORY_LABELS.utilities,
   other: 'Everything else',
 };
 

@@ -47,8 +47,8 @@ function likelyColumn(file: ParsedFile, step: keyof ColumnMap, taken: Set<number
     const cells = file.rows.slice(0, 20).map((r) => cellText(r[i])).filter(Boolean);
     if (!cells.length) continue;
     const share = (test: (s: string) => boolean) => cells.filter(test).length / cells.length;
-    const money = share((s) => /^[-(]?\$?-?[\d,]*\.\d{2}\)?$/.test(s));
-    const date = share((s) => /^\d{1,2}\/\d{1,2}\/\d{2,4}$|^\d{4}-\d{2}-\d{2}/.test(s));
+    const money = share((s) => /^[-(]?[$₹£]?\s?-?[\d,]*\.\d{2}\)?(\s?(dr|cr)\.?)?$/i.test(s));
+    const date = share((s) => /^\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}$|^\d{4}-\d{2}-\d{2}|^\d{1,2}[ -][A-Za-z]{3,9}[ ,-]+\d{2,4}$/.test(s));
     const words = share((s) => /[a-z]{3,}/i.test(s));
     const distinct = new Set(cells).size / cells.length;
     const score = step === 'amount' ? money : step === 'date' ? date : step === 'description' ? words * distinct : 0;

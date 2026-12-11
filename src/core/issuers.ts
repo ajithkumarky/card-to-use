@@ -18,6 +18,16 @@ export const ISSUER_SITES: Record<string, string> = {
   Synchrony: 'https://www.synchrony.com/',
   Elan: 'https://www.fidelity.com/',
   'Goldman Sachs': 'https://www.apple.com/apple-card/',
+  // India
+  'HDFC Bank': 'https://www.hdfcbank.com/personal/pay/cards/credit-cards',
+  'ICICI Bank': 'https://www.icicibank.com/personal-banking/cards/credit-card',
+  'Axis Bank': 'https://www.axisbank.com/retail/cards/credit-card',
+  'SBI Card': 'https://www.sbicard.com/en/personal/credit-cards.page',
+  HSBC: 'https://www.hsbc.co.in/credit-cards/',
+  // United Kingdom
+  Barclaycard: 'https://www.barclaycard.co.uk/personal/credit-cards',
+  'Tesco Bank': 'https://www.tescobank.com/credit-cards/',
+  'Virgin Money': 'https://uk.virginmoney.com/credit-cards/',
 };
 
 /** Cards whose own page on the issuer's site is known; the rest link to the issuer's card list. */

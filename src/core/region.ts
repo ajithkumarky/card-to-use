@@ -33,14 +33,18 @@ export interface Region {
   guides: boolean;
   /** False while the country's card data is still being built: it shows in the menu as "coming soon" and can't be chosen. */
   ready: boolean;
+  /** Stores to suggest as examples in search boxes and quick-pick pills, first three also shown as sample answers. */
+  examples: string[];
+  /** A card name to show as the example in the card search box. */
+  cardExample: string;
   /** The middle choice of the annual-fee budget buttons, in the currency. */
   feeBudget: number;
 }
 
 export const REGIONS: Record<RegionId, Region> = {
-  us: { id: 'us', name: 'United States', flag: '🇺🇸', currency: 'USD', locale: 'en-US', symbol: '$', dayFirst: false, rateUnit: 1, valueDivisor: 100, valueSymbol: '¢', nearby: true, guides: true, ready: true, feeBudget: 150 },
-  in: { id: 'in', name: 'India', flag: '🇮🇳', currency: 'INR', locale: 'en-IN', symbol: '₹', dayFirst: true, rateUnit: 100, valueDivisor: 1, valueSymbol: '₹', nearby: false, guides: false, ready: false, feeBudget: 2500 },
-  uk: { id: 'uk', name: 'United Kingdom', flag: '🇬🇧', currency: 'GBP', locale: 'en-GB', symbol: '£', dayFirst: true, rateUnit: 1, valueDivisor: 100, valueSymbol: 'p', nearby: false, guides: false, ready: false, feeBudget: 100 },
+  us: { id: 'us', name: 'United States', flag: '🇺🇸', currency: 'USD', locale: 'en-US', symbol: '$', dayFirst: false, rateUnit: 1, valueDivisor: 100, valueSymbol: '¢', nearby: true, guides: true, ready: true, feeBudget: 150, examples: ['Costco', 'Starbucks', 'Delta', 'Whole Foods', 'Uber', 'Amazon'], cardExample: 'Sapphire' },
+  in: { id: 'in', name: 'India', flag: '🇮🇳', currency: 'INR', locale: 'en-IN', symbol: '₹', dayFirst: true, rateUnit: 100, valueDivisor: 1, valueSymbol: '₹', nearby: false, guides: false, ready: true, feeBudget: 2500, examples: ['Swiggy', 'Amazon', 'Flipkart', 'BigBasket', 'IndiGo', 'Uber'], cardExample: 'Millennia' },
+  uk: { id: 'uk', name: 'United Kingdom', flag: '🇬🇧', currency: 'GBP', locale: 'en-GB', symbol: '£', dayFirst: true, rateUnit: 1, valueDivisor: 100, valueSymbol: 'p', nearby: false, guides: false, ready: true, feeBudget: 100, examples: ['Tesco', 'Sainsbury’s', 'Costa', 'Amazon', 'Uber', 'easyJet'], cardExample: 'Amex Gold' },
 };
 export const REGION_IDS = Object.keys(REGIONS) as RegionId[];
 export const DEFAULT_REGION: RegionId = 'us';

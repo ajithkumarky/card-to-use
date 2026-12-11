@@ -14,7 +14,7 @@ import { WalletRail } from './rail';
 import { REGION } from '../core/region';
 
 /** Store suggestions for the hero box: the merchant directory plus the brands that carry a card bonus. */
-const EXAMPLES = ['Costco', 'Starbucks', 'Uber', 'Amazon', 'Whole Foods'];
+const EXAMPLES = REGION.examples.slice(0, 5);
 
 const pct = (cents: number) => `${(Math.round(cents * 10) / 10).toString()}%`;
 
@@ -158,7 +158,7 @@ function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onP
         <li>
           <span className="lstep-ic">{svg(STEP_ICONS.tap, 30)}</span>
           <b>Look up the store when you pay</b>
-          <span>Type Costco, Delta or Uber Eats and see which of your cards earns the most there, and why. No file needed.</span>
+          <span>Type {REGION.examples.slice(0, 2).join(', ')} or {REGION.examples[2]} and see which of your cards earns the most there, and why. No file needed.</span>
         </li>
         <li className={`lstep-drop${over ? ' on' : ''}`} {...drop}>
           <span className="lstep-ic">{svg(STEP_ICONS.plan, 30)}</span>
@@ -194,10 +194,10 @@ function ProofTile({ l, onExample }: { l: Lookup; onExample: (s: string) => void
   );
 }
 
-const STRIP = ['Costco', 'Starbucks', 'Uber'].map((s) => lookupAnywhere(s)!).filter(Boolean);
+const STRIP = REGION.examples.slice(0, 3).map((s) => lookupAnywhere(s)!).filter(Boolean);
 
 const SHORT_CHEAT_LABEL: Record<string, string> = {
-  'Gas and EV charging': 'Gas & EV',
+  [CATEGORY_LABELS.gas]: 'Gas & EV',
   'Costco in store (Visa only)': 'Costco (Visa)',
   'Rideshare and transit': 'Rideshare',
   'Bills and utilities': 'Utilities',
@@ -231,7 +231,7 @@ function CheatGlance({
   const rows = useMemo(() => foldCheatRows(sheet.categories), [sheet.categories]);
   const personal = sheet.merchants.length > 0;
   const imageRows = useMemo(() => {
-    const wanted = ['Restaurants', 'Groceries', 'Gas and EV charging', 'Flights', 'Hotels', 'Rideshare and transit', 'Online shopping', 'Costco in store (Visa only)', 'Everything else'];
+    const wanted = ['Restaurants', 'Dining', 'Groceries', CATEGORY_LABELS.gas, 'Flights', 'Hotels', 'Rideshare and transit', 'Online shopping', 'Costco in store (Visa only)', 'Everything else'];
     return [...sheet.merchants.slice(0, 5), ...sheet.categories.filter((c) => wanted.includes(c.label))];
   }, [sheet]);
   const [all, setAll] = useState(false);
@@ -300,7 +300,7 @@ function CheatGlance({
           </button>
         )}
         {!personal && (
-          <p className="note glance-hint">Counts your rotating categories. <a href="#plan">Add a statement</a> to include your own top stores.</p>
+          <p className="note glance-hint">{REGION.id === 'us' ? 'Counts your rotating categories. ' : ''}<a href="#plan">Add a statement</a> to include your own top stores.</p>
         )}
       </details>
     </section>
