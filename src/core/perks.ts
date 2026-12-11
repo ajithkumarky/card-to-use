@@ -1,3 +1,4 @@
+import { REGION } from './region';
 import type { Card, CardProtections, CategoryId } from './types';
 
 export type ProtectionKind = 'rental' | 'phone' | 'electronics' | 'flight';
@@ -111,7 +112,8 @@ export function withPerks(card: Card): Card {
   const protections = card.protections ?? CARD_PROTECTIONS[card.id];
   return {
     ...card,
-    ftf: card.ftf ?? ftfFor(card.id),
+    // The US lists are in FTF_*_IDS; another country's card says its own fee, and no figure means not checked (not zero).
+    ...(card.ftf !== undefined ? { ftf: card.ftf } : REGION.id === 'us' ? { ftf: ftfFor(card.id) } : {}),
     ...(protections ? { protections } : {}),
   };
 }
