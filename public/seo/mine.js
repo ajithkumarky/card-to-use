@@ -11,7 +11,7 @@
 
   var held = [];
   try {
-    var saved = JSON.parse(window.localStorage.getItem('card-to-use:v1') || 'null');
+    var saved = JSON.parse(window.localStorage.getItem(document.body.getAttribute('data-held-key') || 'card-to-use:v1') || 'null');
     if (saved && Array.isArray(saved.held)) held = saved.held.filter(function (id) { return typeof id === 'string'; });
   } catch (e) { /* no saved cards: the prompt stays */ }
 
@@ -29,7 +29,8 @@
   function mode() {
     try { var v = window.localStorage.getItem('card-to-use:points'); return v === 'best' || v === 'both' ? 'best' : 'cash'; } catch (e) { return 'cash'; }
   }
-  var money = function (n) { return '$' + n.toFixed(2); };
+  var SYM = document.body.getAttribute('data-sym') || '$';
+  var money = function (n) { return SYM + n.toFixed(2); };
 
   function render() {
     var key = mode() === 'cash' ? 'c' : 'b';
@@ -49,7 +50,7 @@
       line.appendChild(el('a', null, w.n, '/cards/' + w.id));
       line.appendChild(el('span', 'rate', ' · ' + w.r));
       line.appendChild(el('span', null, ' · '));
-      line.appendChild(el('b', null, money(w[key]) + '/$100'));
+      line.appendChild(el('b', null, money(w[key]) + '/' + SYM + '100'));
       box.appendChild(line);
     } else {
       box.appendChild(el('p', 'win', 'None of your saved cards are accepted here.'));
@@ -77,7 +78,7 @@
         list.appendChild(li);
       });
       rail.appendChild(list);
-      rail.appendChild(el('p', 'note', 'Per $100 spent here. Saved in this browser only.'));
+      rail.appendChild(el('p', 'note', 'Per ' + SYM + '100 spent here. Saved in this browser only.'));
       rail.appendChild(el('a', 'edit', 'Change my cards', '/#cards'));
       rail.hidden = false;
       document.querySelector('.guide').classList.add('has-rail');

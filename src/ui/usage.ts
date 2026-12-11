@@ -31,7 +31,7 @@ const FLUSH_MS = 30_000;
 const MAX_PER_BATCH = 200;
 
 const SEARCH_HOSTS = /(^|\.)(google|bing|duckduckgo|yahoo|ecosia|kagi|perplexity|brave|baidu|yandex)\./i;
-const GUIDE_PATH = /^\/(best|cards|compare|rotating-categories)(\/|$)/;
+const GUIDE_PATH = /^(\/(in|uk))?\/(best|cards|compare|rotating-categories)(\/|$)/;
 
 /** Coarse referrer bucket computed in the browser; URLs and search queries are never sent. */
 export function classifyEntry(referrer: string, origin: string): EntrySource {
