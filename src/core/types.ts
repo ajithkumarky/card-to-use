@@ -11,7 +11,7 @@ export const PROGRAM_IDS = [
   'delta', 'united', 'aa', 'southwest', 'jetblue', 'aeroplan', 'avios',
   'marriott', 'hilton', 'hyatt', 'ihg', 'wyndham', 'choice', 'breeze', 'frontier', 'emirates', 'lufthansa', 'luxury', 'luxury-titanium', 'luxury-gold', 'cash',
   // India
-  'hdfc', 'hdfc-premium', 'axis-miles', 'icici', 'sbi', 'amexin',
+  'hdfc', 'hdfc-premium', 'axis-miles', 'axis-rp', 'icici', 'sbi', 'amexin', 'rbl', 'hsbc',
   // United Kingdom
   'amexuk', 'clubcard', 'virgin', 'nectar', 'avios-uk',
 ] as const;
@@ -21,7 +21,7 @@ export const BRAND_IDS = [
   'marriott', 'hilton', 'hyatt', 'ihg', 'wyndham', 'choice',
   'wholefoods', 'doordash', 'instacart', 'costcogas', 'costco',
   // India
-  'flipkart', 'myntra', 'swiggy', 'zomato', 'tataneu',
+  'flipkart', 'myntra', 'swiggy', 'zomato', 'tataneu', 'bpcl', 'iocl',
   // United Kingdom
   'tesco', 'virgin', 'ba', 'asda',
 ] as const;

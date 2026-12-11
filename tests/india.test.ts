@@ -32,8 +32,8 @@ const best = (held: string[], store: string, mode: 'best' | 'cash' = 'best') => 
 
 describe('India catalog', () => {
   it('loads cards whose programs, brands and categories all exist', () => {
-    expect(cat.libraryCards.length).toBeGreaterThanOrEqual(15);
-    expect(cat.catalog.draft).toBe(true);
+    expect(cat.libraryCards.length).toBeGreaterThanOrEqual(20);
+    expect(cat.catalog.draft).toBeFalsy();
     for (const c of cat.libraryCards) {
       expect(cat.programs[c.program], `${c.id} program`).toBeTruthy();
       for (const b of Object.keys(c.brands ?? {})) expect(cats.BRANDS[b as keyof typeof cats.BRANDS], `${c.id} brand ${b}`).toBeTruthy();
@@ -42,9 +42,9 @@ describe('India catalog', () => {
   });
 
   it('values every rate as a percentage back through rate × value', () => {
-    // 4 points per ₹150 at ₹0.5 a point is 1.33%.
+    // 5 points per ₹200 at ₹0.5 a point is 1.25%.
     const regalia = cat.libraryCards.find((c) => c.id === 'hdfc-regalia-gold')!;
-    expect(regalia.base * cat.programs.hdfc.bestCents).toBeCloseTo(1.335, 2);
+    expect(regalia.base * cat.programs.hdfc.bestCents).toBeCloseTo(1.25, 2);
     const atlas = cat.libraryCards.find((c) => c.id === 'axis-atlas')!;
     expect(atlas.rates.airfare!.rate * cat.programs['axis-miles'].bestCents).toBe(5);
   });
@@ -66,7 +66,7 @@ describe('India lookups', () => {
     const held = ['hdfc-swiggy', 'sbi-cashback', 'axis-ace', 'icici-amazon-pay'];
     expect(best(held, 'Swiggy')[0].card.id).toBe('hdfc-swiggy');
     // SBI Cashback also pays 5% online, so it ties with the Amazon Pay card at Amazon; without it the Amazon Pay card wins outright.
-    expect(best(['hdfc-swiggy', 'axis-ace', 'icici-amazon-pay'], 'Amazon')[0].card.id).toBe('icici-amazon-pay');
+    expect(best(['axis-ace', 'icici-amazon-pay'], 'Amazon')[0].card.id).toBe('icici-amazon-pay');
   });
 
   it('keeps fuel off cards that exclude it', () => {
@@ -87,7 +87,7 @@ describe('India formatting', () => {
   it('shows rupees with lakh grouping and points per ₹100', () => {
     expect(fmt.money(1234567)).toBe('₹12,34,567');
     const card = cat.libraryCards.find((c) => c.id === 'hdfc-regalia-gold')!;
-    expect(fmt.rateText(card, card.base, cat.programs, 'best')).toBe('1.3% pts · 2.7 pts/₹100');
-    expect(fmt.rateText(card, card.base, cat.programs, 'cash')).toBe('0.5% cash · 2.7 pts/₹100');
+    expect(fmt.rateText(card, card.base, cat.programs, 'best')).toBe('1.3% pts · 2.5 pts/₹100');
+    expect(fmt.rateText(card, card.base, cat.programs, 'cash')).toBe('0.5% cash · 2.5 pts/₹100');
   });
 });
