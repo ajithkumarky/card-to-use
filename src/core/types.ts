@@ -10,12 +10,16 @@ export const PROGRAM_IDS = [
   'ur', 'mr', 'ty', 'c1', 'bilt', 'wf', 'usb', 'bofa',
   'delta', 'united', 'aa', 'southwest', 'jetblue', 'aeroplan', 'avios',
   'marriott', 'hilton', 'hyatt', 'ihg', 'wyndham', 'choice', 'breeze', 'frontier', 'emirates', 'lufthansa', 'luxury', 'luxury-titanium', 'luxury-gold', 'cash',
+  // India
+  'hdfc', 'hdfc-premium', 'axis-miles', 'icici', 'sbi', 'amexin',
 ] as const;
 /** Merchants whose own cards pay a bonus there (an airline, a hotel chain, a store). */
 export const BRAND_IDS = [
   'delta', 'united', 'american', 'southwest', 'jetblue', 'aircanada', 'avios',
   'marriott', 'hilton', 'hyatt', 'ihg', 'wyndham', 'choice',
   'wholefoods', 'doordash', 'instacart', 'costcogas', 'costco',
+  // India
+  'flipkart', 'myntra', 'swiggy', 'zomato', 'tataneu',
 ] as const;
 export type BrandId = (typeof BRAND_IDS)[number];
 
@@ -156,6 +160,8 @@ export interface Catalog {
   asOf: string;
   /** The day the monthly check last compared the catalog with the issuers' pages, "2026-11-29". Shown on every page that gives rates. */
   lastChecked: string;
+  /** Set while the card data has been written but not yet compared with the issuers' pages: screens say so instead of "Rates checked". */
+  draft?: boolean;
   programs: Program[];
   cards: Card[];
 }

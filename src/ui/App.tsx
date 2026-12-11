@@ -468,12 +468,12 @@ export function App() {
     <footer className="band foot">
       <div className="wrap">
         <button type="button" className="linkish foot-toggle phone-only" aria-expanded={footOpen} onClick={() => setFootOpen((o) => !o)}>
-          Not financial advice · Rates {checkedOn} · {footOpen ? 'Hide details ▴' : 'Disclaimers & guides ▾'}
+          Not financial advice · {catalog.draft ? 'Draft rates' : `Rates ${checkedOn}`} · {footOpen ? 'Hide details ▴' : 'Disclaimers & guides ▾'}
         </button>
         <div className={`foot-body${footOpen ? ' open' : ''}`}>
           <p>
             <b>Not financial advice.</b> TapRight gives estimates to help you compare, not recommendations to open, close or use any account. Rates,
-            fees, caps, APRs and point values are approximate, were last checked in {checkedOn}, and can change at any time. Check the issuer’s current terms before you decide.
+            fees, caps, APRs and point values are approximate, {catalog.draft ? 'are a draft that has not yet been checked against the issuers’ pages' : `were last checked in ${checkedOn}`}, and can change at any time. Check the issuer’s current terms before you decide.
           </p>
           <p>Card names belong to their issuers. TapRight is not affiliated with or endorsed by any of them.</p>
           <p>© 2026 TapRight. All rights reserved.</p>

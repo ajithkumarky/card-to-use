@@ -186,7 +186,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
             list="merchant-ideas"
             autoComplete="off"
             enterKeyHint="search"
-            placeholder="Like Costco, Delta or Starbucks"
+            placeholder={`Like ${REGION.examples.slice(0, 3).join(', ')}`}
             value={merchant}
             onChange={(e) => {
               onMerchant(e.target.value);
@@ -248,7 +248,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
           <CatChips cat={cat} onPick={setChosen} idle />
           {saved && !typed && (
             <div className="quick-chips" role="group" aria-label="Try a store">
-              {['Costco', 'Starbucks', 'Delta', 'Whole Foods', 'Uber', 'Amazon'].map((n) => (
+              {REGION.examples.map((n) => (
                 <button key={n} type="button" className="pill" onClick={() => onMerchant(n)}>{n}</button>
               ))}
             </div>

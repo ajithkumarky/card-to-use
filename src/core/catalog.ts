@@ -23,3 +23,6 @@ export const checkedOn = (() => {
   const [y, m] = catalog.lastChecked.split('-').map(Number);
   return `${MONTHS[m - 1]} ${y}`;
 })();
+
+/** What to print where rates carry a date: the month, or a plain warning while the data is an unchecked draft. */
+export const ratesStamp = catalog.draft ? 'Draft rates, not yet checked against the issuers' : `Rates checked ${checkedOn}`;
