@@ -37,6 +37,18 @@
    "name": "Avios",
    "bestCents": 1.2,
    "cashCents": 0.8
+  },
+  {
+   "id": "jlp",
+   "name": "John Lewis Partnership points",
+   "bestCents": 1,
+   "cashCents": 1
+  },
+  {
+   "id": "hsbcuk",
+   "name": "HSBC Rewards points",
+   "bestCents": 1,
+   "cashCents": 1
   }
  ],
  "cards": [
@@ -385,6 +397,149 @@
     "asda money"
    ],
    "notes": "0.75% cashback at Asda and 0.2% elsewhere. Overseas fee not checked."
+  },
+  {
+   "id": "jlp-card",
+   "name": "Partnership Credit Card",
+   "issuer": "John Lewis Finance",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "jlp",
+   "base": 0.1,
+   "rates": {},
+   "brands": {
+    "johnlewis": {
+     "rate": 1.25
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://www.johnlewisfinance.com/credit-cards.html",
+   "source": "moneytothemasses.com, 2 Dec 2026",
+   "color": "#1a1a1a",
+   "aliases": [
+    "john lewis credit card",
+    "waitrose credit card"
+   ],
+   "notes": "5 points per £4 at John Lewis and Waitrose (1.25 a £1) and 1 point per £10 elsewhere. 500 points is a £5 voucher, so a point is 1p. Double points for the first 60 days is not counted. Overseas fee not checked."
+  },
+  {
+   "id": "hsbc-rewards",
+   "name": "Rewards Credit Card",
+   "issuer": "HSBC",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "hsbcuk",
+   "base": 0.2,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.hsbc.co.uk/credit-cards/products/rewards/",
+   "source": "moneytothemasses.com, 2 Dec 2026",
+   "color": "#db0011",
+   "aliases": [
+    "hsbc rewards"
+   ],
+   "notes": "1 point per £5 (0.2 a £1), a point is 1p. 10 points per £1 at selected retailers is not counted because the list changes. Welcome and anniversary points are not counted. Overseas fee not checked."
+  },
+  {
+   "id": "amazon-barclaycard",
+   "name": "Amazon Barclaycard",
+   "issuer": "Barclaycard",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0.25,
+   "rates": {
+    "amazon": {
+     "rate": 1
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.barclaycard.co.uk/personal/credit-cards",
+   "source": "moneytothemasses.com, 2 Dec 2026",
+   "color": "#ff9900",
+   "aliases": [
+    "amazon barclaycard",
+    "amazon credit card uk"
+   ],
+   "notes": "1% back as Amazon rewards on Amazon, Audible, Kindle and Prime Video, and 0.25% elsewhere (0.5% in year one, not counted). Rewards can only be spent at Amazon. 2% for Prime members during events like Prime Day is not counted."
+  },
+  {
+   "id": "santander-rewards",
+   "name": "Rewards Credit Card",
+   "issuer": "Santander",
+   "annualFee": 0,
+   "apr": "24.9% representative (variable)",
+   "program": "cash",
+   "base": 0.25,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.santander.co.uk/personal/credit-cards",
+   "source": "moneytothemasses.com, 2 Dec 2026",
+   "color": "#ec0000",
+   "aliases": [
+    "santander rewards"
+   ],
+   "notes": "0.25% cashback. In year one 3% on fuel, EV charging, everyday travel and eating out is paid, which is not counted here. Overseas fee not checked."
+  },
+  {
+   "id": "halifax-clarity",
+   "name": "Clarity Credit Card",
+   "issuer": "Halifax",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.halifax.co.uk/creditcards/clarity.html",
+   "source": "general knowledge, not checked against halifax.co.uk",
+   "unverified": true,
+   "color": "#0b6fb8",
+   "aliases": [
+    "halifax clarity"
+   ],
+   "notes": "No rewards, but no fee for spending abroad, so it is a good card for holidays. Rates and fees come from memory and are not checked.",
+   "ftf": 0
+  },
+  {
+   "id": "nationwide-credit",
+   "name": "Nationwide Credit Card",
+   "issuer": "Nationwide",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.nationwide.co.uk/products/credit-cards/",
+   "source": "general knowledge, not checked against nationwide.co.uk",
+   "unverified": true,
+   "color": "#e30613",
+   "aliases": [
+    "nationwide credit card"
+   ],
+   "notes": "No rewards. Nationwide has said it charges no fee for card spending abroad, which is not checked here.",
+   "ftf": 0
+  },
+  {
+   "id": "natwest-reward",
+   "name": "Reward Credit Card",
+   "issuer": "NatWest",
+   "annualFee": 24,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.natwest.com/credit-cards/",
+   "source": "general knowledge, not checked against natwest.com",
+   "unverified": true,
+   "color": "#42145f",
+   "aliases": [
+    "natwest reward",
+    "rbs reward"
+   ],
+   "notes": "The Reward card pays cash for spending at partner retailers and has a fee. The rate was not found, so only the fee is listed and spending earns nothing in the model."
   }
  ]
 }

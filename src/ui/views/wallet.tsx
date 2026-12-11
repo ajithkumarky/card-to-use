@@ -429,6 +429,8 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                 />
               )}
               {c.notes && <p className="note">{c.notes}</p>}
+              {c.unverified && <p className="note"><strong>Not checked yet.</strong> These rates are not confirmed against the issuer, so verify them before relying on them.</p>}
+              {c.source && <p className="note">Source: {c.source}</p>}
               {officialSite(c) && (
                 <a className="official-link" href={officialSite(c)} target="_blank" rel="noopener nofollow">
                   Current terms on {c.issuer}’s site ↗

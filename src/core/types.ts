@@ -13,7 +13,7 @@ export const PROGRAM_IDS = [
   // India
   'hdfc', 'hdfc-premium', 'axis-miles', 'axis-rp', 'icici', 'sbi', 'amexin', 'rbl', 'hsbc',
   // United Kingdom
-  'amexuk', 'clubcard', 'virgin', 'nectar', 'avios-uk',
+  'amexuk', 'clubcard', 'virgin', 'nectar', 'avios-uk', 'jlp', 'hsbcuk',
 ] as const;
 /** Merchants whose own cards pay a bonus there (an airline, a hotel chain, a store). */
 export const BRAND_IDS = [
@@ -23,7 +23,7 @@ export const BRAND_IDS = [
   // India
   'flipkart', 'myntra', 'swiggy', 'zomato', 'tataneu', 'bpcl', 'iocl',
   // United Kingdom
-  'tesco', 'virgin', 'ba', 'asda',
+  'tesco', 'virgin', 'ba', 'asda', 'johnlewis',
 ] as const;
 export type BrandId = (typeof BRAND_IDS)[number];
 
