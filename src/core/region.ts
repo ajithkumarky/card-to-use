@@ -88,7 +88,9 @@ export function switchRegion(id: RegionId) {
   }
   const url = new URL(globalThis.location.href);
   url.searchParams.delete('country');
-  globalThis.location.assign(url.toString());
+  // Going to an address that differs only by its #fragment is not a page load, so the old country would stay on screen: reload instead.
+  if (url.toString() === globalThis.location.href) globalThis.location.reload();
+  else globalThis.location.assign(url.toString());
 }
 
 /** Per-country browser storage: the US keeps its original keys, so nobody's saved cards move. */
