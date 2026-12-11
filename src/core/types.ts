@@ -11,9 +11,9 @@ export const PROGRAM_IDS = [
   'delta', 'united', 'aa', 'southwest', 'jetblue', 'aeroplan', 'avios',
   'marriott', 'hilton', 'hyatt', 'ihg', 'wyndham', 'choice', 'breeze', 'frontier', 'emirates', 'lufthansa', 'luxury', 'luxury-titanium', 'luxury-gold', 'cash',
   // India
-  'hdfc', 'hdfc-premium', 'axis-miles', 'icici', 'sbi', 'amexin',
+  'hdfc', 'hdfc-premium', 'axis-miles', 'axis-rp', 'icici', 'sbi', 'amexin', 'rbl', 'hsbc',
   // United Kingdom
-  'amexuk', 'clubcard', 'virgin',
+  'amexuk', 'clubcard', 'virgin', 'nectar', 'avios-uk', 'jlp', 'hsbcuk',
 ] as const;
 /** Merchants whose own cards pay a bonus there (an airline, a hotel chain, a store). */
 export const BRAND_IDS = [
@@ -21,9 +21,9 @@ export const BRAND_IDS = [
   'marriott', 'hilton', 'hyatt', 'ihg', 'wyndham', 'choice',
   'wholefoods', 'doordash', 'instacart', 'costcogas', 'costco',
   // India
-  'flipkart', 'myntra', 'swiggy', 'zomato', 'tataneu',
+  'flipkart', 'myntra', 'swiggy', 'zomato', 'tataneu', 'bpcl', 'iocl',
   // United Kingdom
-  'tesco',
+  'tesco', 'virgin', 'ba', 'asda', 'johnlewis',
 ] as const;
 export type BrandId = (typeof BRAND_IDS)[number];
 
@@ -154,6 +154,10 @@ export interface Card {
   /** Lowercase words that identify this card in a bank export's card column. */
   aliases: string[];
   notes?: string;
+  /** Where the rates were checked and on what date, "barclaycard.co.uk, 2026-12-11". Cards in the US catalog are checked monthly instead (docs/card-check.md). */
+  source?: string;
+  /** The card's terms have not been compared with the issuer's page yet; screens say so next to its rates. */
+  unverified?: boolean;
   /** The issuer's own public page for this card, used for the official link and for the monthly check (docs/card-check.md). */
   issuerUrl?: string;
   custom?: boolean;

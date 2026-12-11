@@ -1,7 +1,6 @@
 {
  "asOf": "2026-12",
  "lastChecked": "2026-12-11",
- "draft": true,
  "programs": [
   {
    "id": "cash",
@@ -26,6 +25,30 @@
    "name": "Virgin Points",
    "bestCents": 1.2,
    "cashCents": 0.5
+  },
+  {
+   "id": "nectar",
+   "name": "Nectar points",
+   "bestCents": 0.5,
+   "cashCents": 0.5
+  },
+  {
+   "id": "avios-uk",
+   "name": "Avios",
+   "bestCents": 1.2,
+   "cashCents": 0.8
+  },
+  {
+   "id": "jlp",
+   "name": "John Lewis Partnership points",
+   "bestCents": 1,
+   "cashCents": 1
+  },
+  {
+   "id": "hsbcuk",
+   "name": "HSBC Rewards points",
+   "bestCents": 1,
+   "cashCents": 1
   }
  ],
  "cards": [
@@ -34,17 +57,18 @@
    "name": "Barclaycard Rewards",
    "issuer": "Barclaycard",
    "annualFee": 0,
-   "apr": "about 22–30% a year (representative)",
+   "apr": "28.9% representative (variable)",
    "program": "cash",
    "base": 0.25,
    "rates": {},
    "network": "visa",
-   "issuerUrl": "https://www.barclaycard.co.uk/personal/credit-cards/rewards",
+   "issuerUrl": "https://www.barclaycard.co.uk/personal/barclaycard-rewards",
+   "source": "barclaycard.co.uk, 11 Dec 2026",
    "color": "#00aeef",
    "aliases": [
     "barclaycard rewards"
    ],
-   "notes": "0.25% cashback on purchases. No fee on spending abroad, which is the main reason to carry it. Check Barclaycard’s page for the current rate and any cap.",
+   "notes": "0.25% cashback on purchases, paid once a year. No fee for spending or withdrawing cash abroad.",
    "ftf": 0
   },
   {
@@ -52,61 +76,94 @@
    "name": "Clubcard Credit Card",
    "issuer": "Tesco Bank",
    "annualFee": 0,
-   "apr": "about 22–30% a year (representative)",
+   "apr": "12.9–29.9% depending on the card variant",
    "program": "clubcard",
-   "base": 0.25,
+   "base": 0.125,
    "rates": {},
    "brands": {
     "tesco": {
-     "rate": 1
+     "rate": 1.25
     }
    },
    "network": "mastercard",
-   "issuerUrl": "https://www.tescobank.com/credit-cards/clubcard-credit-card/",
+   "issuerUrl": "https://www.tescobank.com/credit-cards/rewards/",
+   "source": "tescobank.com, 11 Dec 2026",
    "color": "#00539f",
    "aliases": [
     "tesco clubcard",
     "tesco bank clubcard"
    ],
-   "notes": "Clubcard points: about 1 per £4 away from Tesco and 1 per £1 at Tesco. A point is worth 1p in Tesco vouchers and up to 3p with Reward Partners. Counted at 2p best, 1p as vouchers.",
-   "ftf": 2.99
+   "notes": "5 Clubcard points per £4 at Tesco (1.25 a £1) and 1 point per £8 anywhere else. At Tesco fuel it is 1 point per £4 plus 1 per litre, which is not counted. A point is 1p in Tesco vouchers (up to 3p with Reward Partners): counted at 2p best, 1p as plain vouchers. Overseas fee not checked."
   },
   {
-   "id": "amex-cashback-everyday",
-   "name": "Cashback Everyday Credit Card",
-   "issuer": "American Express",
-   "annualFee": 0,
-   "apr": "about 22–30% a year (representative)",
-   "program": "cash",
-   "base": 0.5,
+   "id": "virgin-reward-plus",
+   "name": "Reward+ Credit Card",
+   "issuer": "Virgin Money",
+   "annualFee": 160,
+   "apr": "69.7% representative (variable), including the £160 fee",
+   "program": "virgin",
+   "base": 1.5,
    "rates": {},
-   "network": "amex",
-   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/cashback-everyday-credit-card/",
-   "color": "#2e77bc",
+   "brands": {
+    "virgin": {
+     "rate": 3
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://uk.virginmoney.com/cards/virgin-atlantic-reward-credit-card/",
+   "source": "uk.virginmoney.com, 11 Dec 2026",
+   "color": "#e10a0a",
    "aliases": [
-    "amex cashback everyday",
-    "cashback everyday"
+    "virgin atlantic reward+",
+    "virgin reward+"
    ],
-   "notes": "0.5% cashback, rising to 1% on spending over £10,000 a year (not counted here). Welcome cashback is not counted. Fewer UK shops take Amex than Visa or Mastercard.",
-   "ftf": 2.99
+   "notes": "1.5 Virgin Points per £1, and 3 per £1 booked direct with Virgin Atlantic or Virgin Holidays. A flight upgrade or companion ticket comes with £10,000 of spending a year (not counted). Monthly points are capped by credit limit. No fee on euro spending in the EEA; other overseas fees not checked."
+  },
+  {
+   "id": "virgin-reward",
+   "name": "Reward Credit Card",
+   "issuer": "Virgin Money",
+   "annualFee": 0,
+   "apr": "26.9% representative (variable)",
+   "program": "virgin",
+   "base": 0.75,
+   "rates": {},
+   "brands": {
+    "virgin": {
+     "rate": 1.5
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://uk.virginmoney.com/cards/virgin-atlantic-reward-credit-card/",
+   "source": "uk.virginmoney.com, 11 Dec 2026",
+   "color": "#c8102e",
+   "aliases": [
+    "virgin atlantic reward credit card"
+   ],
+   "notes": "0.75 Virgin Points per £1, and 1.5 per £1 booked direct with Virgin Atlantic or Virgin Holidays. Monthly points are capped by credit limit."
   },
   {
    "id": "amex-preferred-gold",
    "name": "Preferred Rewards Gold Card",
    "issuer": "American Express",
    "annualFee": 195,
-   "apr": "about 22–30% a year (representative)",
+   "apr": "29.1% purchase rate (variable)",
    "program": "amexuk",
    "base": 1,
-   "rates": {},
+   "rates": {
+    "airfare": {
+     "rate": 2
+    }
+   },
    "network": "amex",
-   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/preferred-rewards-gold-card/",
+   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/gold-credit-card/",
+   "source": "finder.com/uk (updated 18 Nov 2026) and Which? (fee), 11 Dec 2026",
    "color": "#b08d57",
    "aliases": [
     "amex gold",
     "preferred rewards gold"
    ],
-   "notes": "1 Membership Rewards point per £1. The fee is often waived in the first year. Travel credits, Avios transfer bonuses and welcome points are not counted. Fewer UK shops take Amex.",
+   "notes": "1 Membership Rewards point per £1, and 2 per £1 on spending in a foreign currency and direct with airlines. 3 per £1 through Amex Travel is not counted. First year free, then £195. Welcome points, the Deliveroo credit and Avios transfer bonuses are not counted. Fewer UK shops take Amex.",
    "ftf": 2.99
   },
   {
@@ -114,38 +171,375 @@
    "name": "Platinum Card",
    "issuer": "American Express",
    "annualFee": 650,
-   "apr": "about 22–30% a year (representative)",
+   "apr": "29.1% purchase rate (variable)",
    "program": "amexuk",
    "base": 1,
    "rates": {},
    "network": "amex",
-   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/the-platinum-card/",
+   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/platinum-card/",
+   "source": "finder.com/uk (updated Jul 2025) and Which?, 11 Dec 2026",
    "color": "#9aa0a6",
    "aliases": [
     "amex platinum",
     "platinum card uk"
    ],
-   "notes": "1 Membership Rewards point per £1. Lounge access, travel credits and welcome points are not counted. Fewer UK shops take Amex.",
+   "notes": "1 Membership Rewards point per £1; 2 per £1 through Amex Travel is not counted. Lounge access, credits and welcome points are not counted. Fewer UK shops take Amex.",
    "ftf": 2.99
   },
   {
-   "id": "virgin-reward-plus",
-   "name": "Reward+ Credit Card",
-   "issuer": "Virgin Money",
-   "annualFee": 160,
-   "apr": "about 22–30% a year (representative)",
-   "program": "virgin",
+   "id": "amex-rewards-uk",
+   "name": "Rewards Credit Card",
+   "issuer": "American Express",
+   "annualFee": 0,
+   "apr": "29.1% purchase rate (variable)",
+   "program": "amexuk",
+   "base": 1,
+   "rates": {},
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/",
+   "source": "Which? comparison table, 2 Dec 2026",
+   "color": "#2e77bc",
+   "aliases": [
+    "amex rewards credit card"
+   ],
+   "notes": "1 Membership Rewards point per £1, no annual fee. Points convert to Avios 1:1. Fewer UK shops take Amex."
+  },
+  {
+   "id": "amex-cashback-everyday",
+   "name": "Cashback Everyday Credit Card",
+   "issuer": "American Express",
+   "annualFee": 0,
+   "apr": "29.1% purchase rate (variable)",
+   "program": "cash",
+   "base": 0.5,
+   "rates": {},
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/cashback-everyday-credit-card/",
+   "source": "Which? comparison table, 2 Dec 2026",
+   "color": "#2e77bc",
+   "aliases": [
+    "amex cashback everyday",
+    "cashback everyday"
+   ],
+   "notes": "0.5% cashback. The first 12 months pay 2% (up to £200), which is not counted. Fewer UK shops take Amex."
+  },
+  {
+   "id": "amex-cashback-uk",
+   "name": "Cashback Credit Card",
+   "issuer": "American Express",
+   "annualFee": 25,
+   "apr": "34.6% purchase rate (variable)",
+   "program": "cash",
+   "base": 0.75,
+   "rates": {},
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/",
+   "source": "Which? comparison table, 2 Dec 2026",
+   "color": "#1f5aa6",
+   "aliases": [
+    "amex cashback credit card"
+   ],
+   "notes": "0.75% cashback up to £10,000 of spending a year and 1.25% above it (counted at 0.75%). The first three months pay 5% (up to £125), which is not counted. Fewer UK shops take Amex."
+  },
+  {
+   "id": "amex-nectar",
+   "name": "Nectar Credit Card",
+   "issuer": "American Express",
+   "annualFee": 30,
+   "apr": "29.1% purchase rate (variable)",
+   "program": "nectar",
+   "base": 2,
+   "rates": {},
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/",
+   "source": "Which? comparison table, 2 Dec 2026",
+   "color": "#6b2f8f",
+   "aliases": [
+    "amex nectar",
+    "nectar credit card"
+   ],
+   "notes": "2 Nectar points per £1, and 3 per £1 at Nectar partners when you scan your card. A Nectar point is worth 0.5p. Fee is free in year one. Fewer UK shops take Amex."
+  },
+  {
+   "id": "ba-amex",
+   "name": "British Airways Amex Credit Card",
+   "issuer": "American Express",
+   "annualFee": 0,
+   "apr": "29.1% purchase rate (variable)",
+   "program": "avios-uk",
+   "base": 1,
+   "rates": {},
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/",
+   "source": "Which? comparison table, 2 Dec 2026",
+   "color": "#075aaa",
+   "aliases": [
+    "ba amex",
+    "british airways amex",
+    "british airways american express"
+   ],
+   "notes": "1 Avios per £1. A companion voucher comes with £15,000 of spending a year (not counted). Fewer UK shops take Amex."
+  },
+  {
+   "id": "ba-amex-premium-plus",
+   "name": "British Airways Amex Premium Plus",
+   "issuer": "American Express",
+   "annualFee": 300,
+   "apr": "135.7% representative (variable), including the £300 fee",
+   "program": "avios-uk",
+   "base": 1.5,
+   "rates": {},
+   "brands": {
+    "ba": {
+     "rate": 3
+    }
+   },
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/ba-premium-plus-credit-card/",
+   "source": "Which? comparison table, 2 Dec 2026",
+   "color": "#0a2540",
+   "aliases": [
+    "ba amex premium plus",
+    "british airways premium plus"
+   ],
+   "notes": "1.5 Avios per £1, and 3 per £1 on British Airways and BA Holidays. Companion voucher and the Executive Club perks are not counted. Fewer UK shops take Amex."
+  },
+  {
+   "id": "barclaycard-avios",
+   "name": "Barclaycard Avios Mastercard",
+   "issuer": "Barclaycard",
+   "annualFee": 0,
+   "apr": "29.9% purchase rate (variable)",
+   "program": "avios-uk",
+   "base": 1,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.barclaycard.co.uk/personal/credit-cards",
+   "source": "Which? comparison table, 2 Dec 2026",
+   "color": "#00aeef",
+   "aliases": [
+    "barclaycard avios"
+   ],
+   "notes": "1 Avios per £1, no annual fee. Overseas fee not checked."
+  },
+  {
+   "id": "barclaycard-avios-plus",
+   "name": "Barclaycard Avios Plus Mastercard",
+   "issuer": "Barclaycard",
+   "annualFee": 240,
+   "apr": "80.1% representative (variable), including the £240 fee",
+   "program": "avios-uk",
    "base": 1.5,
    "rates": {},
    "network": "mastercard",
-   "issuerUrl": "https://uk.virginmoney.com/virgin-atlantic/credit-cards/reward-plus-credit-card/",
-   "color": "#e10a0a",
+   "issuerUrl": "https://www.barclaycard.co.uk/personal/credit-cards",
+   "source": "Which? comparison table, 2 Dec 2026",
+   "color": "#0b7fb8",
    "aliases": [
-    "virgin atlantic reward+",
-    "virgin reward+"
+    "avios plus",
+    "barclaycard avios plus"
    ],
-   "notes": "1.5 Virgin Points per £1 on everything. Bonus points on Virgin Atlantic spend and companion-ticket offers are not counted. Points are best used on Virgin Atlantic flights.",
-   "ftf": 2.99
+   "notes": "1.5 Avios per £1. Fee is £20 a month. A British Airways upgrade voucher comes with £10,000 of spending (not counted). Overseas fee not checked."
+  },
+  {
+   "id": "lloyds-ultra",
+   "name": "Ultra Credit Card",
+   "issuer": "Lloyds Bank",
+   "annualFee": 0,
+   "apr": "18.9% representative (variable)",
+   "program": "cash",
+   "base": 0.25,
+   "rates": {},
+   "issuerUrl": "https://www.lloydsbank.com/credit-cards/ultra",
+   "source": "Which? comparison table, 2 Dec 2026 and lloydsbank.com search result",
+   "color": "#006a4d",
+   "aliases": [
+    "lloyds ultra"
+   ],
+   "notes": "0.25% cashback after the first 12 months (1% in the first 12, which is not counted). No fee for spending abroad; cashback is earned abroad too.",
+   "ftf": 0
+  },
+  {
+   "id": "santander-all-in-one",
+   "name": "All In One Credit Card",
+   "issuer": "Santander",
+   "annualFee": 36,
+   "apr": "29.8% purchase rate (variable)",
+   "program": "cash",
+   "base": 0.5,
+   "rates": {},
+   "issuerUrl": "https://www.santander.co.uk/personal/credit-cards",
+   "source": "Which? comparison table, 2 Dec 2026",
+   "color": "#ec0000",
+   "aliases": [
+    "santander all in one"
+   ],
+   "notes": "0.5% cashback, capped at £10 of cashback a month (about £2,000 of spending a month: not modelled, so heavy spenders earn less than shown). Overseas fee not checked."
+  },
+  {
+   "id": "asda-money",
+   "name": "Asda Money Credit Card",
+   "issuer": "Asda Money",
+   "annualFee": 0,
+   "apr": "29.9% purchase rate (variable)",
+   "program": "cash",
+   "base": 0.2,
+   "rates": {},
+   "brands": {
+    "asda": {
+     "rate": 0.75
+    }
+   },
+   "issuerUrl": "https://www.asdamoney.com/credit-cards/",
+   "source": "Which? comparison table, 2 Dec 2026",
+   "color": "#78be20",
+   "aliases": [
+    "asda money"
+   ],
+   "notes": "0.75% cashback at Asda and 0.2% elsewhere. Overseas fee not checked."
+  },
+  {
+   "id": "jlp-card",
+   "name": "Partnership Credit Card",
+   "issuer": "John Lewis Finance",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "jlp",
+   "base": 0.1,
+   "rates": {},
+   "brands": {
+    "johnlewis": {
+     "rate": 1.25
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://www.johnlewisfinance.com/credit-cards.html",
+   "source": "moneytothemasses.com, 2 Dec 2026",
+   "color": "#1a1a1a",
+   "aliases": [
+    "john lewis credit card",
+    "waitrose credit card"
+   ],
+   "notes": "5 points per £4 at John Lewis and Waitrose (1.25 a £1) and 1 point per £10 elsewhere. 500 points is a £5 voucher, so a point is 1p. Double points for the first 60 days is not counted. Overseas fee not checked."
+  },
+  {
+   "id": "hsbc-rewards",
+   "name": "Rewards Credit Card",
+   "issuer": "HSBC",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "hsbcuk",
+   "base": 0.2,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.hsbc.co.uk/credit-cards/products/rewards/",
+   "source": "moneytothemasses.com, 2 Dec 2026",
+   "color": "#db0011",
+   "aliases": [
+    "hsbc rewards"
+   ],
+   "notes": "1 point per £5 (0.2 a £1), a point is 1p. 10 points per £1 at selected retailers is not counted because the list changes. Welcome and anniversary points are not counted. Overseas fee not checked."
+  },
+  {
+   "id": "amazon-barclaycard",
+   "name": "Amazon Barclaycard",
+   "issuer": "Barclaycard",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0.25,
+   "rates": {
+    "amazon": {
+     "rate": 1
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.barclaycard.co.uk/personal/credit-cards",
+   "source": "moneytothemasses.com, 2 Dec 2026",
+   "color": "#ff9900",
+   "aliases": [
+    "amazon barclaycard",
+    "amazon credit card uk"
+   ],
+   "notes": "1% back as Amazon rewards on Amazon, Audible, Kindle and Prime Video, and 0.25% elsewhere (0.5% in year one, not counted). Rewards can only be spent at Amazon. 2% for Prime members during events like Prime Day is not counted."
+  },
+  {
+   "id": "santander-rewards",
+   "name": "Rewards Credit Card",
+   "issuer": "Santander",
+   "annualFee": 0,
+   "apr": "24.9% representative (variable)",
+   "program": "cash",
+   "base": 0.25,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.santander.co.uk/personal/credit-cards",
+   "source": "moneytothemasses.com, 2 Dec 2026",
+   "color": "#ec0000",
+   "aliases": [
+    "santander rewards"
+   ],
+   "notes": "0.25% cashback. In year one 3% on fuel, EV charging, everyday travel and eating out is paid, which is not counted here. Overseas fee not checked."
+  },
+  {
+   "id": "halifax-clarity",
+   "name": "Clarity Credit Card",
+   "issuer": "Halifax",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.halifax.co.uk/creditcards/clarity.html",
+   "source": "general knowledge, not checked against halifax.co.uk",
+   "unverified": true,
+   "color": "#0b6fb8",
+   "aliases": [
+    "halifax clarity"
+   ],
+   "notes": "No rewards, but no fee for spending abroad, so it is a good card for holidays. Rates and fees come from memory and are not checked.",
+   "ftf": 0
+  },
+  {
+   "id": "nationwide-credit",
+   "name": "Nationwide Credit Card",
+   "issuer": "Nationwide",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.nationwide.co.uk/products/credit-cards/",
+   "source": "general knowledge, not checked against nationwide.co.uk",
+   "unverified": true,
+   "color": "#e30613",
+   "aliases": [
+    "nationwide credit card"
+   ],
+   "notes": "No rewards. Nationwide has said it charges no fee for card spending abroad, which is not checked here.",
+   "ftf": 0
+  },
+  {
+   "id": "natwest-reward",
+   "name": "Reward Credit Card",
+   "issuer": "NatWest",
+   "annualFee": 24,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.natwest.com/credit-cards/",
+   "source": "general knowledge, not checked against natwest.com",
+   "unverified": true,
+   "color": "#42145f",
+   "aliases": [
+    "natwest reward",
+    "rbs reward"
+   ],
+   "notes": "The Reward card pays cash for spending at partner retailers and has a fee. The rate was not found, so only the fee is listed and spending earns nothing in the model."
   }
  ]
 }

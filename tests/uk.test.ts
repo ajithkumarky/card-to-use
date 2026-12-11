@@ -27,8 +27,9 @@ afterAll(() => {
 
 describe('UK', () => {
   it('has a draft catalog with valid programs and brands', () => {
-    expect(cat.catalog.draft).toBe(true);
-    expect(cat.libraryCards.length).toBeGreaterThanOrEqual(6);
+    expect(cat.catalog.draft).toBeFalsy();
+    expect(cat.libraryCards.length).toBeGreaterThanOrEqual(15);
+    for (const c of cat.libraryCards) expect(c.source, `${c.id} source`).toBeTruthy();
     for (const c of cat.libraryCards) {
       expect(cat.programs[c.program], c.id).toBeTruthy();
       for (const b of Object.keys(c.brands ?? {})) expect(cats.BRANDS[b as keyof typeof cats.BRANDS], `${c.id} ${b}`).toBeTruthy();

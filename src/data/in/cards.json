@@ -1,7 +1,6 @@
 {
  "asOf": "2026-12",
  "lastChecked": "2026-12-11",
- "draft": true,
  "programs": [
   {
    "id": "cash",
@@ -28,6 +27,12 @@
    "cashCents": 0.5
   },
   {
+   "id": "axis-rp",
+   "name": "Axis EDGE Reward Points",
+   "bestCents": 0.2,
+   "cashCents": 0.2
+  },
+  {
    "id": "icici",
    "name": "ICICI Bank Reward Points",
    "bestCents": 0.4,
@@ -36,8 +41,20 @@
   {
    "id": "sbi",
    "name": "SBI Card Reward Points",
-   "bestCents": 0.3,
+   "bestCents": 0.25,
    "cashCents": 0.25
+  },
+  {
+   "id": "rbl",
+   "name": "RBL IndianOil Fuel Points",
+   "bestCents": 0.25,
+   "cashCents": 0.25
+  },
+  {
+   "id": "hsbc",
+   "name": "HSBC Reward Points",
+   "bestCents": 1,
+   "cashCents": 0.5
   },
   {
    "id": "amexin",
@@ -48,113 +65,35 @@
  ],
  "cards": [
   {
-   "id": "sbi-cashback",
-   "name": "Cashback Card",
-   "issuer": "SBI Card",
-   "annualFee": 999,
-   "apr": "about 42–46% a year (3.5–3.8% a month)",
-   "program": "cash",
-   "base": 1,
-   "rates": {
-    "online": {
-     "rate": 5,
-     "cap": 1200000
-    }
-   },
-   "network": "visa",
-   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards/shopping/cashback-sbi-card.page",
-   "color": "#1c5fa8",
-   "aliases": [
-    "sbi cashback"
-   ],
-   "notes": "5% is online spends only (capped at ₹5,000 cashback a month); rent, wallet loads, utilities, fuel, jewellery, insurance, education and government payments are excluded from it. 1% in stores. Fee is waived above ₹2 lakh a year.",
-   "ftf": 3.5
-  },
-  {
-   "id": "icici-amazon-pay",
-   "name": "Amazon Pay Credit Card",
-   "issuer": "ICICI Bank",
-   "annualFee": 0,
+   "id": "hdfc-swiggy",
+   "name": "Swiggy Credit Card",
+   "issuer": "HDFC Bank",
+   "annualFee": 500,
    "apr": "about 42–46% a year (3.5–3.8% a month)",
    "program": "cash",
    "base": 1,
    "rates": {
     "amazon": {
      "rate": 5
-    },
-    "utilities": {
-     "rate": 2
     }
    },
-   "network": "visa",
-   "issuerUrl": "https://www.icicibank.com/personal-banking/cards/credit-card/amazon-pay-credit-card",
-   "color": "#f59e0b",
-   "aliases": [
-    "amazon pay icici",
-    "amazon pay credit card"
-   ],
-   "notes": "5% on Amazon is for Prime members (3% without Prime). 2% on bill payments and other Amazon Pay partners. Lifetime free.",
-   "ftf": 3.5
-  },
-  {
-   "id": "axis-flipkart",
-   "name": "Flipkart Credit Card",
-   "issuer": "Axis Bank",
-   "annualFee": 500,
-   "apr": "about 42–46% a year (3.5–3.8% a month)",
-   "program": "cash",
-   "base": 1.5,
-   "rates": {},
    "brands": {
+    "swiggy": {
+     "rate": 10
+    },
     "flipkart": {
      "rate": 5
-    },
-    "myntra": {
-     "rate": 5
-    },
-    "swiggy": {
-     "rate": 4
     }
    },
    "network": "mastercard",
-   "issuerUrl": "https://www.axisbank.com/retail/cards/credit-card/flipkart-axis-bank-credit-card",
-   "color": "#2874f0",
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards/swiggy-hdfc-bank-credit-card",
+   "source": "cardinsider.com, updated 7 Oct 2026; hdfc.bank.in, 11 Dec 2026",
+   "color": "#fc8019",
    "aliases": [
-    "flipkart axis"
+    "swiggy hdfc",
+    "swiggy credit card"
    ],
-   "notes": "5% on Flipkart, Myntra and Cleartrip, 4% on preferred partners (Swiggy and others), 1.5% elsewhere. Fee is waived above ₹3.5 lakh a year.",
-   "ftf": 3.5
-  },
-  {
-   "id": "axis-ace",
-   "name": "ACE Credit Card",
-   "issuer": "Axis Bank",
-   "annualFee": 499,
-   "apr": "about 42–46% a year (3.5–3.8% a month)",
-   "program": "cash",
-   "base": 2,
-   "rates": {
-    "utilities": {
-     "rate": 5,
-     "cap": 120000
-    }
-   },
-   "brands": {
-    "swiggy": {
-     "rate": 4
-    },
-    "zomato": {
-     "rate": 4
-    }
-   },
-   "network": "visa",
-   "issuerUrl": "https://www.axisbank.com/retail/cards/credit-card/axis-bank-ace-credit-card",
-   "color": "#97144d",
-   "aliases": [
-    "axis ace"
-   ],
-   "notes": "2% on everything. 5% on bill payments made through Google Pay (capped at ₹500 cashback a month), 4% on Swiggy, Zomato and Ola. Fee is waived above ₹2 lakh a year.",
-   "ftf": 3.5
+   "notes": "10% on the Swiggy app (food, Instamart, Dineout), 5% on Amazon, Flipkart and other listed online merchants, 1% elsewhere. Monthly caps apply and are not modelled. Rent, wallet loads and fuel are normally excluded."
   },
   {
    "id": "hdfc-millennia",
@@ -166,65 +105,31 @@
    "base": 1,
    "rates": {
     "amazon": {
-     "rate": 5,
-     "cap": 240000
+     "rate": 5
     }
    },
    "brands": {
     "flipkart": {
-     "rate": 5,
-     "cap": 240000
+     "rate": 5
     },
     "myntra": {
-     "rate": 5,
-     "cap": 240000
+     "rate": 5
     },
     "swiggy": {
-     "rate": 5,
-     "cap": 240000
+     "rate": 5
     },
     "zomato": {
-     "rate": 5,
-     "cap": 240000
+     "rate": 5
     }
    },
-   "issuerUrl": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/millennia-credit-card",
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards/millennia-credit-card",
+   "source": "paisabazaar.com and hdfc.bank.in, Dec 2026",
    "color": "#0d3b8e",
    "aliases": [
     "hdfc millennia",
     "millennia"
    ],
-   "notes": "5% cashback on Amazon, Flipkart, Myntra, Swiggy, Zomato and a few other partners (capped at 1,000 CashPoints a month), 1% elsewhere. Rent, wallet loads, fuel and some utilities earn nothing. Fee is waived above ₹1 lakh a year.",
-   "ftf": 3.5
-  },
-  {
-   "id": "hdfc-swiggy",
-   "name": "Swiggy Credit Card",
-   "issuer": "HDFC Bank",
-   "annualFee": 500,
-   "apr": "about 42–46% a year (3.5–3.8% a month)",
-   "program": "cash",
-   "base": 1,
-   "rates": {
-    "online": {
-     "rate": 5,
-     "cap": 180000
-    }
-   },
-   "brands": {
-    "swiggy": {
-     "rate": 10,
-     "cap": 180000
-    }
-   },
-   "network": "mastercard",
-   "issuerUrl": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/swiggy-hdfc-bank-credit-card",
-   "color": "#fc8019",
-   "aliases": [
-    "swiggy hdfc"
-   ],
-   "notes": "10% on Swiggy (food, Instamart, Dineout), 5% on other online spends, 1% elsewhere. Each bonus is capped at ₹1,500 a month. Excludes rent, wallet loads, fuel and utilities.",
-   "ftf": 3.5
+   "notes": "5% cashback on Amazon, Flipkart, Myntra, Swiggy, Zomato, BookMyShow, Cult.fit, Sony LIV, Tata CLiQ and Uber, 1% elsewhere. A monthly cashback limit applies and is not modelled. Fee is waived on spending milestones."
   },
   {
    "id": "hdfc-tata-neu-infinity",
@@ -240,37 +145,196 @@
      "rate": 5
     }
    },
-   "issuerUrl": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/tata-neu-infinity-hdfc-bank-credit-card",
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards/tata-neu-infinity-hdfc-bank-credit-card",
+   "source": "hdfc.bank.in and stablemoney.in, 11 Dec 2026",
    "color": "#1b1464",
    "aliases": [
     "tata neu infinity",
     "tata neu"
    ],
-   "notes": "5% NeuCoins on Tata Neu and Tata group brands (BigBasket, Croma, Tata 1mg and others), 1.5% elsewhere. NeuCoins are worth ₹1 each on Tata Neu. Fee is waived above ₹3 lakh a year. Also comes as a RuPay card that works with UPI.",
-   "ftf": 3.5
+   "notes": "5% back as NeuCoins on Tata Neu and Tata brands (an extra 5% on the Tata Neu app), 1.5% on other non-UPI spends. A NeuCoin is worth ₹1 on Tata Neu. Also comes as a RuPay card that works with UPI."
   },
   {
-   "id": "hsbc-cashback",
-   "name": "Cashback Credit Card",
+   "id": "axis-flipkart",
+   "name": "Flipkart Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {},
+   "brands": {
+    "flipkart": {
+     "rate": 5
+    },
+    "myntra": {
+     "rate": 7.5
+    },
+    "swiggy": {
+     "rate": 4
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card/flipkart-axis-bank-credit-card",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "color": "#2874f0",
+   "aliases": [
+    "flipkart axis"
+   ],
+   "notes": "5% on Flipkart and Cleartrip, 7.5% on Myntra, 4% on preferred partners (Swiggy and others), 1% elsewhere."
+  },
+  {
+   "id": "axis-ace",
+   "name": "ACE Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 499,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1.5,
+   "rates": {
+    "utilities": {
+     "rate": 5
+    }
+   },
+   "brands": {
+    "swiggy": {
+     "rate": 4
+    },
+    "zomato": {
+     "rate": 4
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card/axis-bank-ace-credit-card",
+   "source": "moneyview.in, dated 18 Nov 2026",
+   "color": "#97144d",
+   "aliases": [
+    "axis ace"
+   ],
+   "notes": "5% on utility bills, DTH and mobile recharges (via Google Pay), 4% on Swiggy, Zomato and Ola, 1.5% on everything else. Fee is ₹499 from year two and waived above ₹2 lakh of spending. 1% fuel surcharge waiver (capped at ₹500)."
+  },
+  {
+   "id": "sbi-cashback",
+   "name": "Cashback Card",
+   "issuer": "SBI Card",
+   "annualFee": 999,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {
+    "online": {
+     "rate": 5
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards/shopping/cashback-sbi-card.page",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "color": "#1c5fa8",
+   "aliases": [
+    "sbi cashback"
+   ],
+   "notes": "5% on online spends, 1% in stores. A monthly cashback cap applies (sources disagree on the amount, ₹4,000 to ₹5,000) and is not modelled. Rent, wallet loads, utilities, fuel, jewellery, insurance, education and government payments are excluded from the 5%."
+  },
+  {
+   "id": "icici-amazon-pay",
+   "name": "Amazon Pay Credit Card",
+   "issuer": "ICICI Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {
+    "amazon": {
+     "rate": 5
+    },
+    "utilities": {
+     "rate": 2
+    },
+    "gas": {
+     "rate": 0
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.icicibank.com/personal-banking/cards/credit-card/amazon-pay-credit-card",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "color": "#f59e0b",
+   "aliases": [
+    "amazon pay icici",
+    "amazon pay credit card"
+   ],
+   "notes": "5% on Amazon for Prime members (3% without Prime), 2% on Amazon Pay partners, 1% elsewhere except fuel, which earns nothing. Lifetime free."
+  },
+  {
+   "id": "hsbc-live-plus",
+   "name": "Live+ Credit Card",
    "issuer": "HSBC",
    "annualFee": 999,
    "apr": "about 42–46% a year (3.5–3.8% a month)",
    "program": "cash",
    "base": 1.5,
    "rates": {
-    "online": {
-     "rate": 3,
-     "cap": 400000
+    "dining": {
+     "rate": 10,
+     "cap": 144000
+    },
+    "groceries": {
+     "rate": 10,
+     "cap": 144000
+    },
+    "utilities": {
+     "rate": 10,
+     "cap": 144000
     }
    },
    "network": "visa",
-   "issuerUrl": "https://www.hsbc.co.in/credit-cards/products/cashback/",
+   "issuerUrl": "https://www.hsbc.co.in/credit-cards/products/live-plus/",
+   "source": "cardinsider.com, updated 7 Oct 2026",
    "color": "#db0011",
    "aliases": [
-    "hsbc cashback"
+    "hsbc live+",
+    "hsbc live plus"
    ],
-   "notes": "Flat cashback on all spends and a higher rate online (capped each month). Check the exact rates and exclusions on HSBC’s page. Fee is waived above ₹2.5 lakh a year.",
-   "ftf": 3.5
+   "notes": "10% on dining, groceries, shopping, food delivery and utility bills, capped at ₹1,200 cashback a month across all of them (counted here per category), 1.5% elsewhere."
+  },
+  {
+   "id": "kotak-cashback-plus",
+   "name": "Cashback+ Credit Card",
+   "issuer": "Kotak Mahindra Bank",
+   "annualFee": 750,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0.5,
+   "rates": {
+    "dining": {
+     "rate": 5,
+     "cap": 180000
+    },
+    "groceries": {
+     "rate": 5,
+     "cap": 180000
+    },
+    "entertainment": {
+     "rate": 5,
+     "cap": 180000
+    },
+    "gas": {
+     "rate": 3,
+     "cap": 300000
+    }
+   },
+   "onlineOnly": [
+    "dining",
+    "groceries",
+    "entertainment"
+   ],
+   "issuerUrl": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards.html",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "color": "#ed1c24",
+   "aliases": [
+    "kotak cashback+",
+    "kotak cashback plus"
+   ],
+   "notes": "5% on online food, grocery and entertainment spends, 3% on fuel, 0.5% elsewhere. The 5% and 3% are capped at 750 points a cycle, not shared here. The joining fee was waived for a limited time."
   },
   {
    "id": "hdfc-regalia-gold",
@@ -279,18 +343,24 @@
    "annualFee": 2500,
    "apr": "about 42–46% a year (3.5–3.8% a month)",
    "program": "hdfc",
-   "base": 2.67,
+   "base": 2.5,
    "rates": {
     "gas": {
      "rate": 0
     }
    },
-   "issuerUrl": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/regalia-gold-credit-card",
+   "brands": {
+    "myntra": {
+     "rate": 12.5
+    }
+   },
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards/regalia-gold-credit-card",
+   "source": "cardinsider.com, updated 7 Oct 2026",
    "color": "#7c5c1a",
    "aliases": [
     "regalia gold"
    ],
-   "notes": "4 reward points per ₹150 on everything except fuel, rent, wallet loads and some utilities and insurance (capped). Bonus points on partner brands and the SmartBuy portal aren’t counted. Fee is waived above ₹4 lakh a year.",
+   "notes": "5 reward points per ₹200 on retail spends, 25 per ₹200 (5x) on Myntra, Nykaa, Marks & Spencer and Reliance Digital (only Myntra is modelled). Fuel is normally excluded; some utilities, insurance and education spends are capped. Fee is waived above ₹4 lakh of spending.",
    "ftf": 2
   },
   {
@@ -306,12 +376,13 @@
      "rate": 0
     }
    },
-   "issuerUrl": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/infinia-credit-card",
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards/infinia-credit-card",
+   "source": "paisabazaar.com and hdfc.bank.in, Dec 2026",
    "color": "#1a1a1a",
    "aliases": [
     "infinia"
    ],
-   "notes": "5 reward points per ₹150 on everything except fuel, rent, wallet loads and some utilities and insurance (capped). Points are worth most (about ₹1) when redeemed for flights and hotels on SmartBuy. SmartBuy 5x and 10x bonuses aren’t counted. Invite or high-income eligibility.",
+   "notes": "5 reward points per ₹150 on retail spends. Up to 10x through HDFC SmartBuy is not counted. Points are worth most (about ₹1) for flights and hotels on SmartBuy. Fuel, rent and wallet loads are excluded. Invitation only.",
    "ftf": 2
   },
   {
@@ -325,28 +396,183 @@
    "rates": {
     "airfare": {
      "rate": 5,
-     "cap": 200000
+     "cap": 2400000
     },
     "hotels": {
      "rate": 5,
-     "cap": 200000
+     "cap": 2400000
     },
     "travel": {
      "rate": 5,
-     "cap": 200000
+     "cap": 2400000
     },
     "gas": {
      "rate": 0
     }
    },
    "network": "visa",
-   "issuerUrl": "https://www.axisbank.com/retail/cards/credit-card/axis-bank-atlas-credit-card",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card/axis-bank-atlas-credit-card",
+   "source": "paisabazaar.com and hdfc.bank.in, Dec 2026",
    "color": "#222f5b",
    "aliases": [
     "axis atlas"
    ],
-   "notes": "2 EDGE Miles per ₹100, and 5 per ₹100 on airline, hotel and Travel EDGE spends up to ₹2 lakh a year. Fuel, rent, wallet loads, utilities and insurance earn nothing. Miles transfer to airline and hotel partners.",
-   "ftf": 3.5
+   "notes": "2 EDGE Miles per ₹100, and 5 per ₹100 on travel up to ₹2 lakh a month. Miles transfer to airline and hotel partners; a mile is counted at ₹1. Fuel, rent, wallet loads and some bills earn nothing."
+  },
+  {
+   "id": "sbi-pulse",
+   "name": "PULSE Card",
+   "issuer": "SBI Card",
+   "annualFee": 1499,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "sbi",
+   "base": 2,
+   "rates": {
+    "entertainment": {
+     "rate": 10
+    },
+    "dining": {
+     "rate": 10
+    },
+    "drugstore": {
+     "rate": 10
+    }
+   },
+   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards.page",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "color": "#0f766e",
+   "aliases": [
+    "sbi pulse",
+    "pulse card"
+   ],
+   "notes": "10 reward points per ₹100 on movies, dining and pharmacy, 2 per ₹100 elsewhere. A point is worth ₹0.25."
+  },
+  {
+   "id": "sbi-simplysave",
+   "name": "SimplySAVE",
+   "issuer": "SBI Card",
+   "annualFee": 499,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "sbi",
+   "base": 0.67,
+   "rates": {
+    "dining": {
+     "rate": 6.67
+    },
+    "groceries": {
+     "rate": 6.67
+    },
+    "entertainment": {
+     "rate": 6.67
+    }
+   },
+   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards.page",
+   "source": "moneyview.in, dated 18 Nov 2026",
+   "color": "#0f766e",
+   "aliases": [
+    "simplysave",
+    "sbi simplysave"
+   ],
+   "notes": "10x points per ₹150 on dining, movies, department stores and groceries, and the base rate elsewhere (1 point per ₹150 assumed). A point is worth ₹0.25. Fee is waived above ₹1 lakh of spending; fuel surcharge waiver capped at ₹100 a statement."
+  },
+  {
+   "id": "sbi-bpcl-octane",
+   "name": "BPCL Octane",
+   "issuer": "SBI Card",
+   "annualFee": 1499,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "sbi",
+   "base": 1,
+   "rates": {
+    "groceries": {
+     "rate": 10
+    },
+    "entertainment": {
+     "rate": 10
+    }
+   },
+   "brands": {
+    "bpcl": {
+     "rate": 25,
+     "cap": 120000
+    }
+   },
+   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards.page",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "color": "#facc15",
+   "aliases": [
+    "bpcl sbi",
+    "bpcl octane",
+    "sbi octane"
+   ],
+   "notes": "25 reward points per ₹100 at BPCL (capped, about 2,500 points a cycle), 10 per ₹100 on groceries, department stores and movies, 1 per ₹100 elsewhere. A point is worth ₹0.25."
+  },
+  {
+   "id": "rbl-indianoil-xtra",
+   "name": "IndianOil XTRA Card",
+   "issuer": "RBL Bank",
+   "annualFee": 1500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "rbl",
+   "base": 2,
+   "rates": {},
+   "brands": {
+    "iocl": {
+     "rate": 15
+    }
+   },
+   "issuerUrl": "https://www.rbl.bank.in/credit-cards",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "color": "#f97316",
+   "aliases": [
+    "indianoil rbl",
+    "indian oil xtra",
+    "rbl xtra"
+   ],
+   "notes": "15 Fuel Points per ₹100 at IndianOil and 2 per ₹100 elsewhere. A Fuel Point is counted at ₹0.25 (assumed)."
+  },
+  {
+   "id": "axis-privilege",
+   "name": "Privilege Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "axis-rp",
+   "base": 5,
+   "rates": {},
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "color": "#7f1d1d",
+   "aliases": [
+    "axis privilege"
+   ],
+   "notes": "10 EDGE Reward Points per ₹200 (about 1% back). Lifetime free on the Visa variant."
+  },
+  {
+   "id": "hsbc-travelone",
+   "name": "TravelOne Credit Card",
+   "issuer": "HSBC",
+   "annualFee": 4999,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "hsbc",
+   "base": 2,
+   "rates": {
+    "airfare": {
+     "rate": 4
+    },
+    "travel": {
+     "rate": 4
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.hsbc.co.in/credit-cards/products/travelone/",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "unverified": true,
+   "color": "#7a0019",
+   "aliases": [
+    "hsbc travelone"
+   ],
+   "notes": "4 reward points per ₹100 on flights, travel platforms and international spends, 2 per ₹100 elsewhere. Rates from a comparison site; the point value (₹1) is an assumption and not checked."
   },
   {
    "id": "sbi-simplyclick",
@@ -365,45 +591,15 @@
     }
    },
    "network": "visa",
-   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards/shopping/simplyclick-sbi-card.page",
+   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards.page",
+   "source": "none (general knowledge)",
+   "unverified": true,
    "color": "#2563eb",
    "aliases": [
     "simplyclick",
     "sbi simplyclick"
    ],
-   "notes": "10x points on partner sites (Amazon, BookMyShow, Cleartrip, Eazydiner, Lenskart, Netmeds, Urban Company), 5x on other online spends, 1 point per ₹100 elsewhere. Capped at 10,000 bonus points a month. Fee is waived above ₹1 lakh a year.",
-   "ftf": 3.5
-  },
-  {
-   "id": "sbi-simplysave",
-   "name": "SimplySAVE",
-   "issuer": "SBI Card",
-   "annualFee": 499,
-   "apr": "about 42–46% a year (3.5–3.8% a month)",
-   "program": "sbi",
-   "base": 1,
-   "rates": {
-    "dining": {
-     "rate": 10,
-     "cap": 240000
-    },
-    "groceries": {
-     "rate": 10,
-     "cap": 240000
-    },
-    "entertainment": {
-     "rate": 10,
-     "cap": 240000
-    }
-   },
-   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards/lifestyle/simplysave-sbi-card.page",
-   "color": "#0f766e",
-   "aliases": [
-    "simplysave",
-    "sbi simplysave"
-   ],
-   "notes": "10x points on dining, movies, departmental stores and groceries (capped at 2,000 bonus points a month), 1 point per ₹100 elsewhere. Fee is waived above ₹1 lakh a year.",
-   "ftf": 3.5
+   "notes": "Not yet checked against a published source: written from general knowledge. 10x points on partner sites (Amazon, BookMyShow, Cleartrip and others), 5x on other online spends, 1 point per ₹100 elsewhere. A point is worth ₹0.25."
   },
   {
    "id": "icici-coral",
@@ -419,12 +615,13 @@
     }
    },
    "issuerUrl": "https://www.icicibank.com/personal-banking/cards/credit-card/coral-credit-card",
+   "source": "none (general knowledge)",
+   "unverified": true,
    "color": "#b45309",
    "aliases": [
     "icici coral"
    ],
-   "notes": "2 reward points per ₹100 on most spends; fuel earns none. Milestone vouchers and lounge access are not counted.",
-   "ftf": 3.5
+   "notes": "Not yet checked against a published source: written from general knowledge. 2 reward points per ₹100 on most spends; fuel earns none."
   },
   {
    "id": "amex-mrcc",
@@ -437,13 +634,406 @@
    "rates": {},
    "network": "amex",
    "issuerUrl": "https://www.americanexpress.com/in/credit-cards/membership-rewards-credit-card/",
+   "source": "none (general knowledge)",
+   "unverified": true,
    "color": "#2e77bc",
    "aliases": [
     "amex mrcc",
     "amex membership rewards"
    ],
-   "notes": "1 Membership Rewards point per ₹50. Bonus points from spending milestones aren’t counted. Fewer shops take Amex than Visa, Mastercard or RuPay, so carry a second card.",
-   "ftf": 3.5
+   "notes": "Not yet checked against a published source: written from general knowledge. 1 Membership Rewards point per ₹50. Fewer shops take Amex than Visa, Mastercard or RuPay."
+  },
+  {
+   "id": "hdfc-diners-black",
+   "name": "Diners Club Black",
+   "issuer": "HDFC Bank",
+   "annualFee": 10000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "hdfc-premium",
+   "base": 3.33,
+   "rates": {
+    "gas": {
+     "rate": 0
+    }
+   },
+   "network": "diners",
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards/diners-club-black-metal-edition-credit-card",
+   "source": "moneypundit.in, updated 3 Dec 2026 and equitylogy.in, updated 23 Jul 2026",
+   "color": "#111827",
+   "aliases": [
+    "diners black",
+    "diners club black"
+   ],
+   "notes": "5 reward points per ₹150 (3.33%), with up to 10x through HDFC SmartBuy and 2x on weekend dining, neither counted. Fee is waived above ₹5 lakh of spending. Fuel, rent and wallet loads are excluded. Invitation only.",
+   "ftf": 2
+  },
+  {
+   "id": "hdfc-regalia",
+   "name": "Regalia Credit Card",
+   "issuer": "HDFC Bank",
+   "annualFee": 2500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "hdfc",
+   "base": 2.67,
+   "rates": {
+    "gas": {
+     "rate": 0
+    }
+   },
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards",
+   "source": "general knowledge, not checked against a published page",
+   "unverified": true,
+   "color": "#7c5c1a",
+   "aliases": [
+    "hdfc regalia"
+   ],
+   "notes": "4 reward points per ₹150 at about ₹0.50 a point. Fuel is excluded. Written from memory and not checked, and the card may no longer be offered to new customers."
+  },
+  {
+   "id": "hdfc-moneyback-plus",
+   "name": "MoneyBack+ Credit Card",
+   "issuer": "HDFC Bank",
+   "annualFee": 500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0.33,
+   "rates": {
+    "amazon": {
+     "rate": 3.33
+    }
+   },
+   "brands": {
+    "flipkart": {
+     "rate": 3.33
+    },
+    "swiggy": {
+     "rate": 3.33
+    }
+   },
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards/moneyback-plus-credit-card",
+   "source": "general knowledge, not checked against a published page",
+   "unverified": true,
+   "color": "#1e40af",
+   "aliases": [
+    "moneyback+",
+    "hdfc moneyback"
+   ],
+   "notes": "2 CashPoints per ₹150 and 10x (about 3.3%) on Amazon, Flipkart, Swiggy and other partners. Written from memory and not checked."
+  },
+  {
+   "id": "hdfc-tata-neu-plus",
+   "name": "Tata Neu Plus",
+   "issuer": "HDFC Bank",
+   "annualFee": 499,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {},
+   "brands": {
+    "tataneu": {
+     "rate": 2
+    }
+   },
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards/tata-neu-plus-hdfc-bank-credit-card",
+   "source": "stablemoney.in and cardinsider.com, 2026",
+   "color": "#1b1464",
+   "aliases": [
+    "tata neu plus"
+   ],
+   "notes": "2% NeuCoins on the Tata Neu app and Tata brands (5% on selected categories there, not counted) and 1% elsewhere. Fee is waived above ₹1 lakh of spending."
+  },
+  {
+   "id": "axis-magnus",
+   "name": "Magnus Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 12500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "axis-miles",
+   "base": 3.5,
+   "rates": {
+    "gas": {
+     "rate": 0
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card/magnus-credit-card",
+   "source": "moneypundit.in, updated 3 Dec 2026",
+   "color": "#7a1236",
+   "aliases": [
+    "axis magnus"
+   ],
+   "notes": "About 3.5% in EDGE Reward Points as stated by one comparison site; the real rate depends on the monthly spend tier and on how points are used, so check it. Fuel, rent and wallet loads are normally excluded."
+  },
+  {
+   "id": "axis-airtel",
+   "name": "Airtel Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {
+    "utilities": {
+     "rate": 10,
+     "cap": 60000
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card/airtel-axis-bank-credit-card",
+   "source": "equitylogy.in, updated 23 Jul 2026",
+   "unverified": true,
+   "color": "#e40000",
+   "aliases": [
+    "airtel axis"
+   ],
+   "notes": "25% cashback on Airtel bills, 10% on utilities and 1% elsewhere (1% assumed). Monthly caps apply and the figure used for them (₹500 a month) is a guess. Fuel surcharge waiver up to ₹500 a month."
+  },
+  {
+   "id": "axis-indianoil",
+   "name": "IndianOil Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {},
+   "brands": {
+    "iocl": {
+     "rate": 4
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card",
+   "source": "equitylogy.in, updated 23 Jul 2026",
+   "unverified": true,
+   "color": "#f97316",
+   "aliases": [
+    "axis indian oil",
+    "indianoil axis"
+   ],
+   "notes": "About 4% value back at IndianOil pumps; the base rate (1% assumed) and fee are not checked."
+  },
+  {
+   "id": "sbi-elite",
+   "name": "Elite Credit Card",
+   "issuer": "SBI Card",
+   "annualFee": 4999,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "sbi",
+   "base": 1.25,
+   "rates": {
+    "online": {
+     "rate": 2
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards.page",
+   "source": "moneypundit.in, updated 3 Dec 2026",
+   "unverified": true,
+   "color": "#1c1c1c",
+   "aliases": [
+    "sbi elite"
+   ],
+   "notes": "One comparison site says 2% on online spends; the base rate (5 points per ₹100, ₹0.25 each) is from memory. Movie tickets and lounge access are not counted."
+  },
+  {
+   "id": "sbi-prime",
+   "name": "Prime Credit Card",
+   "issuer": "SBI Card",
+   "annualFee": 2999,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "sbi",
+   "base": 0.5,
+   "rates": {
+    "dining": {
+     "rate": 10
+    },
+    "groceries": {
+     "rate": 10
+    },
+    "entertainment": {
+     "rate": 10
+    }
+   },
+   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards.page",
+   "source": "equitylogy.in, updated 23 Jul 2026",
+   "unverified": true,
+   "color": "#0f766e",
+   "aliases": [
+    "sbi prime"
+   ],
+   "notes": "10 points per ₹100 on dining, groceries and movies and 2 per ₹100 elsewhere are from memory and not checked. A point is ₹0.25."
+  },
+  {
+   "id": "icici-sapphiro",
+   "name": "Sapphiro Credit Card",
+   "issuer": "ICICI Bank",
+   "annualFee": 3500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "icici",
+   "base": 2,
+   "rates": {
+    "gas": {
+     "rate": 0
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.icicibank.com/personal-banking/cards/credit-card",
+   "source": "moneypundit.in, updated 3 Dec 2026",
+   "unverified": true,
+   "color": "#9a3412",
+   "aliases": [
+    "icici sapphiro"
+   ],
+   "notes": "2 reward points per ₹100 as stated by one comparison site; 4 per ₹100 on international spends is not counted. Fuel is excluded."
+  },
+  {
+   "id": "icici-emeralde",
+   "name": "Emeralde Private Metal",
+   "issuer": "ICICI Bank",
+   "annualFee": 12499,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "icici",
+   "base": 3,
+   "rates": {
+    "gas": {
+     "rate": 0
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.icicibank.com/personal-banking/cards/credit-card",
+   "source": "equitylogy.in, updated 23 Jul 2026",
+   "unverified": true,
+   "color": "#064e3b",
+   "aliases": [
+    "icici emeralde"
+   ],
+   "notes": "Only the fee is from the source. 3 points per ₹100 is from memory and not checked."
+  },
+  {
+   "id": "sc-ultimate",
+   "name": "Ultimate Credit Card",
+   "issuer": "Standard Chartered",
+   "annualFee": 5000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 3.33,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.sc.com/in/credit-cards/",
+   "source": "equitylogy.in, updated 23 Jul 2026",
+   "unverified": true,
+   "color": "#0473ea",
+   "aliases": [
+    "standard chartered ultimate",
+    "sc ultimate"
+   ],
+   "notes": "A flat 3.33% reward rate as stated by one comparison site. The monthly cap and exclusions are not checked."
+  },
+  {
+   "id": "sc-super-value",
+   "name": "Super Value Titanium",
+   "issuer": "Standard Chartered",
+   "annualFee": 750,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {
+    "gas": {
+     "rate": 5,
+     "cap": 48000
+    },
+    "utilities": {
+     "rate": 5,
+     "cap": 48000
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://www.sc.com/in/credit-cards/",
+   "source": "equitylogy.in, updated 23 Jul 2026",
+   "unverified": true,
+   "color": "#0473ea",
+   "aliases": [
+    "super value titanium",
+    "sc super value"
+   ],
+   "notes": "5% cashback on fuel, phone and electricity bills with small monthly caps (₹200 each assumed here) and nothing on other spending. Fee is from memory and not checked."
+  },
+  {
+   "id": "scapia-federal",
+   "name": "Scapia Federal Credit Card",
+   "issuer": "Federal Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 2,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.federalbank.co.in/",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "unverified": true,
+   "color": "#16a34a",
+   "aliases": [
+    "scapia"
+   ],
+   "notes": "Lifetime free. About 2% back as Scapia Coins on most spends, more on the Scapia travel app (not counted). Unlimited domestic lounge access comes with spend conditions."
+  },
+  {
+   "id": "amex-platinum-travel-in",
+   "name": "Platinum Travel Credit Card",
+   "issuer": "American Express",
+   "annualFee": 5000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "amexin",
+   "base": 2,
+   "rates": {},
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/in/credit-cards/platinum-travel-credit-card/",
+   "source": "moneypundit.in, updated 3 Dec 2026 and equitylogy.in, updated 23 Jul 2026",
+   "unverified": true,
+   "color": "#6b7280",
+   "aliases": [
+    "amex platinum travel"
+   ],
+   "notes": "Sources disagree on the fee (₹3,500 and ₹5,000). Rewards come mainly from spending milestones (travel vouchers), which are not counted; 1 point per ₹50 is from memory."
+  },
+  {
+   "id": "amex-platinum-in",
+   "name": "Platinum Card",
+   "issuer": "American Express",
+   "annualFee": 60000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "amexin",
+   "base": 2,
+   "rates": {},
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/in/credit-cards/the-platinum-card/",
+   "source": "equitylogy.in, updated 23 Jul 2026",
+   "unverified": true,
+   "color": "#9aa0a6",
+   "aliases": [
+    "amex platinum india"
+   ],
+   "notes": "Fee from the source. 1 point per ₹50 is from memory. Value comes mostly from lounges and vouchers, which are not counted."
+  },
+  {
+   "id": "idfc-select",
+   "name": "FIRST Select Credit Card",
+   "issuer": "IDFC FIRST Bank",
+   "annualFee": 500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {},
+   "issuerUrl": "https://www.idfcfirstbank.com/credit-card",
+   "source": "moneypundit.in, updated 3 Dec 2026",
+   "unverified": true,
+   "color": "#9c1c3c",
+   "aliases": [
+    "idfc first select",
+    "idfc select"
+   ],
+   "notes": "Fee is waived above ₹1 lakh of spending. The source only says 3x on some categories; those and the base rate (about 1%) are not checked."
   }
  ]
 }

@@ -3,7 +3,11 @@ import type { RegionRules } from './types';
 /** United Kingdom: Tesco's Clubcard bonus, UK shop and rail names in statement lines, and UK bank wording. */
 export const UK_RULES: RegionRules = {
   brands: {
-    tesco: { name: 'Tesco', pattern: /\btesco\b(?!\s*(bank|mobile|insurance))/, category: 'groceries' },
+    tesco: { name: 'Tesco', pattern: /\btesco\b(?!\s*(bank|mobile|insurance|petrol|fuel|pfs))/, category: 'groceries' },
+    virgin: { name: 'Virgin Atlantic', pattern: /virgin\s*atlantic|virginatlantic/, category: 'airfare' },
+    ba: { name: 'British Airways', pattern: /british\s*airways|\bba\.com|\bba\s*(flight|holidays)/, category: 'airfare' },
+    johnlewis: { name: 'John Lewis and Waitrose', pattern: /john\s*lewis|waitrose/, category: 'other' },
+    asda: { name: 'Asda', pattern: /\basda\b(?!\s*(money|petrol|fuel|pharmacy))/, category: 'groceries' },
   },
   accepts: {},
   merchantRules: [
