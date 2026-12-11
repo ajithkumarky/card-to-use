@@ -17,13 +17,21 @@ async function readPdf(file: File): Promise<Table> {
     data,
     useSystemFonts: true,
   });
+  // Indian banks lock statement PDFs (often with part of a name plus a birth date or card digits). Ask, use it once in this
+  // tab for this file, and never store or send it.
+  task.onPassword = (update: (password: string) => void, reason: number) => {
+    const wrong = reason === pdfjs.PasswordResponses.INCORRECT_PASSWORD;
+    const typed = typeof window === 'undefined' ? null : window.prompt(`${wrong ? 'That password didn’t work. ' : ''}This statement PDF is locked. Enter its password (it stays on this device).`);
+    if (typed) update(typed);
+    else void task.destroy();
+  };
   let doc;
   try {
     doc = await task.promise;
   } catch (e) {
     const name = e && typeof e === 'object' && 'name' in e ? String((e as { name: unknown }).name) : '';
     if (name === 'PasswordException') {
-      throw new Error('This PDF is password-protected. Unlock it first, or export a CSV from your bank instead.');
+      throw new Error('This PDF is password-protected and no password was entered. Try again, or export a CSV from your bank instead.');
     }
     throw new Error('Couldn’t open this PDF. Try a digital PDF statement or CSV export from your bank.');
   }

@@ -28,7 +28,7 @@ export interface ParsedFile {
   negativeByCard: Record<string, boolean>;
 }
 
-const HEADER_WORDS = /date|desc|merchant|payee|amount|debit|credit|categ|card|account|name|memo|details/i;
+const HEADER_WORDS = /date|desc|merchant|payee|amount|debit|credit|categ|card|account|name|memo|details|narration|particulars|withdrawal|deposit/i;
 
 const text = (c: Cell): string => (c instanceof Date ? c.toISOString().slice(0, 10) : String(c ?? '')).trim();
 
@@ -49,13 +49,13 @@ function findHeaderRow(table: Table): number {
 export function guessColumns(headers: string[]): ColumnMap {
   const find = (re: RegExp, not?: RegExp) => headers.findIndex((h) => re.test(h) && !(not && not.test(h)));
   const firstOf = (...idx: number[]) => idx.find((i) => i >= 0) ?? -1;
-  const debit = find(/^debit|debit amount|^charges?$/i);
+  const debit = find(/^debit|debit amount|withdrawal|^charges?$/i);
   return {
-    date: firstOf(find(/trans.*date/i), find(/^date$/i), find(/date/i, /post/i), find(/date/i), find(/^posted\b|^post(ing)?\b/i)),
-    description: firstOf(find(/desc/i), find(/merchant|payee/i), find(/^name$|details|memo/i)),
+    date: firstOf(find(/trans.*date|txn.*date/i), find(/^date$/i), find(/date/i, /post/i), find(/date/i), find(/^posted\b|^post(ing)?\b/i)),
+    description: firstOf(find(/desc|narration|particulars|transaction details/i), find(/merchant|payee/i), find(/^name$|details|memo/i)),
     amount: debit >= 0 ? find(/^amount$|amount/i, /debit|credit/i) : find(/amount|amt/i),
     debit,
-    credit: find(/^credit|credit amount/i, /card/i),
+    credit: find(/^credit|credit amount|deposit/i, /card/i),
     category: find(/categ/i),
     card: firstOf(find(/^card$|card name|card used|card no|card number|last ?4/i, /member/i), find(/account/i)),
   };
@@ -65,8 +65,9 @@ export function parseAmount(c: Cell): number {
   if (typeof c === 'number') return c;
   const s = text(c);
   if (!s) return 0;
-  const negative = /^\(.*\)$/.test(s) || /^-/.test(s.replace(/[$\s]/g, '')) || /\bcr\b/i.test(s);
-  const n = parseFloat(s.replace(/[^\d.]/g, ''));
+  const negative = /^\(.*\)$/.test(s) || /^-/.test(s.replace(/[$₹£\s]|rs\.?|inr/gi, '')) || /\bcr\b\.?$/i.test(s);
+  // The number itself, so "Rs. 1,234.00 Dr" and "₹1,23,456.78" don't leave a stray "." in front.
+  const n = parseFloat((s.match(/\d[\d,]*(?:\.\d+)?|\.\d+/)?.[0] ?? '').replace(/,/g, ''));
   if (!Number.isFinite(n)) return 0;
   return negative ? -n : n;
 }
@@ -111,7 +112,7 @@ function rawAmount(row: Cell[], cols: ColumnMap): number {
 /** True when no top row has header-like words but the first row starts like data (Wells Fargo exports have no header row). */
 function isHeaderless(table: Table): boolean {
   const first = table[0] ?? [];
-  if (table.slice(0, 15).some((r) => r.some((c) => HEADER_WORDS.test(text(c)) && !looksLikeDate(c) && !/^[\d.,$()\s-]+$/.test(text(c))))) return false;
+  if (table.slice(0, 15).some((r) => r.some((c) => HEADER_WORDS.test(text(c)) && !looksLikeDate(c) && !/^[\d.,$₹£()\s-]+$/.test(text(c))))) return false;
   return first.some(looksLikeDate);
 }
 
@@ -121,7 +122,7 @@ function guessByContent(rows: Table, columns: ColumnMap): void {
   const sample = rows.slice(0, 20);
   const stat = (i: number) => {
     const cells = sample.map((r) => text(r[i])).filter(Boolean);
-    const numeric = cells.filter((c) => /^\(?-?[$\d.,\s]+\)?$/.test(c) && /\d/.test(c)).length;
+    const numeric = cells.filter((c) => /^\(?-?[$₹£\d.,\s]+(\s?(dr|cr)\.?)?\)?$/i.test(c) && /\d/.test(c)).length;
     const avgLen = cells.reduce((n, c) => n + c.length, 0) / (cells.length || 1);
     return { cells: cells.length, numeric, avgLen };
   };
@@ -143,6 +144,23 @@ function guessByContent(rows: Table, columns: ColumnMap): void {
   if (columns.description < 0) columns.description = best;
 }
 
+/**
+ * Indian exports often keep the amount unsigned and say "Dr" or "Cr" in a column of its own. When one column is nothing but
+ * those flags, a "Cr" row gets " Cr" added to its amount, which `parseAmount` reads as money coming back. "Dr" rows are left as spent.
+ */
+function foldDebitCreditFlag(rows: Table, columns: ColumnMap): void {
+  const width = Math.max(0, ...rows.slice(0, 20).map((r) => r.length));
+  for (let i = 0; i < width; i++) {
+    if (i === columns.amount) continue;
+    const cells = rows.map((r) => text(r[i])).filter(Boolean);
+    if (cells.length < 3 || !cells.every((c) => /^(dr|cr|d|c|debit|credit)\.?$/i.test(c))) continue;
+    for (const r of rows) {
+      if (/^(cr|c|credit)\.?$/i.test(text(r[i])) && !/\bcr\b|^-|^\(/i.test(text(r[columns.amount]))) r[columns.amount] = `${text(r[columns.amount])} Cr`;
+    }
+    return;
+  }
+}
+
 export function readTable(table: Table): ParsedFile {
   const headerless = isHeaderless(table);
   const h = headerless ? -1 : findHeaderRow(table);
@@ -157,6 +175,7 @@ export function readTable(table: Table): ParsedFile {
   // Headers like "Posted On" or "When" don't say "date": find the column whose cells read as dates instead.
   if (columns.date < 0) columns.date = dateColumnByContent(rows, columns);
   const usesSeparateColumns = columns.debit >= 0 || columns.credit >= 0;
+  if (!usesSeparateColumns && columns.amount >= 0) foldDebitCreditFlag(rows, columns);
   let purchasesNegative = false;
   const negativeByCard: Record<string, boolean> = {};
   if (!usesSeparateColumns && columns.amount >= 0) {
@@ -182,7 +201,12 @@ export function readTable(table: Table): ParsedFile {
 function looksLikeDate(c: Cell): boolean {
   if (c instanceof Date) return !isNaN(+c);
   const s = text(c);
-  return /^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(s) || /^\d{4}-\d{2}-\d{2}/.test(s) || /^[A-Za-z]{3,9}\.? \d{1,2},? \d{4}$/.test(s);
+  return (
+    /^\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}$/.test(s) ||
+    /^\d{4}-\d{2}-\d{2}/.test(s) ||
+    /^[A-Za-z]{3,9}\.? \d{1,2},? \d{4}$/.test(s) ||
+    /^\d{1,2}[ -][A-Za-z]{3,9}\.?[ ,-]+\d{2,4}$/.test(s)
+  );
 }
 
 /** The first column not already used whose first 20 non-empty cells are mostly dates, or -1. */

@@ -191,7 +191,8 @@
    "issuerUrl": "https://www.hdfcbank.com/personal/pay/cards/credit-cards/millennia-credit-card",
    "color": "#0d3b8e",
    "aliases": [
-    "hdfc millennia"
+    "hdfc millennia",
+    "millennia"
    ],
    "notes": "5% cashback on Amazon, Flipkart, Myntra, Swiggy, Zomato and a few other partners (capped at 1,000 CashPoints a month), 1% elsewhere. Rent, wallet loads, fuel and some utilities earn nothing. Fee is waived above ₹1 lakh a year.",
    "ftf": 3.5

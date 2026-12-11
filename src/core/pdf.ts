@@ -1,4 +1,5 @@
 import { libraryCards } from './catalog';
+import { REGION } from './region';
 import { NOT_PURCHASE_PATTERN, PAYMENT_PATTERN } from './categories';
 import type { Table } from './parse';
 import type { Card } from './types';
@@ -197,12 +198,20 @@ interface ParsedDatePrefix {
 /** Parses one or two leading dates (Trans Date + optional Post Date) in MM/DD, MM/DD/YY(YY), or Mon DD format. */
 function takeLeadingDates(line: string, period: StatementPeriod, postFirst = false): ParsedDatePrefix | null {
   const takeOne = (s: string): ParsedDatePrefix | null => {
-    const num = s.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\*?(?=\s+)/);
+    // Day-first countries also write 03-04-2026 and 03.04.2026, and Indian statements follow the date with a time ("03/04/2026| 14:33").
+    const num = s.match(REGION.dayFirst ? /^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?\*?\|?(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?(?=\s+)/ : /^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\*?(?=\s+)/);
     if (num) {
-      const m = +num[1], d = +num[2];
+      const [m, d] = REGION.dayFirst ? [+num[2], +num[1]] : [+num[1], +num[2]];
       if (!validMonthDay(m, d)) return null;
       const y = num[3] ? expandYear(+num[3]) : resolveYear(m, period);
       return { iso: `${y}-${pad2(m)}-${pad2(d)}`, rest: s.slice(num[0].length).trim() };
+    }
+    // "03 Apr 2026", "03-Apr-26": day first, in every country.
+    const dayMon = s.match(/^(\d{1,2})[ -]([A-Za-z]{3,9})\.?[ ,-]+(\d{2,4})\*?(?=\s+)/);
+    if (dayMon) {
+      const m = MONTHS[dayMon[2].toLowerCase()];
+      const d = +dayMon[1];
+      if (m && validMonthDay(m, d)) return { iso: `${expandYear(+dayMon[3])}-${pad2(m)}-${pad2(d)}`, rest: s.slice(dayMon[0].length).trim() };
     }
     const mon = s.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:,?\s*(\d{2,4}))?\*?(?=\s+)/);
     if (mon) {
@@ -225,13 +234,14 @@ function takeLeadingDates(line: string, period: StatementPeriod, postFirst = fal
 
 /** Extracts the transaction amount at the end of a line, handling $, commas, negatives, parentheses, and CR. */
 function takeTrailingAmount(rest: string): { description: string; amount: number } | null {
-  const m = rest.match(/^(.*?)\s+(\(?[-−+]?\s*\$?\s*[\d,]+\.\d{2}[-−]?\)?(?:\s*CR)?)$/i);
+  // Amounts may carry $, ₹, £, "Rs." or INR in front (HDFC's PDFs print ₹ as "C"), and "Dr" (spent) or "Cr" (credited) behind.
+  const m = rest.match(/^(.*?)\s+(\(?[-−+]?\s*(?:[$₹£C]|Rs\.?|INR)?\s*[\d,]+\.\d{2}[-−]?\)?(?:\s*(?:CR|DR)\.?)?)$/i);
   if (!m) return null;
   let desc = m[1].trim();
   const raw = m[2].trim();
-  const neg = /^\(.*\)$/.test(raw) || /^[-−]/.test(raw.replace(/\$/g, '').trim()) || /[-−]$/.test(raw) || /\bCR$/i.test(raw);
-  const val = parseFloat(raw.replace(/[^\d.]/g, ''));
-  if (!Number.isFinite(val) || val === 0 || val > 500_000) return null;
+  const neg = /^\(.*\)$/.test(raw) || /^[-−]/.test(raw.replace(/[$₹£]|Rs\.?|INR|C(?=\s*\d)/gi, '').trim()) || /[-−]$/.test(raw) || /\bCR\.?$/i.test(raw);
+  const val = parseFloat((raw.match(/\d[\d,]*\.\d{2}/)?.[0] ?? '').replace(/,/g, ''));
+  if (!Number.isFinite(val) || val === 0 || val > (REGION.currency === 'INR' ? 5_000_000 : 500_000)) return null;
 
   // Strip Apple Card Daily Cash trailing columns: "2%  $0.48"
   desc = desc.replace(/\s+\d+(?:\.\d+)?%\s+\$?[\d,]+\.\d{2}$/, '').trim();
