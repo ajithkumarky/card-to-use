@@ -1,3 +1,31 @@
 import type { RegionRules } from './types';
 
-export const UK_RULES: RegionRules = { brands: {}, accepts: {}, merchantRules: [], bankRules: [], labels: { gas: "Petrol and EV charging" } };
+/** United Kingdom: Tesco's Clubcard bonus, UK shop and rail names in statement lines, and UK bank wording. */
+export const UK_RULES: RegionRules = {
+  brands: {
+    tesco: { name: 'Tesco', pattern: /\btesco\b(?!\s*(bank|mobile|insurance))/, category: 'groceries' },
+  },
+  accepts: {},
+  merchantRules: [
+    [/petrol|diesel|forecourt|service station|motorway services|ev charg/, 'gas'],
+    [/pharmacy|chemist/, 'drugstore'],
+    [/\bco-?op\b|londis|nisa local|premier stores|\bspar\b|costcutter|budgens|best-one|one stop|convenience|\bsupermarket/, 'groceries'],
+    [/restaurant|cafe|coffee|\bpub\b|\binn\b|tavern|bistro|takeaway|kebab|fish (&|and) chips|bakery|brasserie|tandoori|curry|pizzeria|\bbar\b|\bgrill\b/, 'dining'],
+    [/\btfl\b|oyster|congestion|dart charge|\bulez\b|ringgo|justpark|\bncp\b|parking|\btaxi\b|\bcabs?\b|\btoll\b/, 'transit'],
+    [/trainline|national rail|\brail\b|\btrain\b|eurostar|ferries|ferry|coach/, 'travel'],
+    [/council tax|water|energy|electric|broadband|mobile|tv licen[cs]e|insurance|\bgas\b/, 'utilities'],
+    [/cinema|theatre|theater|ticketmaster|museum|\bnational trust\b/, 'entertainment'],
+  ],
+  bankRules: [
+    [/fuel|petrol|diesel/, 'gas'],
+    [/utilit|bills|telecom|phone|broadband/, 'utilities'],
+    [/restaurant|eating|dining|food|bars?\b|pubs?\b/, 'dining'],
+    [/grocer|supermarket/, 'groceries'],
+    [/travel|airline|rail|hotel|lodging|holiday/, 'travel'],
+    [/health|pharma|chemist/, 'drugstore'],
+    [/entertain|cinema|leisure/, 'entertainment'],
+  ],
+  labels: { gas: 'Petrol and EV charging', wholesale: 'Cash and carry', utilities: 'Bills and utilities' },
+  paymentPattern: /direct debit|\bdd payment|faster payment|\bbacs\b|bill payment|online payment|payment received|payment - thank/,
+  notPurchasePattern: /non[- ]sterling (transaction )?fee|foreign (usage|transaction) (fee|charge)|cash advance|late (payment )?fee|annual fee|interest (charged|charge)|\bcashback (credit|payment|received)\b|points? redemption/,
+};

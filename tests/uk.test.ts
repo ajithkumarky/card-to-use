@@ -1,0 +1,72 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import Papa from 'papaparse';
+
+type G = { __TAPRIGHT_REGION__?: string };
+const g = globalThis as G;
+let cat: typeof import('../src/core/catalog');
+let rec: typeof import('../src/core/recommend');
+let cats: typeof import('../src/core/categories');
+let parse: typeof import('../src/core/parse');
+let fmt: typeof import('../src/ui/format');
+let sample: typeof import('../src/ui/sample');
+
+beforeAll(async () => {
+  vi.resetModules();
+  g.__TAPRIGHT_REGION__ = 'uk';
+  cat = await import('../src/core/catalog');
+  rec = await import('../src/core/recommend');
+  cats = await import('../src/core/categories');
+  parse = await import('../src/core/parse');
+  fmt = await import('../src/ui/format');
+  sample = await import('../src/ui/sample');
+});
+afterAll(() => {
+  delete g.__TAPRIGHT_REGION__;
+  vi.resetModules();
+});
+
+describe('UK', () => {
+  it('has a draft catalog with valid programs and brands', () => {
+    expect(cat.catalog.draft).toBe(true);
+    expect(cat.libraryCards.length).toBeGreaterThanOrEqual(6);
+    for (const c of cat.libraryCards) {
+      expect(cat.programs[c.program], c.id).toBeTruthy();
+      for (const b of Object.keys(c.brands ?? {})) expect(cats.BRANDS[b as keyof typeof cats.BRANDS], `${c.id} ${b}`).toBeTruthy();
+    }
+  });
+
+  it('formats pounds and says petrol', () => {
+    expect(fmt.money(1234)).toBe('£1,234');
+    expect(cats.CATEGORY_LABELS.gas).toBe('Petrol and EV charging');
+  });
+
+  it('knows common UK names', () => {
+    const cases: [string, string][] = [
+      ['TESCO STORES 3141', 'groceries'], ["SAINSBURY'S S/MKTS", 'groceries'], ['PRET A MANGER', 'dining'], ['DELIVEROO', 'dining'],
+      ['TFL TRAVEL CH', 'transit'], ['BP SERVICE STATION', 'gas'], ['EASYJET', 'airfare'], ['TRAINLINE', 'travel'], ['BOOTS 1234', 'drugstore'],
+      ['BRITISH GAS', 'utilities'], ['ODEON CINEMAS', 'entertainment'], ['AMAZON.CO.UK*2K4L1', 'amazon'], ['PREMIER INN', 'hotels'],
+    ];
+    for (const [text, category] of cases) expect(cats.categorize(text, ''), text).toBe(category);
+  });
+
+  it('picks the Tesco card at Tesco and a flat 1.5x card elsewhere', () => {
+    const held = cat.libraryCards.filter((c) => ['tesco-clubcard', 'barclaycard-rewards', 'virgin-reward-plus'].includes(c.id));
+    const at = (store: string) => {
+      const category = cats.categorize(store, '');
+      return rec.rankForPurchase(held, category, cats.brandOf(store, category), cat.programs, 'best')[0].card.id;
+    };
+    expect(at('TESCO STORES 3141')).toBe('tesco-clubcard');
+    expect(at('PRET A MANGER')).toBe('virgin-reward-plus');
+  });
+
+  it('reads Money in / Money out exports with dd/mm/yyyy dates and sample data', () => {
+    const csv = 'Date,Description,Money Out,Money In\n03/04/2026,TESCO STORES 3141,"£1,245.50",\n04/04/2026,PAYMENT RECEIVED,,£500.00\n05/04/2026,PRET A MANGER,£7.50,\n';
+    const file = parse.readTable(Papa.parse<string[]>(csv, { skipEmptyLines: true }).data);
+    const txns = parse.toTransactions(file);
+    expect(txns.map((t) => [t.date?.toISOString().slice(0, 10), t.amount])).toEqual([['2026-04-03', 1245.5], ['2026-04-05', 7.5]]);
+    const held = sample.SAMPLE_HELD.map((id) => cat.libraryCards.find((c) => c.id === id)!);
+    expect(held.every(Boolean)).toBe(true);
+    const st = parse.toTransactions(parse.readTable(sample.sampleTable()));
+    expect(rec.unmatchedLabels(st, held)).toEqual([]);
+  });
+});

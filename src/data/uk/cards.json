@@ -1,6 +1,151 @@
 {
  "asOf": "2026-12",
  "lastChecked": "2026-12-11",
- "programs": [],
- "cards": []
+ "draft": true,
+ "programs": [
+  {
+   "id": "cash",
+   "name": "Cash back",
+   "bestCents": 1,
+   "cashCents": 1
+  },
+  {
+   "id": "amexuk",
+   "name": "Amex Membership Rewards (UK)",
+   "bestCents": 1,
+   "cashCents": 0.5
+  },
+  {
+   "id": "clubcard",
+   "name": "Tesco Clubcard points",
+   "bestCents": 2,
+   "cashCents": 1
+  },
+  {
+   "id": "virgin",
+   "name": "Virgin Points",
+   "bestCents": 1.2,
+   "cashCents": 0.5
+  }
+ ],
+ "cards": [
+  {
+   "id": "barclaycard-rewards",
+   "name": "Barclaycard Rewards",
+   "issuer": "Barclaycard",
+   "annualFee": 0,
+   "apr": "about 22–30% a year (representative)",
+   "program": "cash",
+   "base": 0.25,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.barclaycard.co.uk/personal/credit-cards/rewards",
+   "color": "#00aeef",
+   "aliases": [
+    "barclaycard rewards"
+   ],
+   "notes": "0.25% cashback on purchases. No fee on spending abroad, which is the main reason to carry it. Check Barclaycard’s page for the current rate and any cap.",
+   "ftf": 0
+  },
+  {
+   "id": "tesco-clubcard",
+   "name": "Clubcard Credit Card",
+   "issuer": "Tesco Bank",
+   "annualFee": 0,
+   "apr": "about 22–30% a year (representative)",
+   "program": "clubcard",
+   "base": 0.25,
+   "rates": {},
+   "brands": {
+    "tesco": {
+     "rate": 1
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://www.tescobank.com/credit-cards/clubcard-credit-card/",
+   "color": "#00539f",
+   "aliases": [
+    "tesco clubcard",
+    "tesco bank clubcard"
+   ],
+   "notes": "Clubcard points: about 1 per £4 away from Tesco and 1 per £1 at Tesco. A point is worth 1p in Tesco vouchers and up to 3p with Reward Partners. Counted at 2p best, 1p as vouchers.",
+   "ftf": 2.99
+  },
+  {
+   "id": "amex-cashback-everyday",
+   "name": "Cashback Everyday Credit Card",
+   "issuer": "American Express",
+   "annualFee": 0,
+   "apr": "about 22–30% a year (representative)",
+   "program": "cash",
+   "base": 0.5,
+   "rates": {},
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/cashback-everyday-credit-card/",
+   "color": "#2e77bc",
+   "aliases": [
+    "amex cashback everyday",
+    "cashback everyday"
+   ],
+   "notes": "0.5% cashback, rising to 1% on spending over £10,000 a year (not counted here). Welcome cashback is not counted. Fewer UK shops take Amex than Visa or Mastercard.",
+   "ftf": 2.99
+  },
+  {
+   "id": "amex-preferred-gold",
+   "name": "Preferred Rewards Gold Card",
+   "issuer": "American Express",
+   "annualFee": 195,
+   "apr": "about 22–30% a year (representative)",
+   "program": "amexuk",
+   "base": 1,
+   "rates": {},
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/preferred-rewards-gold-card/",
+   "color": "#b08d57",
+   "aliases": [
+    "amex gold",
+    "preferred rewards gold"
+   ],
+   "notes": "1 Membership Rewards point per £1. The fee is often waived in the first year. Travel credits, Avios transfer bonuses and welcome points are not counted. Fewer UK shops take Amex.",
+   "ftf": 2.99
+  },
+  {
+   "id": "amex-platinum-uk",
+   "name": "Platinum Card",
+   "issuer": "American Express",
+   "annualFee": 650,
+   "apr": "about 22–30% a year (representative)",
+   "program": "amexuk",
+   "base": 1,
+   "rates": {},
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/the-platinum-card/",
+   "color": "#9aa0a6",
+   "aliases": [
+    "amex platinum",
+    "platinum card uk"
+   ],
+   "notes": "1 Membership Rewards point per £1. Lounge access, travel credits and welcome points are not counted. Fewer UK shops take Amex.",
+   "ftf": 2.99
+  },
+  {
+   "id": "virgin-reward-plus",
+   "name": "Reward+ Credit Card",
+   "issuer": "Virgin Money",
+   "annualFee": 160,
+   "apr": "about 22–30% a year (representative)",
+   "program": "virgin",
+   "base": 1.5,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://uk.virginmoney.com/virgin-atlantic/credit-cards/reward-plus-credit-card/",
+   "color": "#e10a0a",
+   "aliases": [
+    "virgin atlantic reward+",
+    "virgin reward+"
+   ],
+   "notes": "1.5 Virgin Points per £1 on everything. Bonus points on Virgin Atlantic spend and companion-ticket offers are not counted. Points are best used on Virgin Atlantic flights.",
+   "ftf": 2.99
+  }
+ ]
 }
