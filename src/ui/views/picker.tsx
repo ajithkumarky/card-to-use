@@ -21,6 +21,16 @@ const POPULAR = [
   'capital-one-venture-x', 'capital-one-savor', 'capital-one-quicksilver', 'citi-double-cash', 'citi-custom-cash', 'costco-anywhere-visa',
   'discover-it', 'wells-fargo-active-cash', 'usbank-cash-plus',
 ];
+const POPULAR_BY_REGION: Record<string, string[]> = {
+  in: [
+    'hdfc-swiggy', 'hdfc-millennia', 'axis-ace', 'axis-flipkart', 'sbi-cashback', 'icici-amazon-pay', 'hdfc-regalia-gold', 'hdfc-infinia', 'axis-atlas', 'hsbc-live-plus',
+    'hdfc-tata-neu-infinity', 'scapia-federal', 'kotak-cashback-plus', 'sbi-simplysave',
+  ],
+  uk: [
+    'barclaycard-rewards', 'amex-preferred-gold', 'amex-platinum-uk', 'tesco-clubcard', 'virgin-reward-plus', 'ba-amex', 'lloyds-ultra', 'santander-all-in-one',
+    'amex-cashback-everyday', 'barclaycard-avios', 'amazon-barclaycard', 'jlp-card', 'amex-nectar', 'hsbc-rewards',
+  ],
+};
 
 export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommendations', intro, onCustom }: PickerProps) {
   const [picked, setPicked] = useState<string[]>(held);
@@ -31,7 +41,7 @@ export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommend
   const shown = q ? cards.filter((c) => [fullName(c).toLowerCase(), ...c.aliases].some((a) => a.includes(q))) : cards;
   const toggle = (id: string, on: boolean) => setPicked((p) => (on ? (p.includes(id) ? p : [...p, id]) : p.filter((x) => x !== id)));
   const mine = picked.map((id) => cards.find((c) => c.id === id)).filter((c): c is Card => !!c);
-  const popular = POPULAR.map((id) => cards.find((c) => c.id === id)).filter((c): c is Card => !!c && !picked.includes(c.id));
+  const popular = (POPULAR_BY_REGION[REGION.id] ?? POPULAR).map((id) => cards.find((c) => c.id === id)).filter((c): c is Card => !!c && !picked.includes(c.id));
   const box = (c: Card, withIssuer = false) => (
     <label className="ck" key={c.id}>
       <input type="checkbox" checked={picked.includes(c.id)} onChange={(e) => toggle(c.id, e.target.checked)} />

@@ -194,6 +194,24 @@ const MONO: Record<string, string> = {
   'bofa-customized-cash': 'Custom',
 };
 
+/** India and UK cards: short card labels, and the Amex finishes for the cards that share one. */
+Object.assign(MONO, {
+  'hdfc-swiggy': 'Swiggy', 'hdfc-millennia': 'Millennia', 'hdfc-tata-neu-infinity': 'Neu Inf.', 'hdfc-tata-neu-plus': 'Neu Plus', 'axis-flipkart': 'Flipkart', 'axis-ace': 'ACE',
+  'sbi-cashback': 'Cashback', 'icici-amazon-pay': 'Amazon', 'hsbc-live-plus': 'Live+', 'kotak-cashback-plus': 'Cashback+', 'hdfc-regalia-gold': 'Regalia', 'hdfc-regalia': 'Regalia',
+  'hdfc-infinia': 'Infinia', 'hdfc-diners-black': 'Diners', 'hdfc-moneyback-plus': 'MoneyBack', 'axis-atlas': 'Atlas', 'axis-magnus': 'Magnus', 'axis-airtel': 'Airtel',
+  'axis-indianoil': 'IndianOil', 'axis-privilege': 'Privilege', 'sbi-pulse': 'PULSE', 'sbi-simplysave': 'Simply', 'sbi-simplyclick': 'Click', 'sbi-bpcl-octane': 'Octane',
+  'sbi-elite': 'Elite', 'sbi-prime': 'Prime', 'rbl-indianoil-xtra': 'XTRA', 'hsbc-travelone': 'TravelOne', 'icici-coral': 'Coral', 'icici-sapphiro': 'Sapphiro',
+  'icici-emeralde': 'Emeralde', 'sc-ultimate': 'Ultimate', 'sc-super-value': 'Value', 'scapia-federal': 'Scapia', 'amex-mrcc': 'MRCC', 'idfc-select': 'Select',
+  'amex-rewards-uk': 'Rewards', 'amex-cashback-everyday': 'Cashback', 'amex-cashback-uk': 'Cashback', 'amex-nectar': 'Nectar', 'ba-amex': 'BA', 'ba-amex-premium-plus': 'BA Plus',
+  'barclaycard-rewards': 'Rewards', 'barclaycard-avios': 'Avios', 'barclaycard-avios-plus': 'Avios+', 'tesco-clubcard': 'Clubcard', 'virgin-reward-plus': 'Reward+',
+  'virgin-reward': 'Reward', 'lloyds-ultra': 'Ultra', 'santander-all-in-one': 'All-in-1', 'santander-rewards': 'Rewards', 'asda-money': 'Asda', 'jlp-card': 'JL',
+  'hsbc-rewards': 'Rewards', 'amazon-barclaycard': 'Amazon', 'halifax-clarity': 'Clarity', 'nationwide-credit': 'Nationwide', 'natwest-reward': 'Reward',
+});
+/** Cards in another country that carry the same metal finish as a US Amex. */
+const SHARED_LOOK: Record<string, string> = {
+  'amex-preferred-gold': 'amex-gold', 'amex-platinum-uk': 'amex-platinum', 'amex-platinum-in': 'amex-platinum', 'amex-platinum-travel-in': 'amex-platinum',
+};
+
 const STOP = new Set(['card', 'visa', 'mastercard', 'world', 'elite', 'rewards', 'credit', 'the', 'by', 'and', '&', 'miles', 'more']);
 
 function shortLabel(c: Card): string {
@@ -212,7 +230,7 @@ function luminance(hex: string): number {
 }
 
 export function lookOf(card: Card): Look {
-  const known = LOOKS[card.id];
+  const known = LOOKS[card.id] ?? LOOKS[SHARED_LOOK[card.id]];
   if (known) return known;
   const lum = luminance(card.color);
   const light = lum > 0.62;
