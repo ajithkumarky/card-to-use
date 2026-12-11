@@ -8,7 +8,7 @@ import { CardArt, Mini } from './views';
 import { GuideTiles } from './guides';
 import { cardMeta } from './views/cardLook';
 import { multiplierText, money } from './format';
-import { CheatExport } from './labsView';
+import { CheatExport } from './lazy';
 import { track } from './usage';
 import { WalletRail } from './rail';
 import { REGION } from '../core/region';
