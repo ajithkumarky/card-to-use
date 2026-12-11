@@ -19,7 +19,7 @@ import { FileList } from './fileList';
 import { countVisit, track } from './usage';
 import { ScrollCue } from './scrollCue';
 import { SAMPLE_HELD, sampleTable } from './sample';
-import { CardPicker, Mini, RatesChecked, StackNote, ThisQuarter } from './views';
+import { CardPicker, Mini, RatesChecked, StackNote } from './views';
 import { fullName } from './format';
 import { CountryMenu } from './countryMenu';
 import { useAnalysis, tickKey } from './useAnalysis';
@@ -30,7 +30,7 @@ import { applyValues, forgetValues, recallValues, rememberValues } from './value
 import { TodoCard } from './todoCard';
 import { forgetTodo, recallTodo, rememberTodo } from './todoState';
 import { periodTodos } from '../core/todos';
-import { ColumnGuide, ColumnsView, Feedback, MerchantsView, PlanView, PrivacyPage, SuggestionsView, SyncImportBanner, TransferPanel, ValuesDrawer, VerdictView, WalletView } from './lazy';
+import { ColumnGuide, ColumnsView, Feedback, MerchantsView, PlanView, PrivacyPage, SuggestionsView, SyncImportBanner, ThisQuarter, TransferPanel, ValuesDrawer, VerdictView, WalletView } from './lazy';
 import { ShareSetupButton } from './setupCard';
 import { startNetLog } from './netlog';
 import { GUIDE_BASE, REGION } from '../core/region';

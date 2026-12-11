@@ -66,6 +66,11 @@ function seoPages(): Plugin {
 export default defineConfig({
   plugins: [react(), seoPages()],
   // Minified JS and CSS are Vite's defaults; stated outright so a future config change can't switch them off by accident.
-  build: { minify: true, cssMinify: true },
+  build: {
+    minify: true,
+    cssMinify: true,
+    // React changes far less often than the app, so it gets its own file: visitors keep it cached across deploys.
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] } } },
+  },
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },
 } as any);

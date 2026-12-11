@@ -24,3 +24,4 @@ export const CheatExport = split(() => import('./labsView').then((m) => m.CheatE
 export const RemindersBar = split(() => import('./labsView').then((m) => m.RemindersBar));
 export const SyncImportBanner = split(() => import('./syncModal').then((m) => m.SyncImportBanner));
 export const WalletView = split(() => import('./views/wallet').then((m) => m.WalletView));
+export const ThisQuarter = split(() => import('./views/wallet').then((m) => m.ThisQuarter));
