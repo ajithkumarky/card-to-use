@@ -11,7 +11,7 @@ import { StaleNotice } from '../rotatingNotice';
 import { Choices } from '../../core/choices';
 import { reminderEvents } from '../../core/labs';
 import type { RotatingFeed } from '../../core/rotating';
-import { RemindersBar } from '../labsView';
+import { RemindersBar } from '../lazy';
 import { label, shortDate, Mini, CardArt, OnlineOnly } from './shared';
 import { CardPicker } from './picker';
 import { CustomCardForm } from '../customCard';

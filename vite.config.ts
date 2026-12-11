@@ -52,5 +52,7 @@ function seoPages(): Plugin {
 
 export default defineConfig({
   plugins: [react(), seoPages()],
+  // Minified JS and CSS are Vite's defaults; stated outright so a future config change can't switch them off by accident.
+  build: { minify: true, cssMinify: true },
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },
 } as any);
