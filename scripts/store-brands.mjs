@@ -114,6 +114,7 @@ const SAME_NAME = [
 ];
 // Where OSM's tag differs from the app's merchant name.
 const OSM_NAMES = {
+  'Dutch Bros': ['Dutch Bros', 'Dutch Bros.', 'Dutch Bros Coffee', 'Dutch Bros. Coffee'],
   "Cheesecake Factory": ['The Cheesecake Factory', 'Cheesecake Factory'],
   Regal: ['Regal', 'Regal Cinemas', 'Regal Theatres'],
   'American Eagle': ['American Eagle Outfitters', 'American Eagle'],
