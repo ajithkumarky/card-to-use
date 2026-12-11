@@ -24,6 +24,10 @@ export const ISSUER_SITES: Record<string, string> = {
   'Axis Bank': 'https://www.axisbank.com/retail/cards/credit-card',
   'SBI Card': 'https://www.sbicard.com/en/personal/credit-cards.page',
   HSBC: 'https://www.hsbc.co.in/credit-cards/',
+  // United Kingdom
+  Barclaycard: 'https://www.barclaycard.co.uk/personal/credit-cards',
+  'Tesco Bank': 'https://www.tescobank.com/credit-cards/',
+  'Virgin Money': 'https://uk.virginmoney.com/credit-cards/',
 };
 
 /** Cards whose own page on the issuer's site is known; the rest link to the issuer's card list. */

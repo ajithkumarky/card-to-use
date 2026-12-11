@@ -28,7 +28,7 @@ export interface ParsedFile {
   negativeByCard: Record<string, boolean>;
 }
 
-const HEADER_WORDS = /date|desc|merchant|payee|amount|debit|credit|categ|card|account|name|memo|details|narration|particulars|withdrawal|deposit/i;
+const HEADER_WORDS = /date|desc|merchant|payee|amount|debit|credit|categ|card|account|name|memo|details|narration|particulars|withdrawal|deposit|money (in|out)|paid (in|out)/i;
 
 const text = (c: Cell): string => (c instanceof Date ? c.toISOString().slice(0, 10) : String(c ?? '')).trim();
 
@@ -49,13 +49,13 @@ function findHeaderRow(table: Table): number {
 export function guessColumns(headers: string[]): ColumnMap {
   const find = (re: RegExp, not?: RegExp) => headers.findIndex((h) => re.test(h) && !(not && not.test(h)));
   const firstOf = (...idx: number[]) => idx.find((i) => i >= 0) ?? -1;
-  const debit = find(/^debit|debit amount|withdrawal|^charges?$/i);
+  const debit = find(/^debit|debit amount|withdrawal|money out|paid out|^charges?$/i);
   return {
     date: firstOf(find(/trans.*date|txn.*date/i), find(/^date$/i), find(/date/i, /post/i), find(/date/i), find(/^posted\b|^post(ing)?\b/i)),
     description: firstOf(find(/desc|narration|particulars|transaction details/i), find(/merchant|payee/i), find(/^name$|details|memo/i)),
     amount: debit >= 0 ? find(/^amount$|amount/i, /debit|credit/i) : find(/amount|amt/i),
     debit,
-    credit: find(/^credit|credit amount|deposit/i, /card/i),
+    credit: find(/^credit|credit amount|deposit|money in|paid in/i, /card/i),
     category: find(/categ/i),
     card: firstOf(find(/^card$|card name|card used|card no|card number|last ?4/i, /member/i), find(/account/i)),
   };

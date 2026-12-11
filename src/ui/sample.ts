@@ -3,6 +3,30 @@ import { REGION } from '../core/region';
 
 type SampleMerchant = [string, string, string, number, number];
 
+/** United Kingdom: made-up sterling purchases on a few popular cards. */
+const UK_MERCHANTS: SampleMerchant[] = [
+  ['TESCO STORES 3141', 'Groceries', 'Tesco Clubcard', 62, 6],
+  ["SAINSBURY'S S/MKTS", 'Groceries', 'Amex Gold', 48, 4],
+  ['ALDI STORES', 'Groceries', 'Barclaycard Rewards', 34, 3],
+  ['PRET A MANGER', 'Eating out', 'Amex Gold', 7.5, 8],
+  ['GREGGS PLC', 'Eating out', 'Barclaycard Rewards', 4, 6],
+  ['DELIVEROO', 'Eating out', 'Amex Gold', 28, 3],
+  ['NANDOS RESTAURANT', 'Eating out', 'Amex Gold', 42, 2],
+  ['TFL TRAVEL CH', 'Transport', 'Barclaycard Rewards', 6, 12],
+  ['UBER *TRIP', 'Transport', 'Amex Gold', 14, 3],
+  ['TRAINLINE', 'Travel', 'Virgin Reward+', 64, 1.5],
+  ['BP SERVICE STATION', 'Fuel', 'Barclaycard Rewards', 58, 3],
+  ['AMAZON.CO.UK*2K4L1', 'Shopping', 'Amex Cashback Everyday', 32, 6],
+  ['NETFLIX.COM', 'Entertainment', 'Amex Cashback Everyday', 10.99, 1],
+  ['SPOTIFY', 'Entertainment', 'Amex Cashback Everyday', 11.99, 1],
+  ['ODEON CINEMAS', 'Entertainment', 'Amex Gold', 24, 1],
+  ['BRITISH GAS', 'Bills', 'Amex Cashback Everyday', 96, 1],
+  ['VODAFONE LTD', 'Bills', 'Amex Cashback Everyday', 28, 1],
+  ['BOOTS 1234', 'Health', 'Tesco Clubcard', 14, 2],
+  ['EASYJET', 'Travel', 'Virgin Reward+', 190, 0.4],
+  ['PREMIER INN', 'Travel', 'Virgin Reward+', 118, 0.4],
+];
+
 /** India: made-up rupee purchases on a few popular cards. */
 const IN_MERCHANTS: SampleMerchant[] = [
   ['BIGBASKET BANGALORE', 'Groceries', 'Axis ACE', 1450, 4],
@@ -30,7 +54,7 @@ const IN_MERCHANTS: SampleMerchant[] = [
 export function sampleTable(): Table {
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const merchants: SampleMerchant[] = REGION.id === 'in' ? IN_MERCHANTS : [
+  const merchants: SampleMerchant[] = REGION.id === 'in' ? IN_MERCHANTS : REGION.id === 'uk' ? UK_MERCHANTS : [
     ['Whole Foods Market #10234', 'Groceries', 'Double Cash', 85, 5],
     ["Trader Joe's #552", 'Groceries', 'Double Cash', 62, 4],
     ['Chipotle 2291', 'Food & Drink', 'Freedom Unlimited', 16, 5],
@@ -61,8 +85,8 @@ export function sampleTable(): Table {
       }
     }
   }
-  out.push(REGION.id === 'in' ? ['2026-11-20', 'CC PAYMENT RECEIVED THANK YOU', 'Payment', '-25000.00', 'Axis ACE'] : ['2026-11-20', 'Payment Thank You - Web', 'Payment', '-2500.00', 'Double Cash']);
+  out.push(REGION.id === 'in' ? ['2026-11-20', 'CC PAYMENT RECEIVED THANK YOU', 'Payment', '-25000.00', 'Axis ACE'] : REGION.id === 'uk' ? ['2026-11-20', 'DIRECT DEBIT PAYMENT - THANK YOU', 'Payment', '-400.00', 'Barclaycard Rewards'] : ['2026-11-20', 'Payment Thank You - Web', 'Payment', '-2500.00', 'Double Cash']);
   return out;
 }
 
-export const SAMPLE_HELD = REGION.id === 'in' ? ['axis-ace', 'hdfc-millennia', 'icici-amazon-pay', 'sbi-simplysave', 'hdfc-regalia-gold'] : ['amex-gold', 'chase-sapphire-preferred', 'chase-freedom-unlimited', 'citi-double-cash', 'chase-freedom-flex'];
+export const SAMPLE_HELD = REGION.id === 'in' ? ['axis-ace', 'hdfc-millennia', 'icici-amazon-pay', 'sbi-simplysave', 'hdfc-regalia-gold'] : REGION.id === 'uk' ? ['barclaycard-rewards', 'tesco-clubcard', 'amex-preferred-gold', 'amex-cashback-everyday', 'virgin-reward-plus'] : ['amex-gold', 'chase-sapphire-preferred', 'chase-freedom-unlimited', 'citi-double-cash', 'chase-freedom-flex'];
