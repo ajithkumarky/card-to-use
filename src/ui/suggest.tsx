@@ -3,19 +3,20 @@ import { advise, solveMinimalistWallets, type FeeCap, type Suggestion, type Wall
 import { programs } from '../core/catalog';
 import { detectHouseholdOverlaps, type HouseholdConfig } from '../core/household';
 import type { Card, PointMode } from '../core/types';
-import { fullName, usd } from './format';
+import { fullName, money } from './format';
 import { ShareSetupButton } from './setupCard';
 import { track } from './usage';
 import { Mini } from './views';
+import { REGION } from '../core/region';
 
-const signed = (n: number) => `${n >= 0 ? '+' : '−'}${usd(Math.abs(n))}`;
-const monthName = (asOf: string) => new Date(`${asOf}-15T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+const signed = (n: number) => `${n >= 0 ? '+' : '−'}${money(Math.abs(n))}`;
+const monthName = (asOf: string) => new Date(`${asOf}-15T12:00:00`).toLocaleDateString(REGION.locale, { month: 'long', year: 'numeric' });
 
 function offerText(c: Card): string {
   const b = c.bonus!;
-  const amount = b.unit === 'match' ? 'Cash back matched at the end of the first year' : b.unit === 'dollars' ? usd(b.amount) : `${b.amount.toLocaleString('en-US')} ${c.program === 'cash' ? 'points' : 'points or miles'}`;
-  const extra = b.extraDollars ? ` plus a ${usd(b.extraDollars)} credit` : '';
-  const spend = b.spend ? ` after ${usd(b.spend)} in ${b.months} months` : '';
+  const amount = b.unit === 'match' ? 'Cash back matched at the end of the first year' : b.unit === 'dollars' ? money(b.amount) : `${b.amount.toLocaleString(REGION.locale)} ${c.program === 'cash' ? 'points' : 'points or miles'}`;
+  const extra = b.extraDollars ? ` plus a ${money(b.extraDollars)} credit` : '';
+  const spend = b.spend ? ` after ${money(b.spend)} in ${b.months} months` : '';
   return `${amount}${extra}${spend}`;
 }
 
@@ -33,17 +34,17 @@ function AddRow({ s, rank }: { s: Suggestion; rank: number }) {
           <span className={`sug-v ${s.ongoing >= 0 ? 'pos' : 'neg'}`}>{signed(s.ongoing)} a year</span>
         </p>
         <p className="sug-why">
-          Earns {usd(s.extraRewards)} more a year than your current cards would on the same spending
-          {s.extraFees ? `, less its ${usd(s.extraFees)} annual fee` : ', with no annual fee'}.
+          Earns {money(s.extraRewards)} more a year than your current cards would on the same spending
+          {s.extraFees ? `, less its ${money(s.extraFees)} annual fee` : ', with no annual fee'}.
         </p>
         {c.bonus && w ? (
           <p className="sug-why">
-            <b>First year {signed(s.firstYear)}.</b> Welcome offer: {offerText(c)}, worth about {usd(w.value)}
+            <b>First year {signed(s.firstYear)}.</b> Welcome offer: {offerText(c)}, worth about {money(w.value)}
             {c.bonus.firstYearFee === 0 ? ', and no fee the first year' : ''}.{' '}
             {w.reachable === false
-              ? `Your usual spending in ${c.bonus.months} months is about ${usd(w.windowSpend)}, short of the minimum, so it isn’t counted.`
+              ? `Your usual spending in ${c.bonus.months} months is about ${money(w.windowSpend)}, short of the minimum, so it isn’t counted.`
               : w.reachable
-                ? `Your usual spending in ${c.bonus.months} months, about ${usd(w.windowSpend)}, covers the minimum if it goes on this card.`
+                ? `Your usual spending in ${c.bonus.months} months, about ${money(w.windowSpend)}, covers the minimum if it goes on this card.`
                 : ''}{' '}
             <a href={c.bonus.source} target="_blank" rel="noopener noreferrer">
               Offer as listed {monthName(c.bonus.asOf)}
@@ -72,7 +73,7 @@ export function SuggestionsView({ spend, held, library, mode, household }: { spe
   const setMaxFee = (next: FeeCap) => {
     setMaxFeeState(next);
     if (next === 0) track({ event: 'solver', detail: 'fee0' });
-    else if (next === 150) track({ event: 'solver', detail: 'fee150' });
+    else if (next === REGION.feeBudget) track({ event: 'solver', detail: 'fee150' });
   };
 
   const advice = useMemo(() => advise({ spend, held, library, programs, mode, includeBusiness: business }), [spend, held, library, mode, business]);
@@ -94,8 +95,8 @@ export function SuggestionsView({ spend, held, library, mode, household }: { spe
     <section className="suggest">
       <h2>Minimalist wallet solver</h2>
       <p className="sub">
-        Worked out in your browser from about {usd(yearly)} a year of spending across {library.length} cards. See how few cards you actually need to carry — your current{' '}
-        {held.length} card{held.length === 1 ? '' : 's'} net <b>{usd(advice.current.net)} a year</b> after {usd(advice.current.fees)} in fees (
+        Worked out in your browser from about {money(yearly)} a year of spending across {library.length} cards. See how few cards you actually need to carry — your current{' '}
+        {held.length} card{held.length === 1 ? '' : 's'} net <b>{money(advice.current.net)} a year</b> after {money(advice.current.fees)} in fees (
         {minimalist.current.blendedPct.toFixed(1)}% back).
       </p>
 
@@ -123,10 +124,10 @@ export function SuggestionsView({ spend, held, library, mode, household }: { spe
         </div>
         <div className="seg" role="group" aria-label="Annual fee budget">
           <button type="button" className={maxFee === 0 ? 'on' : ''} onClick={() => setMaxFee(0)}>
-            $0 fees
+            {money(0)} fees
           </button>
-          <button type="button" className={maxFee === 150 ? 'on' : ''} onClick={() => setMaxFee(150)}>
-            Up to $150
+          <button type="button" className={maxFee === REGION.feeBudget ? 'on' : ''} onClick={() => setMaxFee(REGION.feeBudget)}>
+            Up to {money(REGION.feeBudget)}
           </button>
           <button type="button" className={maxFee === null ? 'on' : ''} onClick={() => setMaxFee(null)}>
             Any fee
@@ -147,7 +148,7 @@ export function SuggestionsView({ spend, held, library, mode, household }: { spe
       {sweetSpot && scope === 'held' && held.length > sweetSpot.size && (
         <p className="solver-hero" role="status">
           Carry <b>{sweetSpot.size} card{sweetSpot.size === 1 ? '' : 's'}</b> instead of {held.length}: capture <b>{sweetSpot.capturePct}%</b> of your best net value
-          {sweetSpot.feeSavings > 0 ? ` while cutting ${usd(sweetSpot.feeSavings)}/yr in annual fees` : ''}.
+          {sweetSpot.feeSavings > 0 ? ` while cutting ${money(sweetSpot.feeSavings)}/yr in annual fees` : ''}.
         </p>
       )}
 
@@ -160,7 +161,7 @@ export function SuggestionsView({ spend, held, library, mode, household }: { spe
                 <span className="pareto-fill" style={{ width: `${Math.max(4, r.capturePct)}%` }} />
               </span>
               <span className="pareto-val">
-                <b>{usd(r.net)}/yr</b> <small>({r.capturePct}%)</small>
+                <b>{money(r.net)}/yr</b> <small>({r.capturePct}%)</small>
               </span>
             </div>
           ))}
@@ -174,7 +175,7 @@ export function SuggestionsView({ spend, held, library, mode, household }: { spe
                 />
               </span>
               <span className="pareto-val">
-                <b>{usd(minimalist.current.net)}/yr</b> <small>({usd(minimalist.current.fees)} fees)</small>
+                <b>{money(minimalist.current.net)}/yr</b> <small>({money(minimalist.current.fees)} fees)</small>
               </span>
             </div>
           )}
@@ -208,13 +209,13 @@ export function SuggestionsView({ spend, held, library, mode, household }: { spe
                 ))}
               </ul>
               <p>
-                <b>{usd(w.net)} a year</b> after {usd(w.fees)} in fees ({signed(w.deltaVsCurrent)} vs now · {w.blendedPct.toFixed(1)}% back)
-                {scope === 'catalog' && w.firstYear > w.net ? `. About ${usd(w.firstYear)} first year with reachable bonuses.` : '.'}
+                <b>{money(w.net)} a year</b> after {money(w.fees)} in fees ({signed(w.deltaVsCurrent)} vs now · {w.blendedPct.toFixed(1)}% back)
+                {scope === 'catalog' && w.firstYear > w.net ? `. About ${money(w.firstYear)} first year with reachable bonuses.` : '.'}
               </p>
               {w.dropped.length > 0 && (
                 <p className="note wallet-dropped">
                   Skip or sock-drawer: {w.dropped.map((c) => c.name).join(', ')}
-                  {w.feeSavings > 0 ? ` (saves ${usd(w.feeSavings)}/yr in fees)` : ''}.
+                  {w.feeSavings > 0 ? ` (saves ${money(w.feeSavings)}/yr in fees)` : ''}.
                 </p>
               )}
             </div>
@@ -222,7 +223,7 @@ export function SuggestionsView({ spend, held, library, mode, household }: { spe
         </div>
       ) : (
         <p className="note">
-          No {focusSize === 'all' ? '' : `${focusSize}-card `}combo fits under {maxFee === 0 ? '$0 in annual fees' : `${usd(maxFee ?? 0)} in fees`} in{' '}
+          No {focusSize === 'all' ? '' : `${focusSize}-card `}combo fits under {maxFee === 0 ? `${money(0)} in annual fees` : `${money(maxFee ?? 0)} in fees`} in{' '}
           {scope === 'held' ? 'your current cards — try Whole catalog or raise the fee cap.' : 'this filter.'}
         </p>
       )}
@@ -261,10 +262,10 @@ export function SuggestionsView({ spend, held, library, mode, household }: { spe
                 <div>
                   <p className="sug-head">
                     <b>{fullName(k.card)}</b>
-                    <span className={`sug-v ${k.adds >= k.fee ? 'pos' : 'neg'}`}>{k.adds >= k.fee ? 'Pays for itself' : `Short by ${usd(k.fee - k.adds)}`}</span>
+                    <span className={`sug-v ${k.adds >= k.fee ? 'pos' : 'neg'}`}>{k.adds >= k.fee ? 'Pays for itself' : `Short by ${money(k.fee - k.adds)}`}</span>
                   </p>
                   <p className="sug-why">
-                    Adds {usd(k.adds)} a year in rewards; the fee is {usd(k.fee)}.
+                    Adds {money(k.adds)} a year in rewards; the fee is {money(k.fee)}.
                     {k.adds < k.fee && ' Unless you use its benefits, a no-fee version from the same bank may serve you better.'}
                   </p>
                 </div>

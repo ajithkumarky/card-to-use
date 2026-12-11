@@ -233,6 +233,8 @@ export function networkMark(card: Card, large: boolean): string {
     case 'mastercard': return 'MC';
     case 'amex': return large ? 'AMEX' : 'AMEX';
     case 'discover': return 'DISC';
+    case 'rupay': return 'RuPay';
+    case 'diners': return 'DINERS';
     default: return '';
   }
 }
@@ -240,6 +242,6 @@ export function networkMark(card: Card, large: boolean): string {
 /** "Capital One · Visa", "Bilt · MC", "Amex": the muted line under a card name. */
 export function cardMeta(card: Card): string {
   if (card.network === 'amex' || card.issuer === 'American Express') return 'Amex';
-  const net = card.network === 'visa' ? 'Visa' : card.network === 'mastercard' ? 'MC' : card.network === 'discover' ? 'Discover' : '';
+  const net = card.network === 'visa' ? 'Visa' : card.network === 'mastercard' ? 'MC' : card.network === 'discover' ? 'Discover' : card.network === 'rupay' ? 'RuPay' : card.network === 'diners' ? 'Diners' : '';
   return net && net !== card.issuer ? `${card.issuer} · ${net}` : card.issuer;
 }

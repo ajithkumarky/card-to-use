@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { isStoreTile, nearbyStores, tileIdsFor, tileUrl, type NearbyStore, type StoreTile } from '../core/stores';
+import { REGION } from '../core/region';
 
 type State =
   | { s: 'idle' }
@@ -30,7 +31,11 @@ const feet = (m: number) => (m < 30 ? 'right here' : `~${Math.round((m * 3.281) 
  * nearest stores are found here in the browser, and neither the position nor the stores that matched are ever
  * sent, stored or counted anywhere.
  */
-export function NearbyStores({ onPick }: { onPick: (store: string) => void }) {
+export function NearbyStores(props: { onPick: (store: string) => void }) {
+  return REGION.nearby ? <NearbyStoresInner {...props} /> : null;
+}
+
+function NearbyStoresInner({ onPick }: { onPick: (store: string) => void }) {
   const [state, setState] = useState<State>({ s: 'idle' });
   const busy = useRef(false);
 

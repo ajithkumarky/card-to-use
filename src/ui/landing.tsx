@@ -7,10 +7,11 @@ import { rank, type Ranked } from '../seo/pages';
 import { CardArt, Mini } from './views';
 import { GuideTiles } from './guides';
 import { cardMeta } from './views/cardLook';
-import { multiplierText, usd } from './format';
+import { multiplierText, money } from './format';
 import { CheatExport } from './lazy';
 import { track } from './usage';
 import { WalletRail } from './rail';
+import { REGION } from '../core/region';
 
 /** Store suggestions for the hero box: the merchant directory plus the brands that carry a card bonus. */
 const EXAMPLES = ['Costco', 'Starbucks', 'Uber', 'Amazon', 'Whole Foods'];
@@ -252,7 +253,7 @@ function CheatGlance({
                 <li key={r.label}>
                   <button type="button" className="cheat-btn" onClick={() => { track({ event: 'cheat', detail: 'tap' }); onExample?.(r.label); }} aria-label={`${r.label}: ${r.pick.card.name}. Look up this store`}>
                     <span className="cheat-top">
-                      <span className="cheat-name">{r.label}{r.spend ? <small> {usd(r.spend)}/yr</small> : null}</span>
+                      <span className="cheat-name">{r.label}{r.spend ? <small> {money(r.spend)}/yr</small> : null}</span>
                       <small className="cheat-pct">{pct(r.pick.cents)} {r.pick.card.program === 'cash' || mode === 'cash' ? 'cash' : 'pts'}</small>
                     </span>
                     <span className="cheat-who">
@@ -332,7 +333,7 @@ export function Landing(props: LandingProps) {
                 cheatTitle={props.cheatTitle}
                 cheatFilename={props.cheatFilename}
               />
-              <p className="new-card-link">Thinking of a new card? <a href="/best/">Compare the best cards across every issuer →</a></p>
+              {REGION.guides && <p className="new-card-link">Thinking of a new card? <a href="/best/">Compare the best cards across every issuer →</a></p>}
             </div>
           </div>
         </main>

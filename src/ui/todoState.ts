@@ -1,5 +1,6 @@
 /** Which period to-dos (activate, choose categories) the person has ticked off. Kept in this browser only; Forget me removes it. */
-const KEY = 'card-to-use:todo';
+import { regionKey } from '../core/region';
+const KEY = regionKey('card-to-use:todo');
 
 export function recallTodo(): string[] {
   try {

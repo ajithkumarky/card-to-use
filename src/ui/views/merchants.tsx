@@ -3,7 +3,7 @@ import { BRANDS, brandOf, categorize, merchantKey } from '../../core/categories'
 import { programs } from '../../core/catalog';
 import { centsPerPoint, rateFor } from '../../core/recommend';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode, type Transaction } from '../../core/types';
-import { cleanMerchant, rateText, usd } from '../format';
+import { cleanMerchant, rateText, money } from '../format';
 import { label, Mini } from './shared';
 
 interface MerchantsProps {
@@ -85,7 +85,7 @@ export function MerchantsView({ transactions, held, mode, overrides, onOverride,
                     {brand && <small className="tag" title={`Counts toward ${BRANDS[brand].name} bonuses`}>{BRANDS[brand].name}</small>}
                   </td>
                   <td className="n">{m.count}</td>
-                  <td className="n">{usd(m.spend)}</td>
+                  <td className="n">{money(m.spend)}</td>
                   <td>
                     <select aria-label={`Category for ${m.name}`} value={cat} onChange={(e) => onOverride(m.key, e.target.value as CategoryId)}>
                       {CATEGORY_IDS.map((k) => <option key={k} value={k}>{label(k)}</option>)}
@@ -117,12 +117,12 @@ export function MerchantsView({ transactions, held, mode, overrides, onOverride,
       {hidden.length > 0 && (
         <details className="removed">
           <summary>
-            {hidden.length} removed merchant{hidden.length === 1 ? '' : 's'}, {usd(hidden.reduce((a, m) => a + m.spend, 0))} left out of the totals
+            {hidden.length} removed merchant{hidden.length === 1 ? '' : 's'}, {money(hidden.reduce((a, m) => a + m.spend, 0))} left out of the totals
           </summary>
           <ul>
             {hidden.map((m) => (
               <li key={m.key}>
-                <span>{m.name} <small>{usd(m.spend)}</small></span>
+                <span>{m.name} <small>{money(m.spend)}</small></span>
                 <button className="linkish" onClick={() => onRestore(m.key)}>Put back</button>
               </li>
             ))}

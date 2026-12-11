@@ -3,7 +3,7 @@ import { buildIcs, creditKey, creditsAsOf, reminderEvents, verdicts, type CheatR
 import type { RotatingFeed } from '../core/rotating';
 import type { Card, CategoryId, Transaction } from '../core/types';
 import headers from '../../public/_headers?raw';
-import { fullName, usd } from './format';
+import { fullName, money } from './format';
 import { loadedResources, requestsContaining, startNetLog, useNetLog, watching } from './netlog';
 import { track } from './usage';
 import { shortDate } from './views/shared';
@@ -273,8 +273,8 @@ function VerdictRow({ v, confirmed, onConfirm }: { v: Verdict; confirmed: string
           <span className={`sug-v ${badgeTone}`}>{badgeLabel}</span>
         </p>
         <p className="sug-why">
-          Adds <b>{usd(v.adds)}</b> in rewards{v.creditsValue ? <> and <b>{usd(v.creditsValue)}</b> in credits</> : null}; the fee is <b>{usd(v.fee)}</b>. That’s{' '}
-          <b>{v.net >= 0 ? `+${usd(v.net)}` : `−${usd(-v.net)}`}</b> a year.
+          Adds <b>{money(v.adds)}</b> in rewards{v.creditsValue ? <> and <b>{money(v.creditsValue)}</b> in credits</> : null}; the fee is <b>{money(v.fee)}</b>. That’s{' '}
+          <b>{v.net >= 0 ? `+${money(v.net)}` : `−${money(-v.net)}`}</b> a year.
           {dependsOnCredits && ' Tick the credits below that you actually use.'}
         </p>
         {v.credits.length > 0 && (
@@ -285,19 +285,19 @@ function VerdictRow({ v, confirmed, onConfirm }: { v: Verdict; confirmed: string
               return (
                 <li key={r.def.id}>
                   {r.def.auto ? (
-                    <span>{r.def.name}: <b>{usd(r.counted)}</b> counted</span>
+                    <span>{r.def.name}: <b>{money(r.counted)}</b> counted</span>
                   ) : (
                     <label className="ck">
                       <input type="checkbox" checked={ticked} onChange={(e) => onConfirm(key, e.target.checked)} />
                       <span>
-                        {r.def.name} ({usd(r.def.amount)} a year){' '}
+                        {r.def.name} ({money(r.def.amount)} a year){' '}
                         <small>
                           {ticked
                             ? 'I use this in full'
                             : r.seen === undefined
                               ? 'tick if you use it'
                               : r.seen > 0
-                                ? `statement shows ${usd(r.seen)} a year there, so ${usd(r.counted)} counted`
+                                ? `statement shows ${money(r.seen)} a year there, so ${money(r.counted)} counted`
                                 : 'not seen in your statement'}
                         </small>
                       </span>

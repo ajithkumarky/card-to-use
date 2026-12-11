@@ -1,7 +1,11 @@
 import { findMerchant } from './merchants';
+import { REGION } from './region';
+import { IN_RULES } from './regions/in';
+import { UK_RULES } from './regions/uk';
+import type { BrandRule, RegionRules } from './regions/types';
 import type { BrandId, CategoryId, Network } from './types';
 
-export const CATEGORY_LABELS: Record<CategoryId, string> = {
+const US_LABELS: Record<CategoryId, string> = {
   dining: 'Dining',
   groceries: 'Groceries',
   gas: 'Gas and EV charging',
@@ -19,8 +23,7 @@ export const CATEGORY_LABELS: Record<CategoryId, string> = {
   other: 'Everything else',
 };
 
-/** Brand names, the purchases they cover, and their category. Checked before the merchant rules. */
-export const BRANDS: Record<BrandId, { name: string; pattern: RegExp; category: CategoryId }> = {
+const US_BRANDS: Record<string, BrandRule> = {
   delta: { name: 'Delta', pattern: /delta air|delta\.com|\bdelta\s+\d{6,}/, category: 'airfare' },
   united: { name: 'United', pattern: /united air|united\.com|\bunited\s+\d{6,}/, category: 'airfare' },
   american: { name: 'American Airlines', pattern: /american air|\baa\.com|aa inflight|admirals club/, category: 'airfare' },
@@ -45,8 +48,8 @@ export const BRANDS: Record<BrandId, { name: string; pattern: RegExp; category: 
   costco: { name: 'Costco', pattern: /costco(?!\s*(gas|fuel|\.com))/, category: 'wholesale' },
 };
 
-/** Brands that take only some card networks. US Costco warehouses take Visa only (Costco gas and costco.com take more). */
-export const BRAND_ACCEPTS: Partial<Record<BrandId, Network[]>> = { costco: ['visa'] };
+/** US Costco warehouses take Visa only (Costco gas and costco.com take more). */
+const US_ACCEPTS: Partial<Record<BrandId, Network[]>> = { costco: ['visa'] };
 
 /** Whether a card can be used at a brand. A card whose network is unknown is given the benefit of the doubt. */
 export function takesCard(card: { network?: Network }, brand?: BrandId): boolean {
@@ -67,8 +70,7 @@ export const PARENT: Partial<Record<CategoryId, CategoryId>> = {
   amazon: 'online',
 };
 
-/** Merchant name patterns, checked in order. Specific merchants come before broad words. */
-const MERCHANT_RULES: [RegExp, CategoryId][] = [
+const US_MERCHANT_RULES: [RegExp, CategoryId][] = [
   [/uber\W*eats|doordash|grubhub|seamless|postmates/, 'dining'],
   [/amazon|amzn/, 'amazon'],
   [/costco|sam'?s\s*club|bj'?s\s*wholesale/, 'wholesale'],
@@ -89,7 +91,7 @@ const MERCHANT_RULES: [RegExp, CategoryId][] = [
 ];
 
 /** Bank category names (Chase, Amex, Capital One, Discover, Citi) to our categories. */
-const BANK_RULES: [RegExp, CategoryId][] = [
+const US_BANK_RULES: [RegExp, CategoryId][] = [
   [/restaurant|dining|food\s*&\s*drink|fast food|\bbars?\b|caf/, 'dining'],
   [/grocer|supermarket/, 'groceries'],
   [/gas|fuel/, 'gas'],
@@ -106,11 +108,45 @@ const BANK_RULES: [RegExp, CategoryId][] = [
   [/amusement|movie|theat|recreation|sporting event/, 'entertainment'],
 ];
 
-export const PAYMENT_PATTERN = /payment|autopay|thank you|pymt|\bpmt\b|balance transfer/i;
+/** Words that mean the same everywhere, used after a country's own rules. */
+const GENERIC_MERCHANT_RULES: [RegExp, CategoryId][] = [
+  [/netflix|prime video|spotify|youtube\s*(premium|tv)|apple\s*music|disney\s*\+|disneyplus|hotstar/, 'streaming'],
+  [/airline|airways|air lines/, 'airfare'],
+  [/airbnb|hotel|motel|resort/, 'hotels'],
+  [/restaurant|(?<!school)cafe|coffee|pizza|sushi|burger|bistro|bakery|kitchen|grill/, 'dining'],
+  [/supermarket|grocer/, 'groceries'],
+  [/pharmacy|chemist/, 'drugstore'],
+  [/cinema|theat(er|re)|museum/, 'entertainment'],
+  [/electric|broadband|internet|water (dept|board)/, 'utilities'],
+];
+
+const RULES: Record<string, RegionRules> = {
+  us: { brands: US_BRANDS, accepts: US_ACCEPTS, merchantRules: US_MERCHANT_RULES, bankRules: US_BANK_RULES, labels: {} },
+  in: IN_RULES,
+  uk: UK_RULES,
+};
+const ACTIVE = RULES[REGION.id];
+
+export const CATEGORY_LABELS: Record<CategoryId, string> = { ...US_LABELS, ...ACTIVE.labels };
+
+/** Brand names, the purchases they cover, and their category. Checked before the merchant rules. */
+export const BRANDS = ACTIVE.brands as Record<BrandId, BrandRule>;
+
+/** Brands that take only some card networks. */
+export const BRAND_ACCEPTS: Partial<Record<BrandId, Network[]>> = ACTIVE.accepts;
+
+/** Merchant name patterns, checked in order. Specific merchants come before broad words. */
+const MERCHANT_RULES: [RegExp, CategoryId][] = [...ACTIVE.merchantRules, ...(REGION.id === 'us' ? [] : GENERIC_MERCHANT_RULES)];
+/** Bank category names to our categories. */
+const BANK_RULES: [RegExp, CategoryId][] = [...ACTIVE.bankRules, ...US_BANK_RULES];
+
+const BASE_PAYMENT = /payment|autopay|thank you|pymt|\bpmt\b|balance transfer/i;
+export const PAYMENT_PATTERN = ACTIVE.paymentPattern ? new RegExp(`${BASE_PAYMENT.source}|${ACTIVE.paymentPattern.source}`, 'i') : BASE_PAYMENT;
 
 /** Rows that move money but aren't purchases and earn no rewards: transfers, pay, interest and card fees. */
-export const NOT_PURCHASE_PATTERN =
+const BASE_NOT_PURCHASE =
   /\btransfer\b|\bxfer\b|rewards? redeemed|(?:cash ?back|rewards?|points?|miles)\s+(?:bonus\s+)?(?:redemption|credit|redeemed)|\bredemption\b|statement credit|daily cash|membership fee|finance charge|purchases? interest|interest charged|zelle|direct dep|payroll|interest charge|interest paid|late fee|annual (membership )?fee|cash advance|atm withdrawal|foreign transaction fee/i;
+export const NOT_PURCHASE_PATTERN = ACTIVE.notPurchasePattern ? new RegExp(`${BASE_NOT_PURCHASE.source}|${ACTIVE.notPurchasePattern.source}`, 'i') : BASE_NOT_PURCHASE;
 
 /** Bank or budgeting-app categories that aren't card purchases. */
 export const NOT_PURCHASE_CATEGORY = /^(payments?|transfers?|credit card payment|income|paycheck|salary|investments?|interest|fees?\b|fees & adjustments|loan)/i;

@@ -1,6 +1,7 @@
 import { applyChoices } from './choices';
 import { centsPerPoint, earnedWith, type Programs } from './recommend';
 import { CATEGORY_IDS, type Card, type CategoryId, type PointMode } from './types';
+import { REGION } from './region';
 
 /** Business cards need a business (a sole proprietorship counts), so they're left out unless asked for. */
 export const isBusinessCard = (c: Card) => /business/i.test(c.name) || /^business card/i.test(c.notes ?? '');
@@ -64,7 +65,7 @@ export function welcomeValue(card: Card, yearlySpend: number, earnedOnCard: numb
   const b = card.bonus;
   if (!b) return undefined;
   const windowSpend = (yearlySpend / 12) * b.months;
-  let value = (b.extraDollars ?? 0) + (b.unit === 'dollars' ? b.amount : b.unit === 'points' ? (b.amount * centsPerPoint(card, programs, mode)) / 100 : 0);
+  let value = (b.extraDollars ?? 0) + (b.unit === 'dollars' ? b.amount : b.unit === 'points' ? (b.amount * centsPerPoint(card, programs, mode)) / REGION.valueDivisor : 0);
   // A cash-back match doubles what the card earns in its first year.
   if (b.unit === 'match') value += earnedOnCard;
   return { value, reachable: b.spend ? windowSpend >= b.spend : undefined, windowSpend };
@@ -143,7 +144,7 @@ export function advise({ spend, held, library, programs, mode, includeBusiness =
   return { adds, wallets, current, keep };
 }
 
-export type FeeCap = 0 | 150 | null;
+export type FeeCap = number | null;
 export type WalletScope = 'held' | 'catalog';
 
 export interface WalletFrontier {

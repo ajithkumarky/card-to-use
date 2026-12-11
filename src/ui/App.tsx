@@ -7,7 +7,7 @@ import type { Card, CategoryId, PointMode, SubTarget } from '../core/types';
 import { BRANDS, CATEGORY_LABELS } from '../core/categories';
 import { unmatchedLabels } from '../core/recommend';
 import { type Choices } from '../core/choices';
-import { MODE_TEXT, usd } from './format';
+import { MODE_TEXT, money, moneyShort } from './format';
 import { ModeToggle } from './pointsToggle';
 import { applyTheme, recallTheme, ThemeToggle } from './themeToggle';
 import { forget, recall, recallPoints, remember, rememberPoints, type ThemeChoice } from './memory';
@@ -21,6 +21,7 @@ import { ScrollCue } from './scrollCue';
 import { SAMPLE_HELD, sampleTable } from './sample';
 import { CardPicker, Mini, RatesChecked, StackNote, ThisQuarter } from './views';
 import { fullName } from './format';
+import { CountryMenu } from './countryMenu';
 import { useAnalysis, tickKey } from './useAnalysis';
 import { useRotatingFeed } from './useRotatingFeed';
 import { statementFrom, type Statement } from './statements';
@@ -32,6 +33,7 @@ import { periodTodos } from '../core/todos';
 import { ColumnGuide, ColumnsView, Feedback, MerchantsView, PlanView, PrivacyPage, SuggestionsView, SyncImportBanner, TransferPanel, ValuesDrawer, VerdictView, WalletView } from './lazy';
 import { ShareSetupButton } from './setupCard';
 import { startNetLog } from './netlog';
+import { REGION } from '../core/region';
 
 type Page = 'home' | 'plan' | 'cards' | 'privacy';
 type Tab = 'plan' | 'suggest' | 'wallet' | 'verdict' | 'merchants' | 'columns';
@@ -45,8 +47,6 @@ const TABS: [Tab, string][] = [
 ];
 
 const SAMPLE = readTable(sampleTable());
-/** $30.2k for big figures, whole dollars otherwise. */
-const usdShort = (n: number) => (n >= 10000 ? `$${(n / 1000).toFixed(1)}k` : usd(n));
 const EMPTY = readTable([['Date', 'Description', 'Amount']]);
 const SAVED = recall();
 const SAVED_LABS = recallLabs();
@@ -392,7 +392,7 @@ export function App() {
   else if (heldCards.length)
     headline =
       gain >= 1
-        ? `${fewPurchases ? 'Early estimate: about' : unmatched > 0 ? 'Earn up to about' : 'Earn about'} ${usd(gain)} more a year by switching cards per category`
+        ? `${fewPurchases ? 'Early estimate: about' : unmatched > 0 ? 'Earn up to about' : 'Earn about'} ${money(gain)} more a year by switching cards per category`
         : plan.baselineKind === 'actual'
           ? 'You already use the right card for each category'
           : heldCards.length === 1
@@ -411,10 +411,11 @@ export function App() {
             <a href="#home" aria-current={page === 'home' ? 'page' : undefined}>Home</a>
             <a href="#cards" aria-current={page === 'cards' ? 'page' : undefined}>My cards</a>
             <a href="#plan" aria-current={page === 'plan' ? 'page' : undefined}>Statement</a>
-            <a href="/best/">Guides</a>
+            {REGION.guides && <a href="/best/">Guides</a>}
           </div>
           <div className="hdr-tools">
             {!online && <span className="offline-pill" role="status">Offline</span>}
+            <CountryMenu />
             <ModeToggle mode={mode} onMode={setMode} />
             <ThemeToggle theme={theme} onTheme={setTheme} />
           </div>
@@ -476,7 +477,7 @@ export function App() {
           </p>
           <p>Card names belong to their issuers. TapRight is not affiliated with or endorsed by any of them.</p>
           <p>© 2026 TapRight. All rights reserved.</p>
-          <nav className="foot-browse" aria-label="Best card guides">
+          {REGION.guides && <nav className="foot-browse" aria-label="Best card guides">
             <p>
               <b>Best card for</b>
               <a href="/best/groceries">Groceries</a>
@@ -492,7 +493,7 @@ export function App() {
               <a href="/rotating-categories">This quarter’s 5% categories</a>
               <a href="/cards/">All cards: rates and fees</a>
             </p>
-          </nav>
+          </nav>}
         </div>
         <Feedback page={page} />
         <p className="foot-links">
@@ -643,7 +644,7 @@ export function App() {
               <div className="wide-only dash">
                 <div className="dash-top">
                   <div className="dash-title">
-                    <h1>{gain >= 1 ? `+${usd(gain)}/yr potential` : 'Your plan'}</h1>
+                    <h1>{gain >= 1 ? `+${money(gain)}/yr potential` : 'Your plan'}</h1>
                     <span className="dash-meta">
                       {source === 'sample' ? 'Sample' : 'Your file'} · {transactions.length} purchases over {months === 1 ? '1 mo' : `${months} mo`}{fewPurchases ? ' · rough estimate' : ''}
                     </span>
@@ -654,10 +655,10 @@ export function App() {
                   </div>
                 </div>
                 <dl className="kpis">
-                  <div><dt>Annual spend</dt><dd>{usd(plan.yearlySpend)}</dd></div>
-                  <div><dt>Rewards now</dt><dd>{usd(plan.baseline)}<small> ({pct(plan.baseline)})</small></dd></div>
-                  <div className="best"><dt>Best card each time</dt><dd>{usd(plan.total)}<small> ({pct(plan.total)}{gain >= 1 ? ` · +${usd(gain)}` : ''})</small></dd></div>
-                  <div><dt>Net after fees</dt><dd>{usd(plan.total - plan.fees)}<small> (after {usd(plan.fees)} fees · {usd(otherPlan.total)} {otherMode === 'cash' ? 'as cash' : 'at best value'})</small></dd></div>
+                  <div><dt>Annual spend</dt><dd>{money(plan.yearlySpend)}</dd></div>
+                  <div><dt>Rewards now</dt><dd>{money(plan.baseline)}<small> ({pct(plan.baseline)})</small></dd></div>
+                  <div className="best"><dt>Best card each time</dt><dd>{money(plan.total)}<small> ({pct(plan.total)}{gain >= 1 ? ` · +${money(gain)}` : ''})</small></dd></div>
+                  <div><dt>Net after fees</dt><dd>{money(plan.total - plan.fees)}<small> (after {money(plan.fees)} fees · {money(otherPlan.total)} {otherMode === 'cash' ? 'as cash' : 'at best value'})</small></dd></div>
                 </dl>
                 {unmatched > 0 && (
                   <p className="stmt-warn" role="status">
@@ -673,12 +674,12 @@ export function App() {
                   <button className="linkish" onClick={() => input.current?.click()}>{source === 'file' ? 'Add files' : 'Use your own'}</button>
                 </p>
                 <dl className="kpis">
-                  <div><dt>Spend</dt><dd>{usdShort(plan.yearlySpend)}</dd></div>
-                  <div><dt>Now</dt><dd>{usd(plan.baseline)}<small> ({pct(plan.baseline)})</small></dd></div>
-                  <div className="best"><dt>Best</dt><dd>{usd(plan.total)}<small> (+{usd(gain)})</small></dd></div>
+                  <div><dt>Spend</dt><dd>{moneyShort(plan.yearlySpend)}</dd></div>
+                  <div><dt>Now</dt><dd>{money(plan.baseline)}<small> ({pct(plan.baseline)})</small></dd></div>
+                  <div className="best"><dt>Best</dt><dd>{money(plan.total)}<small> (+{money(gain)})</small></dd></div>
                 </dl>
                 <p className="stmt-net">
-                  {plan.fees > 0 ? `Net ${usd(plan.total - plan.fees)}/yr after ${usd(plan.fees)} fees · ` : ''}{usd(otherPlan.total)} {otherMode === 'cash' ? 'as cash' : 'at best point value'}
+                  {plan.fees > 0 ? `Net ${money(plan.total - plan.fees)}/yr after ${money(plan.fees)} fees · ` : ''}{money(otherPlan.total)} {otherMode === 'cash' ? 'as cash' : 'at best point value'}
                 </p>
                 {unmatched > 0 && (
                   <p className="stmt-warn" role="status">
@@ -692,7 +693,7 @@ export function App() {
               <>
                 <RatesChecked />
                 <p className="lede hide-phone hide-wide">
-                  Based on {transactions.length} purchases totaling {usd(fileSpend)} over {months} month{months === 1 ? '' : 's'}, scaled to a year.
+                  Based on {transactions.length} purchases totaling {money(fileSpend)} over {months} month{months === 1 ? '' : 's'}, scaled to a year.
                   {plan.baselineKind === 'actual'
                     ? ' “Now” is what the card used for each purchase earned'
                     : ` Your file has no card column, so “now” assumes everything goes on ${single}`}
@@ -714,31 +715,31 @@ export function App() {
                 )}
                 <div className="figs hide-phone hide-wide">
                   <div>
-                    <span className="fig-n">{usd(plan.yearlySpend)}</span>
+                    <span className="fig-n">{money(plan.yearlySpend)}</span>
                     <small>spent a year</small>
                   </div>
                   <div>
-                    <span className="fig-n">{usd(plan.baseline)}</span>
+                    <span className="fig-n">{money(plan.baseline)}</span>
                     <small>
                       rewards now{plan.baselineKind === 'actual' ? '' : ` on ${single} alone`} · {pct(plan.baseline)} back
                     </small>
                   </div>
                   <div className="hero">
-                    <span className="fig-n">{usd(plan.total)}</span>
+                    <span className="fig-n">{money(plan.total)}</span>
                     <small>
                       rewards with the best card for each purchase · {pct(plan.total)} back
-                      {gain >= 1 && <b className="gain"> +{usd(gain)} a year</b>}
+                      {gain >= 1 && <b className="gain"> +{money(gain)} a year</b>}
                     </small>
                   </div>
                 </div>
                 <p className="basis hide-phone hide-wide">
                   {plan.fees > 0 && (
                     <>
-                      After {usd(plan.fees)} in annual fees, your cards net <b>{usd(plan.total - plan.fees)}</b> a year with the best card each time.{' '}
+                      After {money(plan.fees)} in annual fees, your cards net <b>{money(plan.total - plan.fees)}</b> a year with the best card each time.{' '}
                     </>
                   )}
-                  These figures value points at {MODE_TEXT[mode]}. At {MODE_TEXT[otherMode]} they’d be {usd(otherPlan.total)} ({pct(otherPlan.total)} back)
-                  {otherPlan.total - otherPlan.baseline >= 1 ? `, +${usd(otherPlan.total - otherPlan.baseline)} a year` : ''}.
+                  These figures value points at {MODE_TEXT[mode]}. At {MODE_TEXT[otherMode]} they’d be {money(otherPlan.total)} ({pct(otherPlan.total)} back)
+                  {otherPlan.total - otherPlan.baseline >= 1 ? `, +${money(otherPlan.total - otherPlan.baseline)} a year` : ''}.
                 </p>
                 {undated && (
                   <p className="flag" role="alert">

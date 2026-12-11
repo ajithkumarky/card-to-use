@@ -5,20 +5,21 @@ import { protectionKindFor } from '../core/perks';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { findMerchant, MERCHANTS } from '../core/merchants';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode, type SubTarget } from '../core/types';
-import { fullName, rateText, usd } from './format';
+import { fullName, rateText, money } from './format';
 import { cardMeta } from './views/cardLook';
 import { Mini, OnlineOnly } from './views';
 import { StaleNotice } from './rotatingNotice';
 import { track } from './usage';
 import { NearbyStores } from './nearby';
 import { CATEGORY_SLUGS } from '../seo/pages';
+import { REGION } from '../core/region';
 
 /** Places to pay, offered as suggestions: the merchant directory plus the brands whose cards pay a bonus. */
 const SUGGESTIONS = [...new Set([...MERCHANTS.map((m) => m.name), ...Object.values(BRANDS).map((b) => b.name.split(',')[0])])].sort((a, b) =>
   a.localeCompare(b),
 );
 
-const NETWORK_NAMES: Record<Network, string> = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', discover: 'Discover' };
+const NETWORK_NAMES: Record<Network, string> = { visa: 'Visa', mastercard: 'Mastercard', amex: 'American Express', discover: 'Discover', rupay: 'RuPay', diners: 'Diners Club' };
 
 /** The category, with the brand when it adds something: "Delta (flights)", but just "warehouse clubs" for a store already named Costco. */
 const where = (cat: CategoryId, brand?: BrandId, store?: string) =>
@@ -27,11 +28,11 @@ const where = (cat: CategoryId, brand?: BrandId, store?: string) =>
 const onlineOnly = (p: PurchasePick) => p.source === 'category' && !!p.via && !!p.card.onlineOnly?.includes(p.via);
 
 function why(p: PurchasePick, cat: CategoryId, brand?: BrandId): string {
-  const cap = (p.cap && (p.source === 'rotating' ? ` on the first ${usd(p.cap)} this quarter` : ` up to ${usd(p.cap)} a year`)) || '';
+  const cap = (p.cap && (p.source === 'rotating' ? ` on the first ${money(p.cap)} this quarter` : ` up to ${money(p.cap)} a year`)) || '';
   switch (p.source) {
     case 'sub': {
       const boost = p.subBoostCents ? `+${Math.round(p.subBoostCents * 10) / 10}%` : '';
-      const rem = p.subRemaining ? ` · ${usd(p.subRemaining)} left to spend` : '';
+      const rem = p.subRemaining ? ` · ${money(p.subRemaining)} left to spend` : '';
       return `Prioritized for your welcome bonus (${boost} effective${rem}).`;
     }
     case 'brand':
@@ -200,7 +201,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
       {activeSub && activeSubCard && onToggleSub && (
         <div className={`sub-banner${activeSub.active ? '' : ' paused'}`} role="status">
           <span>
-            <b>{activeSub.active ? 'Chasing welcome bonus:' : 'Welcome bonus paused:'}</b> {activeSubCard.name} ({usd(Math.max(0, activeSub.targetSpend - activeSub.spentSoFar))} left)
+            <b>{activeSub.active ? 'Chasing welcome bonus:' : 'Welcome bonus paused:'}</b> {activeSubCard.name} ({money(Math.max(0, activeSub.targetSpend - activeSub.spentSoFar))} left)
           </span>
           <button type="button" className="linkish" onClick={() => onToggleSub(activeSub.cardId)}>
             {activeSub.active ? 'Pause' : 'Resume'}
@@ -334,13 +335,14 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
               This is the best of about {all.length} cards, whether you hold them or not. <a href="#cards">Pick your cards</a> to see which of yours is best.
             </p>
           )}
-          <p className="note guide-link">
+          {REGION.guides && <p className="note guide-link">
             Thinking of a new card? See the <a href={`/best/${CATEGORY_SLUGS[cat!]}`}>best cards for {CATEGORY_LABELS[cat!].toLowerCase()}</a> across every
             issuer.
-          </p>
+          </p>}
           <p className="note answer-disclaimer">
-            Rates are per dollar, before caps you may already have used this year. Some places take only certain networks (Costco stores take only Visa),
-            so have a second card ready.
+            {REGION.id === 'us'
+              ? 'Rates are per dollar, before caps you may already have used this year. Some places take only certain networks (Costco stores take only Visa), so have a second card ready.'
+              : 'Rates are before caps or exclusions you may already have hit this period. Some places take only certain networks, so have a second card ready.'}
           </p>
         </div>
       )}

@@ -1,4 +1,5 @@
 import type { Transaction } from '../core/types';
+import { REGION } from '../core/region';
 
 export interface FileRow {
   id: string;
@@ -8,7 +9,7 @@ export interface FileRow {
   needsColumns: boolean;
 }
 
-const day = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const day = (d: Date) => d.toLocaleDateString(REGION.locale, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 function range(txns: Transaction[]): string {
   const times = txns.map((t) => t.date?.getTime()).filter((t): t is number => t !== undefined);

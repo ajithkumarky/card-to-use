@@ -755,6 +755,9 @@ label.find.big{margin:0}
 .hdr-mode .seg button+button{border-left-color:color-mix(in srgb,var(--nav-ink) 30%,transparent)}
 .hdr-mode .seg button[aria-pressed=true],.hdr-mode .seg button[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink)}
 .hdr-mode .seg-help,.hdr-mode .help{width:28px;height:28px;border-radius:50%;border:1px solid color-mix(in srgb,var(--nav-ink) 55%,transparent);background:transparent;color:var(--nav-ink);font-size:14px;font-weight:600;padding:0;min-height:0;cursor:pointer}
+.hdr-country select{appearance:none;-webkit-appearance:none;background:transparent;color:var(--nav-ink);border:1px solid color-mix(in srgb,var(--nav-ink) 45%,transparent);border-radius:999px;min-height:32px;padding:2px 26px 2px 12px;font:600 14px/1.2 inherit;font-family:inherit;cursor:pointer;max-width:190px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 50%,var(--nav-ink) 50%),linear-gradient(135deg,var(--nav-ink) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+.hdr-country select option{color:#111;background:#fff}
+@media(max-width:640px){.hdr-country select{width:62px;max-width:62px;padding:2px 18px 2px 8px;background-position:calc(100% - 11px) 50%,calc(100% - 6px) 50%}}
 .hdr-tip{position:absolute;right:0;top:calc(100% + 8px);width:min(300px,80vw);z-index:60;margin:0;padding:10px 12px;border-radius:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:13.5px;line-height:1.4;font-weight:400;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
 .hdr-mode[hidden]{display:none}
 @media(max-width:640px){.topnav .wrap{flex-wrap:nowrap}.hdr-mode{margin-left:0}}

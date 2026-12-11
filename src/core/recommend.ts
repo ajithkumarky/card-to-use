@@ -1,4 +1,4 @@
-import { BRAND_IDS, CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode, type Program, type ProgramId, type SubTarget, type Transaction } from './types';
+import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type Network, type PointMode, type Program, type ProgramId, type SubTarget, type Transaction } from './types';
 import { BRANDS, PARENT, brandOf, categorize, takesCard } from './categories';
 import { protectionSummary, type ProtectionKind } from './perks';
 
@@ -192,7 +192,7 @@ const groupKey = (cat: CategoryId, brand?: BrandId) => (brand ? `${cat}:${brand}
 /** Every category, each followed by the brands within it, in a stable order. */
 const ALL_GROUPS: { key: string; cat: CategoryId; brand?: BrandId }[] = CATEGORY_IDS.flatMap((cat) => [
   { key: cat, cat },
-  ...BRAND_IDS.filter((b) => BRANDS[b].category === cat).map((brand) => ({ key: groupKey(cat, brand), cat, brand })),
+  ...(Object.keys(BRANDS) as BrandId[]).filter((b) => BRANDS[b].category === cat).map((brand) => ({ key: groupKey(cat, brand), cat, brand })),
 ]);
 
 export function buildPlan(input: PlanInput): Plan {

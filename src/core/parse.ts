@@ -1,3 +1,4 @@
+import { REGION } from './region';
 import { NOT_PURCHASE_CATEGORY, NOT_PURCHASE_PATTERN, PAYMENT_PATTERN } from './categories';
 import type { Transaction } from './types';
 
@@ -70,15 +71,26 @@ export function parseAmount(c: Cell): number {
   return negative ? -n : n;
 }
 
+const MONTH_NAMES = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
 export function parseDate(c: Cell): Date | null {
   if (c instanceof Date) return isNaN(+c) ? null : c;
   if (typeof c === 'number' && c > 20000 && c < 80000) return new Date(Date.UTC(1899, 11, 30) + c * 864e5);
   const s = text(c);
   if (!s) return null;
-  const us = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
-  if (us) {
-    const y = +us[3] < 100 ? 2000 + +us[3] : +us[3];
-    return new Date(Date.UTC(y, +us[1] - 1, +us[2]));
+  // Numeric dates: month first in the US ("04/03/2026" is 3 April), day first elsewhere ("04/03/2026" is 4 March).
+  // Day-first countries also write them with dashes and dots ("04-03-2026", "04.03.26").
+  const numeric = s.match(REGION.dayFirst ? /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?!\d)/ : /^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+  if (numeric) {
+    const y = +numeric[3] < 100 ? 2000 + +numeric[3] : +numeric[3];
+    const [day, month] = REGION.dayFirst ? [+numeric[1], +numeric[2]] : [+numeric[2], +numeric[1]];
+    return new Date(Date.UTC(y, month - 1, day));
+  }
+  // "03-Apr-2026", "3 Apr 26", "03 April 2026": common on Indian and UK statements, and the same in every country.
+  const named = s.match(/^(\d{1,2})[\s-]+([A-Za-z]{3,9})\.?[\s,-]+(\d{2,4})(?!\d)/);
+  if (named) {
+    const m = MONTH_NAMES.indexOf(named[2].slice(0, 3).toLowerCase());
+    if (m >= 0) return new Date(Date.UTC(+named[3] < 100 ? 2000 + +named[3] : +named[3], m, +named[1]));
   }
   const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (iso) return new Date(Date.UTC(+iso[1], +iso[2] - 1, +iso[3]));
