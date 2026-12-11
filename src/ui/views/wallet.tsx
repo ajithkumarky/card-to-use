@@ -6,7 +6,7 @@ import { rankForPurchase, type Plan } from '../../core/recommend';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode, type SubTarget } from '../../core/types';
 import { ownerOf, type CardOwner, type HouseholdConfig } from '../../core/household';
 import { officialSite } from '../../core/issuers';
-import { rateText, usd } from '../format';
+import { rateText, money } from '../format';
 import { StaleNotice } from '../rotatingNotice';
 import { Choices } from '../../core/choices';
 import { reminderEvents } from '../../core/labs';
@@ -15,6 +15,7 @@ import { RemindersBar } from '../labsView';
 import { label, shortDate, Mini, CardArt, OnlineOnly } from './shared';
 import { CardPicker } from './picker';
 import { CustomCardForm } from '../customCard';
+import { REGION } from '../../core/region';
 
 interface WalletProps {
   all: Card[];
@@ -45,7 +46,7 @@ function SubTracker({ card, target, onSave, onClear }: { card: Card; target?: Su
     ? card.bonus.unit === 'dollars'
       ? card.bonus.amount
       : card.bonus.unit === 'points'
-        ? Math.round((card.bonus.amount * programs[card.program].bestCents) / 100)
+        ? Math.round((card.bonus.amount * programs[card.program].bestCents) / REGION.valueDivisor)
         : 300
     : 500;
   const [spend, setSpend] = useState(String(target?.targetSpend ?? card.bonus?.spend ?? 4000));
@@ -64,21 +65,21 @@ function SubTracker({ card, target, onSave, onClear }: { card: Card; target?: Su
       <summary>
         {target
           ? target.active
-            ? `Chasing welcome bonus · ${usd(remaining)} left`
-            : `Welcome bonus paused · ${usd(remaining)} left`
+            ? `Chasing welcome bonus · ${money(remaining)} left`
+            : `Welcome bonus paused · ${money(remaining)} left`
           : 'Track welcome bonus (SUB)'}
       </summary>
       <div className="sub-fields">
         <label>
-          Target spend ($)
+          Target spend ({REGION.symbol})
           <input type="number" min="100" step="100" value={spend} onChange={(e) => setSpend(e.target.value)} />
         </label>
         <label>
-          Spent so far ($)
+          Spent so far ({REGION.symbol})
           <input type="number" min="0" step="50" value={spent} onChange={(e) => setSpent(e.target.value)} />
         </label>
         <label>
-          Bonus value ($)
+          Bonus value ({REGION.symbol})
           <input type="number" min="50" step="25" value={val} onChange={(e) => setVal(e.target.value)} />
         </label>
         <label>
@@ -87,7 +88,7 @@ function SubTracker({ card, target, onSave, onClear }: { card: Card; target?: Su
         </label>
       </div>
       {target && remaining > 0 && weeksLeft && (
-        <p className="note">Pace needed: about <b>{usd(Math.ceil(remaining / weeksLeft))}/week</b> over the next {weeksLeft} wk{weeksLeft === 1 ? '' : 's'}.</p>
+        <p className="note">Pace needed: about <b>{money(Math.ceil(remaining / weeksLeft))}/week</b> over the next {weeksLeft} wk{weeksLeft === 1 ? '' : 's'}.</p>
       )}
       <div className="sub-actions">
         <button
@@ -148,7 +149,7 @@ function ChoicePicker({ card, picks, onChoice }: { card: Card; picks: CategoryId
           return (
             <label key={`${i}-${j}`}>
               {t.rate}% {t.count > 1 ? `pick ${j + 1}` : 'category'}
-              {t.cap ? <small> (first {usd(t.cap / (choice.period.includes('month') ? 12 : 4))} a {choice.period.includes('month') ? 'month' : 'quarter'})</small> : null}
+              {t.cap ? <small> (first {money(t.cap / (choice.period.includes('month') ? 12 : 4))} a {choice.period.includes('month') ? 'month' : 'quarter'})</small> : null}
               <select value={value} onChange={(e) => set(i, j, e.target.value)}>
                 {choice.auto && <option value="">{card.picked?.length && !picks?.[i]?.length ? `Top in your file: ${label(card.pickedTiers?.[i]?.[0] ?? card.picked[0])}` : 'Your top category'}</option>}
                 {t.options.map((o) => (
@@ -186,7 +187,7 @@ export function ThisQuarter({ held, feed = null }: { held: Card[]; feed?: Rotati
                 {r.offer ? r.offer.title : r.categories.length ? r.categories.map(label).join(', ') : 'not set yet'}
                 <small>
                   {r.offer?.activateBy ? `Activate by ${shortDate(r.offer.activateBy)}. ` : 'Activate each quarter. '}
-                  First {usd(r.quarterlyCap)} of the quarter.
+                  First {money(r.quarterlyCap)} of the quarter.
                   {r.offer?.source && (
                     <>
                       {' '}
@@ -221,15 +222,15 @@ export function ThisQuarter({ held, feed = null }: { held: Card[]; feed?: Rotati
  * not earn without it, which is what the fee is judged against (the same figure as "Is each annual fee worth it?").
  */
 function WalletVerdict({ card, earned, adds }: { card: Card; earned: number; adds?: number }) {
-  if (!earned) return <p className="verdict">Earns nothing in this plan{card.annualFee ? `, against a ${usd(card.annualFee)} fee.` : '.'}</p>;
-  const lead = `Earns ${usd(earned)} a year in this plan.`;
+  if (!earned) return <p className="verdict">Earns nothing in this plan{card.annualFee ? `, against a ${money(card.annualFee)} fee.` : '.'}</p>;
+  const lead = `Earns ${money(earned)} a year in this plan.`;
   if (adds === undefined) return <p className="verdict">{lead}</p>;
-  if (!card.annualFee) return <p className="verdict">{lead} That’s {usd(adds)} more than your other cards would earn on the same purchases.</p>;
+  if (!card.annualFee) return <p className="verdict">{lead} That’s {money(adds)} more than your other cards would earn on the same purchases.</p>;
   const short = adds < card.annualFee;
   return (
     <p className={`verdict${short ? ' bad' : ''}`}>
-      {lead} Over your other cards it adds {usd(adds)}, {short ? `${usd(card.annualFee - adds)} short of` : `${usd(adds - card.annualFee)} more than`} its{' '}
-      {usd(card.annualFee)} fee.{short && ' Credits and perks aren’t counted.'}
+      {lead} Over your other cards it adds {money(adds)}, {short ? `${money(card.annualFee - adds)} short of` : `${money(adds - card.annualFee)} more than`} its{' '}
+      {money(card.annualFee)} fee.{short && ' Credits and perks aren’t counted.'}
     </p>
   );
 }
@@ -312,7 +313,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
               <div className="tile-bar">
                 <Mini card={c} />
                 <span className="tb-name"><b>{c.name}</b> <small>{cardMeta(c)}</small></span>
-                <span className="fee-pill">{c.annualFee ? `${usd(c.annualFee)}/yr` : 'No fee'}</span>
+                <span className="fee-pill">{c.annualFee ? `${money(c.annualFee)}/yr` : 'No fee'}</span>
                 <button type="button" className="linkish tb-remove" aria-label={`Remove ${c.name}`} onClick={() => onHeld(ids.filter((x) => x !== c.id))}>Remove</button>
               </div>
               <CardArt card={c} />
@@ -365,7 +366,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                   <div key={cat}>
                     <span>{label(cat)}</span>
                     <span>
-                      {rateText(c, r.rate, programs, mode)}{r.cap ? ` up to ${usd(r.cap)}/yr` : ''}
+                      {rateText(c, r.rate, programs, mode)}{r.cap ? ` up to ${money(r.cap)}/yr` : ''}
                       {c.onlineOnly?.includes(cat) && <OnlineOnly />}
                     </span>
                   </div>
@@ -373,7 +374,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                 {(Object.entries(c.brands ?? {}) as [BrandId, { rate: number; cap?: number }][]).map(([b, r]) => (
                   <div key={b}>
                     <span>{BRANDS[b].name}</span>
-                    <span>{rateText(c, r.rate, programs, mode)}{r.cap ? ` up to ${usd(r.cap)}/yr` : ''}</span>
+                    <span>{rateText(c, r.rate, programs, mode)}{r.cap ? ` up to ${money(r.cap)}/yr` : ''}</span>
                   </div>
                 ))}
                 <div>
@@ -384,7 +385,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
               {c.rotating && (
                 <div className="flag" style={{ margin: 0 }}>
                   <StaleNotice card={c} here />
-                  <b>⚠ Rotating {c.rotating.rate}%</b> up to {usd(c.rotating.quarterlyCap)} a quarter. Activate each quarter
+                  <b>⚠ Rotating {c.rotating.rate}%</b> up to {money(c.rotating.quarterlyCap)} a quarter. Activate each quarter
                   {c.rotating.offer?.activateBy ? ` (this quarter by ${shortDate(c.rotating.offer.activateBy)})` : ''}.{' '}
                   {c.rotating.offer && (
                     <>

@@ -2,7 +2,7 @@ import { BRANDS, BRAND_ACCEPTS } from '../../core/categories';
 import { programs } from '../../core/catalog';
 import { rotatingBonus, type Plan } from '../../core/recommend';
 import { type Card, type CategoryId, type PointMode } from '../../core/types';
-import { rateText, usd } from '../format';
+import { rateText, money } from '../format';
 import { StaleNotice } from '../rotatingNotice';
 import { label, shortDate, Mini } from './shared';
 
@@ -44,8 +44,8 @@ export function PlanView({ plan, held, mode, versus, onRotating }: { plan: Plan;
               <>
                 {r.quarter}: {r.categories.map(label).join(', ')}
                 {r.offer?.extras.length ? ` (also ${r.offer.extras.join(', ')}, which the app doesn’t track)` : ''}. Activate it first
-                {r.offer?.activateBy ? ` by ${shortDate(r.offer.activateBy)}` : ''}; {r.rate}% only covers the first {usd(r.quarterlyCap)} of the quarter. It could add about{' '}
-                {usd(bonus)} this quarter over the plan below. Not counted in the yearly figures because the categories change.
+                {r.offer?.activateBy ? ` by ${shortDate(r.offer.activateBy)}` : ''}; {r.rate}% only covers the first {money(r.quarterlyCap)} of the quarter. It could add about{' '}
+                {money(bonus)} this quarter over the plan below. Not counted in the yearly figures because the categories change.
               </>
             ) : (
               <>
@@ -67,7 +67,7 @@ export function PlanView({ plan, held, mode, versus, onRotating }: { plan: Plan;
                 {p.brand ? BRANDS[p.brand].name : split ? `${label(p.category)}, other stores` : label(p.category)}
                 <small>
                   {p.brand && !child ? `${label(p.category)} · ` : ''}
-                  {usd(p.yearlySpend)} a year
+                  {money(p.yearlySpend)} a year
                 </small>
                 <div className="bar" role="img" aria-label={`${Math.round((p.yearlySpend / max) * 100)}% of your biggest category`}>
                   <i style={{ width: `${((p.yearlySpend / max) * 100).toFixed(1)}%` }} />
@@ -81,7 +81,7 @@ export function PlanView({ plan, held, mode, versus, onRotating }: { plan: Plan;
                       <b>{g.card.name}</b>
                       <br />
                       {rateText(g.card, g.rate, programs, mode)}
-                      {p.segments.length > 1 && ` on ${i === 0 ? 'the first' : 'the next'} ${usd(g.spend)}`}
+                      {p.segments.length > 1 && ` on ${i === 0 ? 'the first' : 'the next'} ${money(g.spend)}`}
                     </span>
                   </div>
                 ))}
@@ -98,9 +98,9 @@ export function PlanView({ plan, held, mode, versus, onRotating }: { plan: Plan;
                 )}
               </div>
               <div className="val">
-                <b>{usd(p.earned)}</b>
+                <b>{money(p.earned)}</b>
                 <span className="note">earned a year</span>
-                {delta >= 1 ? <small>+{usd(delta)} vs now</small> : <span className="note">same as now</span>}
+                {delta >= 1 ? <small>+{money(delta)} vs now</small> : <span className="note">same as now</span>}
               </div>
             </div>
           );

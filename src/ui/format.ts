@@ -1,8 +1,12 @@
 import type { Card, PointMode } from '../core/types';
 import { centsPerPoint, type Programs } from '../core/recommend';
+import { REGION } from '../core/region';
 
-const fmt = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-export const usd = (n: number) => fmt.format(Math.round(n));
+const fmt = new Intl.NumberFormat(REGION.locale, { style: 'currency', currency: REGION.currency, maximumFractionDigits: 0 });
+/** Whole currency units in the active country's format: $1,234, ₹1,23,456 or £1,234. */
+export const money = (n: number) => fmt.format(Math.round(n));
+/** Big figures short ("$30.2k"), whole units otherwise. */
+export const moneyShort = (n: number) => (n >= 10000 ? `${REGION.symbol}${(n / 1000).toFixed(1)}k` : money(n));
 
 /** A percentage without a trailing ".0": 8 → "8", 3.075 → "3.1". */
 const pctNum = (n: number) => (Math.round(n * 10) / 10).toString();
@@ -10,13 +14,18 @@ const pctNum = (n: number) => (Math.round(n * 10) / 10).toString();
 /** A rate as money back per dollar, the one unit every card shares: "8% back · 4x points", or "2% back" for cash back. */
 export function rateText(card: Card, rate: number, programs: Programs, mode: PointMode): string {
   if (card.program === 'cash') return `${pctNum(rate)}% cash`;
+  if (REGION.rateUnit === 100) {
+    const pts = `${pctNum(rate)} pts/₹100`;
+    return `${pctNum(rate * centsPerPoint(card, programs, mode === 'cash' ? 'cash' : 'best'))}% ${mode === 'cash' ? 'cash' : 'pts'} · ${pts}`;
+  }
   const best = rate * centsPerPoint(card, programs, 'best');
   const cash = rate * centsPerPoint(card, programs, 'cash');
   return mode === 'cash' ? `${pctNum(cash)}% cash · ${rate}x points` : `${pctNum(best)}% pts · ${rate}x points`;
 }
 
 /** "4x points" under a percent, so "8% back" on a points card isn't mistaken for cash back. Empty for cash-back cards. */
-export const multiplierText = (card: Card, rate: number) => (card.program === 'cash' ? '' : `${pctNum(rate)}x points`);
+export const multiplierText = (card: Card, rate: number) =>
+  card.program === 'cash' ? '' : REGION.rateUnit === 100 ? `${pctNum(rate)} pts per ₹100` : `${pctNum(rate)}x points`;
 
 export const fullName = (c: Card) => (c.name.startsWith(c.issuer) ? c.name : `${c.issuer} ${c.name}`);
 

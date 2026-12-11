@@ -5,6 +5,9 @@ import '@fontsource/inter/600.css';
 import '@fontsource/outfit/600.css';
 import './ui/styles.css';
 import { App } from './ui/App';
+import { REGION } from './core/region';
+
+document.documentElement.lang = REGION.locale;
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

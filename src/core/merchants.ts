@@ -1,40 +1,17 @@
-import type { CategoryId, Network } from './types';
+import { namePattern, simple, type Merchant } from './merchant-kit';
+import { IN_MERCHANTS } from './regions/in-merchants';
+import { UK_MERCHANTS } from './regions/uk-merchants';
+import { REGION, type RegionId } from './region';
 
-/**
- * Common US merchants, the category card issuers usually give them, and anything worth knowing at the register.
- * Issuers go by the merchant category code (MCC) the store's payment processor assigns, not by what you buy,
- * so a supermarket inside a superstore still codes as the superstore. Checked in order: specific names first.
- */
-export interface Merchant {
-  name: string;
-  pattern: RegExp;
-  category: CategoryId;
-  /** Networks the merchant takes, when it takes only some of them. */
-  accepts?: Network[];
-  note?: string;
-  /** What the business charges for paying by credit card, if it does. Only filled in from the business's own published page. */
-  surcharge?: { text: string; source: string; checked: string };
-}
+export type { Merchant };
+export { namePattern };
 
 const SUPERSTORE = 'Codes as a discount store or superstore, so grocery and supermarket bonuses don’t apply, even to food.';
 const WAREHOUSE = 'Codes as a warehouse club. Most grocery and supermarket bonuses exclude warehouse clubs.';
 const CONVENIENCE = 'Pumps usually code as gas; purchases inside the store may code as a convenience store instead.';
 const DELIVERY = 'Delivery apps usually code as restaurants.';
 
-/** A name like "Chick-fil-A" or "Arby's" as a pattern that also matches "CHICKFILA" or "ARBYS #123". */
-function namePattern(name: string): RegExp {
-  const words = name
-    .toLowerCase()
-    .replace(/[.+]/g, ' ')
-    .split(/[^a-z0-9&]+/)
-    .filter(Boolean)
-    .map((w) => w.replace(/&/g, '\\s*&?\\s*'));
-  return new RegExp(`\\b${words.join("[\\s'’.-]*")}(?![a-z0-9])`);
-}
-
-const simple = (category: CategoryId, names: string[]): Merchant[] => names.map((name) => ({ name, pattern: namePattern(name), category }));
-
-export const MERCHANTS: Merchant[] = [
+const US_MERCHANTS: Merchant[] = [
   // Warehouse clubs and superstores
   { name: 'Costco gas', pattern: /costco\s*(gas|fuel)/, category: 'gas', accepts: ['visa', 'mastercard', 'amex', 'discover'], note: 'Costco gas stations code as gas, not as the warehouse. Most take any Visa, and many take Mastercard too.' },
   { name: 'Costco.com', pattern: /costco\.com/, category: 'wholesale', accepts: ['visa', 'mastercard', 'discover'], note: 'Costco.com takes Visa, Mastercard and Discover, but not American Express. Issuers often still count it as a warehouse club, so grocery bonuses may not apply.' },
@@ -223,10 +200,15 @@ const SURCHARGES: Record<string, { text: string; source: string }> = {
   'National Grid': { text: 'Paying by card (Speedpay) starts at $1.85 residential and 2.95% for business. Bank-account payments are free.', source: 'https://www.nationalgridus.com/Upstate-NY-Home/Billing-Payments/Ways-to-Pay' },
   'Xcel Energy': { text: 'Card payments carried a fee of $1.50 residential and 2.2% non-residential as of its 2021 notice; check the current amount.', source: 'https://www.xcelenergy.com/staticfiles/xe-responsive/Billing%20&%20Payment/Understanding%20Your%20Bill/Bill%20Inserts%20and%20Onserts/January%202021/MN_ND_SD_MI_NM_CO_All_Upcoming_Changes_to_Card_Fees_E&G.pdf' },
 };
-for (const m of MERCHANTS) {
+for (const m of US_MERCHANTS) {
   const s = SURCHARGES[m.name];
   if (s) m.surcharge = { ...s, checked: CHECKED };
 }
+
+const DIRECTORIES: Record<RegionId, Merchant[]> = { us: US_MERCHANTS, in: IN_MERCHANTS, uk: UK_MERCHANTS };
+
+/** The active country's merchant directory. */
+export const MERCHANTS: Merchant[] = DIRECTORIES[REGION.id];
 
 /** The directory entry a merchant name matches, if any. */
 export function findMerchant(description: string): Merchant | undefined {

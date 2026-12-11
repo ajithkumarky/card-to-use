@@ -1,3 +1,4 @@
+import { regionKey } from '../core/region';
 /**
  * TapRight Labs: an opt-in switch for preview features. The switch and the credits a person ticks on the Keep or cancel tab
  * are saved in this browser only, under their own key, so the default experience is untouched until someone turns Labs on.
@@ -9,7 +10,7 @@ export interface LabsState {
   credits: string[];
 }
 
-export const LABS_KEY = 'card-to-use:labs';
+export const LABS_KEY = regionKey('card-to-use:labs');
 
 export function recallLabs(): LabsState {
   try {

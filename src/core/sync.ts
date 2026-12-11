@@ -26,7 +26,7 @@ export interface SyncPayload {
 }
 
 const MAX_TOKEN_LEN = 4096;
-const NETWORKS: Network[] = ['visa', 'mastercard', 'amex', 'discover'];
+const NETWORKS: Network[] = ['visa', 'mastercard', 'amex', 'discover', 'rupay', 'diners'];
 const isCategory = (c: unknown): c is CategoryId => CATEGORY_IDS.includes(c as CategoryId);
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const num = (v: unknown, max = 1e6): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= max;

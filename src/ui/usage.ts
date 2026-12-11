@@ -1,3 +1,4 @@
+import { regionKey } from '../core/region';
 /**
  * Feature-usage counts for the app's owner (see worker/usage.ts). Only event names, and for a few events which
  * tab or page, are ever sent. Never merchants, amounts, file names or contents, or which cards someone holds.
@@ -108,7 +109,7 @@ export function countVisit() {
     const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     const last = window.localStorage.getItem(VISIT_KEY);
     if (last === today) return;
-    const returning = !!last || !!window.localStorage.getItem('card-to-use:v1');
+    const returning = !!last || !!window.localStorage.getItem(regionKey('card-to-use:v1'));
     window.localStorage.setItem(VISIT_KEY, today);
     track({ event: 'visit', detail: returning ? 'return' : 'new' });
     const isPhone = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 640px)').matches;

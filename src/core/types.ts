@@ -19,7 +19,7 @@ export const BRAND_IDS = [
 ] as const;
 export type BrandId = (typeof BRAND_IDS)[number];
 
-export type Network = 'visa' | 'mastercard' | 'amex' | 'discover';
+export type Network = 'visa' | 'mastercard' | 'amex' | 'discover' | 'rupay' | 'diners';
 
 export type ProgramId = (typeof PROGRAM_IDS)[number];
 /**

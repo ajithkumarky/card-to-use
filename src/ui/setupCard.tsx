@@ -3,7 +3,7 @@ import { CATEGORY_LABELS } from '../core/categories';
 import { programs } from '../core/catalog';
 import { rankForPurchase } from '../core/recommend';
 import type { Card, CategoryId, PointMode } from '../core/types';
-import { usd } from './format';
+import { money } from './format';
 import { track } from './usage';
 
 const SHOWCASE_CATS: CategoryId[] = ['dining', 'groceries', 'travel', 'gas', 'amazon', 'other'];
@@ -71,7 +71,7 @@ function drawSetupCard(canvas: HTMLCanvasElement, { cards, mode, title, blendedP
   const totalFees = cards.reduce((a, c) => a + c.annualFee, 0);
   const stats: [string, string][] = [
     ['Cards carried', `${cards.length}`],
-    ['Total annual fees', totalFees === 0 ? '$0 / yr' : `${usd(totalFees)} / yr`],
+    ['Total annual fees', totalFees === 0 ? '$0 / yr' : `${money(totalFees)} / yr`],
   ];
   if (blendedPct && blendedPct > 0) stats.push(['Blended return', `${blendedPct.toFixed(1)}% back`]);
   if (capturePct && capturePct > 0) stats.push(['Wallet efficiency', `${capturePct}% of max`]);
@@ -147,7 +147,7 @@ function drawSetupCard(canvas: HTMLCanvasElement, { cards, mode, title, blendedP
     g.textAlign = 'right';
     g.fillStyle = 'rgba(255,255,255,0.78)';
     g.font = font(400, 15);
-    g.fillText(c.annualFee ? `${usd(c.annualFee)}/yr` : '$0/yr', x + cardW - 18, y + cardH - 26);
+    g.fillText(c.annualFee ? `${money(c.annualFee)}/yr` : '$0/yr', x + cardW - 18, y + cardH - 26);
     g.textAlign = 'left';
   });
 

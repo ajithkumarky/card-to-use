@@ -1,6 +1,7 @@
 import type { Choices } from '../core/choices';
 import type { CardOwner, HouseholdConfig } from '../core/household';
 import { CATEGORY_IDS, PROGRAM_IDS, type Card, type CategoryId, type Network, type PointMode, type ProgramId, type SubTarget } from '../core/types';
+import { regionKey } from '../core/region';
 
 /**
  * What the app remembers in this browser between visits: the cards you hold, cards you added yourself,
@@ -24,7 +25,7 @@ export interface Memory {
   household?: HouseholdConfig;
 }
 
-const KEY = 'card-to-use:v1';
+const KEY = regionKey('card-to-use:v1');
 /** The point-value choice has its own key so the static guide pages (public/seo/points.js) can read and write it too. */
 const POINTS_KEY = 'card-to-use:points';
 /** The manual light/dark override, shared with public/theme.js across the app and static guide pages. */
@@ -33,7 +34,7 @@ export type ThemeChoice = 'light' | 'dark';
 
 const asMode = (v: unknown): PointMode => (v === 'best' || v === 'both' ? v : 'cash');
 
-const NETWORKS: Network[] = ['visa', 'mastercard', 'amex', 'discover'];
+const NETWORKS: Network[] = ['visa', 'mastercard', 'amex', 'discover', 'rupay', 'diners'];
 const isCategory = (c: unknown): c is CategoryId => CATEGORY_IDS.includes(c as CategoryId);
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 

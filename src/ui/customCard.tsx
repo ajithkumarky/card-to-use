@@ -2,8 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { programs } from '../core/catalog';
 import { CATEGORY_IDS, type Card, type CategoryId, type Network, type ProgramId } from '../core/types';
 import { label } from './views/shared';
+import { REGION } from '../core/region';
 
-const NETWORKS: [Network | '', string][] = [['', 'Not sure'], ['visa', 'Visa'], ['mastercard', 'Mastercard'], ['amex', 'American Express'], ['discover', 'Discover']];
+const NETWORKS: [Network | '', string][] = [['', 'Not sure'], ['visa', 'Visa'], ['mastercard', 'Mastercard'], ['amex', 'American Express'], ['discover', 'Discover'], ['rupay', 'RuPay'], ['diners', 'Diners Club']];
 const BONUS_CATEGORIES = CATEGORY_IDS.filter((k) => k !== 'other');
 
 /** The form for a card that isn't in the list: name, fee, rewards type, network, base rate and any number of bonus categories. */
@@ -44,7 +45,7 @@ export function CustomCardForm({ onSave, onCancel, count, initialName = '' }: { 
       <h3>Add a card that isn’t listed</h3>
       <div className="g">
         <label>Card name<input type="text" id="c-name" required value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <label>Annual fee ($)<input type="number" id="c-fee" min="0" value={fee} onChange={(e) => setFee(e.target.value)} /></label>
+        <label>Annual fee ({REGION.symbol})<input type="number" id="c-fee" min="0" value={fee} onChange={(e) => setFee(e.target.value)} /></label>
         <label>
           Rewards type
           <select id="c-prog" value={program} onChange={(e) => setProgram(e.target.value as ProgramId)}>

@@ -1,10 +1,11 @@
 import { CATEGORY_LABELS } from '../../core/categories';
 import { type Card, type CategoryId } from '../../core/types';
 import { lookOf, networkMark } from './cardLook';
+import { REGION } from '../../core/region';
 
 export const label = (c: CategoryId) => CATEGORY_LABELS[c];
 /** "2026-12-14" → "Dec 14". */
-export const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+export const shortDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(REGION.locale, { month: 'short', day: 'numeric' });
 
 function NetworkBadge({ card, lg }: { card: Card; lg?: boolean }) {
   if (card.network === 'mastercard') {

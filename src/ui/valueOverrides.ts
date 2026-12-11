@@ -1,11 +1,12 @@
 import { programs } from '../core/catalog';
+import { regionKey } from '../core/region';
 
 /**
  * Per-currency cents-per-point the person sets under Advanced on My cards. Kept in this browser only; Forget me removes it.
  * The shared catalog's "best" values are changed in place for this page, so every ranking and plan uses them. The static guide
  * pages are built ahead of time and keep the defaults.
  */
-const KEY = 'card-to-use:cpp';
+const KEY = regionKey('card-to-use:cpp');
 
 const DEFAULTS: Record<string, number> = Object.fromEntries(Object.entries(programs).map(([id, p]) => [id, p.bestCents]));
 export const defaultCents = (id: string) => DEFAULTS[id];

@@ -4,6 +4,7 @@ import type { CategoryId } from '../core/types';
 import { CATEGORY_SLUGS, rank, slugify } from '../seo/pages';
 import { multiplierText } from './format';
 import { Mini } from './views';
+import { REGION } from '../core/region';
 
 const CATEGORIES: CategoryId[] = ['groceries', 'dining', 'gas', 'airfare', 'amazon', 'transit'];
 /** Short tile titles; the guide pages keep the full names. */
@@ -35,6 +36,7 @@ function tile(href: string, title: string, cat: CategoryId, store?: (typeof MERC
  * footer. Same ranking as /best/ (about 100 cards, points at their best value).
  */
 export function GuideTiles() {
+  if (!REGION.guides) return null;
   const stores = STORES.map((n) => MERCHANTS.find((m) => m.name === n)).filter((m): m is (typeof MERCHANTS)[number] => !!m);
   return (
     <section className="guides" aria-labelledby="guides-h">

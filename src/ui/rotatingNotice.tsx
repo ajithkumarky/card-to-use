@@ -1,8 +1,9 @@
 import { CATEGORY_LABELS } from '../core/categories';
 import { issuerPage, quarterLabel } from '../core/rotating';
 import type { Card } from '../core/types';
+import { REGION } from '../core/region';
 
-const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const day = (iso: string) => new Date(iso).toLocaleDateString(REGION.locale, { month: 'short', day: 'numeric', year: 'numeric' });
 
 /**
  * Warns that a rotating card's categories may be out of date: the crawler has nothing for this quarter

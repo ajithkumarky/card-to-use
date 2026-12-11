@@ -1,6 +1,7 @@
 import { Mini } from './views/shared';
 import { shortDate } from './views/shared';
 import { daysUntil, nextReset, periodHeading, type PeriodTodo } from '../core/todos';
+import { REGION } from '../core/region';
 
 const dueText = (due: string, now: Date) => {
   const d = daysUntil(due, now);
@@ -14,7 +15,7 @@ export function TodoCard({ items, done, onToggle, now = new Date() }: { items: P
   if (!items.length) return null;
   const finished = items.filter((i) => done.includes(i.key)).length;
   const all = finished === items.length;
-  const reset = nextReset(now).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const reset = nextReset(now).toLocaleDateString(REGION.locale, { month: 'short', day: 'numeric' });
   const list = (
     <ul className="todo-list">
       {items.map((i) => {
