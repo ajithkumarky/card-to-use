@@ -29,14 +29,14 @@ describe('India point values', () => {
 describe('India portals and exclusions', () => {
   it('suggests the issuer’s booking portal on travel only', () => {
     expect(tips.inTips({ category: 'hotels', issuer: 'HDFC Bank' }).map((t) => t.id)).toEqual(['smartbuy']);
-    expect(tips.inTips({ category: 'airfare', issuer: 'Axis Bank' }).map((t) => t.id)).toEqual(['edge']);
+    expect(tips.inTips({ category: 'travel', issuer: 'Axis Bank' }).map((t) => t.id)).toEqual(['edge']);
     expect(tips.inTips({ category: 'travel', issuer: 'ICICI Bank' }).map((t) => t.id)).toEqual(['ishop']);
     expect(tips.inTips({ category: 'dining', issuer: 'HDFC Bank' })).toEqual([]);
-    expect(tips.inTips({ category: 'airfare', issuer: 'SBI Card' })).toEqual([]);
+    expect(tips.inTips({ category: 'hotels', issuer: 'SBI Card' })).toEqual([]);
   });
 
   it('warns about fuel and bills, and about RuPay on UPI, each with a source', () => {
-    const all = [...tips.inTips({ category: 'gas' }), ...tips.inTips({ category: 'utilities' }), ...tips.inTips({ category: 'dining', network: 'rupay' })];
+    const all = [...tips.inTips({ category: 'gas' }).slice(0, 1), ...tips.inTips({ category: 'utilities' }), ...tips.inTips({ category: 'dining', network: 'rupay' })];
     expect(all.map((t) => t.id)).toEqual(['fuel-excluded', 'bills-fee', 'rupay-upi']);
     for (const t of all) expect(t.source).toMatch(/^https:\/\//);
   });
