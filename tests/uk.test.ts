@@ -151,6 +151,16 @@ describe('UK shops people type short', () => {
   });
 });
 
+describe('UK tips', () => {
+  it('reminds about Section 75 on big-ticket purchases, abroad and Curve on Amex', async () => {
+    const { ukTips } = await import('../src/core/regions/uk-tips');
+    expect(ukTips({ category: 'airfare' }).map((t) => t.id)).toEqual(['section75']);
+    expect(ukTips({ category: 'groceries' })).toEqual([]);
+    expect(ukTips({ category: 'hotels', abroad: true, network: 'amex' }).map((t) => t.id)).toEqual(['section75', 'section75-abroad', 'curve']);
+    expect(ukTips({ category: 'groceries', network: 'amex' })[0].text).toMatch(/not covered by Section 75/);
+  });
+});
+
 describe('UK guide pages', () => {
   it('has a /best/ page for every shop in the home tiles and the popular list', async () => {
     // Built pages are not available in unit tests, so check the names the page lists are real directory entries.
