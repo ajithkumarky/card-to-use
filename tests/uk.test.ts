@@ -160,3 +160,46 @@ describe('UK tips', () => {
     expect(ukTips({ category: 'groceries', network: 'amex' })[0].text).toMatch(/not covered by Section 75/);
   });
 });
+
+describe('UK bank statement import', () => {
+  const read = async (name: string) => {
+    const { readFileSync } = await import('node:fs');
+    const text = readFileSync(new URL(`./fixtures/uk/${name}.csv`, import.meta.url), 'utf8');
+    return parse.toTransactions(parse.readTable(Papa.parse<string[]>(text, { skipEmptyLines: true }).data));
+  };
+  const row = (t: { description: string; amount: number }[], needle: string) => t.find((x) => x.description.includes(needle));
+
+  it('reads Lloyds Debit Amount / Credit Amount exports and skips salary and transfers', async () => {
+    const t = await read('lloyds');
+    expect(t.map((x) => x.amount)).toEqual([45.2, 8.9, 62, 6.45]);
+    expect(t[0].date?.toISOString().slice(0, 10)).toBe('2026-04-03');
+    expect(cats.categorize(row(t, 'TFL')!.description, '')).toBe('transit');
+  });
+
+  it('reads Monzo exports, using its own categories and skipping pot moves and income', async () => {
+    const t = await read('monzo');
+    expect(t.some((x) => /pot_/.test(x.description))).toBe(false);
+    expect(t.some((x) => /ACME/.test(x.description))).toBe(false);
+    const b = (n: string) => cats.categorize(row(t, n)!.description, t.find((x) => x.description.includes(n))!.bankCategory);
+    expect([b('GREGGS'), b('TESCO'), b('DELIVEROO'), b('TFL')]).toEqual(['dining', 'groceries', 'dining', 'transit']);
+    expect(t.find((x) => x.description.includes('TFL'))?.amount).toBe(2.8);
+  });
+
+  it('reads Barclays exports where spending is negative, skipping salary and direct debits', async () => {
+    const t = await read('barclays');
+    expect(t.map((x) => x.amount)).toEqual([45.2, 3.2, 8.9]); // the British Gas direct debit line is a payment, not a card purchase
+    expect(cats.categorize(row(t, 'TESCO')!.description, 'PURCHASE')).toBe('groceries');
+  });
+
+  it('reads HSBC exports with no header row', async () => {
+    const t = await read('hsbc');
+    expect(t.map((x) => x.amount)).toEqual([45.2, 8.9, 62, 6.45]);
+    expect(t[0].date?.toISOString().slice(0, 10)).toBe('2026-04-03');
+  });
+
+  it('reads Amex UK exports where charges are positive, skipping the payment received', async () => {
+    const t = await read('amex-uk');
+    expect(t.map((x) => x.amount)).toEqual([45.2, 6.45, 84.3, 312, -5]);
+    expect(cats.categorize(row(t, 'BA.COM')!.description, '')).toBe('airfare');
+  });
+});
