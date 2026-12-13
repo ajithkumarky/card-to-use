@@ -8,6 +8,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const [work, pub, posterAt = '30'] = process.argv.slice(2);
+// DEMO_REGION=uk writes tapright-demo-uk.* beside the US files.
+const name = process.env.DEMO_REGION === 'uk' ? 'tapright-demo-uk' : 'tapright-demo';
 const { total, timeline } = JSON.parse(fs.readFileSync(path.join(work, 'timeline.json'), 'utf8'));
 fs.mkdirSync(pub, { recursive: true });
 
@@ -18,7 +20,7 @@ timeline.forEach((t, i) => {
   filters.push(`[${i + 1}:a]adelay=${Math.round(t.start * 1000)}|${Math.round(t.start * 1000)},volume=1.0[a${i}]`);
 });
 filters.push(`${timeline.map((_, i) => `[a${i}]`).join('')}amix=inputs=${timeline.length}:normalize=0,loudnorm=I=-16:TP=-1.5,aresample=44100[a]`);
-const mp4 = path.join(pub, 'tapright-demo.mp4');
+const mp4 = path.join(pub, `${name}.mp4`);
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', filters.join(';'),
   '-map', '0:v', '-map', '[a]', '-t', String(total),
   '-r', '25', '-c:v', 'libx264', '-preset', 'slow', '-crf', '30', '-pix_fmt', 'yuv420p', '-profile:v', 'main',
@@ -26,7 +28,7 @@ execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex'
 
 const ts = (s) => new Date(s * 1000).toISOString().slice(11, 23);
 const vtt = 'WEBVTT\n\n' + timeline.map((t, i) => `${i + 1}\n${ts(t.start)} --> ${ts(t.end + 0.2)}\n${t.text}\n`).join('\n');
-fs.writeFileSync(path.join(pub, 'tapright-demo.vtt'), vtt);
+fs.writeFileSync(path.join(pub, `${name}.vtt`), vtt);
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', posterAt, '-i', mp4, '-frames:v', '1', '-q:v', '4',
-  path.join(pub, 'tapright-demo-poster.jpg')], { stdio: 'inherit' });
+  path.join(pub, `${name}-poster.jpg`)], { stdio: 'inherit' });
 for (const f of fs.readdirSync(pub)) console.log(f, (fs.statSync(path.join(pub, f)).size / 1024).toFixed(0) + ' KB');

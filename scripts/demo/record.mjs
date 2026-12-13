@@ -11,7 +11,12 @@ import { fileURLToPath } from 'node:url';
 
 const [out, base = 'http://localhost:4173'] = process.argv.slice(2);
 const here = path.dirname(fileURLToPath(import.meta.url));
-const narration = JSON.parse(fs.readFileSync(path.join(here, 'narration.json'), 'utf8'));
+// DEMO_REGION=uk records the UK walkthrough from narration-uk.json; the default is the US one.
+const region = process.env.DEMO_REGION === 'uk' ? 'uk' : 'us';
+const narration = JSON.parse(fs.readFileSync(path.join(here, region === 'uk' ? 'narration-uk.json' : 'narration.json'), 'utf8'));
+const S = region === 'uk'
+  ? { first: 'Tesco', second: 'Pret', placeholder: /Like Tesco/, cards: ['Clubcard Credit Card', 'Barclaycard Rewards', 'Reward\\+ Credit Card'] }
+  : { first: 'Costco', second: 'Starbucks', placeholder: /Like Costco/, cards: ['Chase Freedom Unlimited', 'American Express Gold Card', 'Citi Custom Cash'] };
 const dur = JSON.parse(fs.readFileSync(path.join(out, 'durations.json'), 'utf8'));
 const GAP = 0.45;
 
@@ -94,15 +99,15 @@ async function say(id, action = async () => {}) {
   timeline.push({ id, text: n.text, start: +start.toFixed(2), end: +(start + dur[id]).toFixed(2) });
 }
 
-const search = page.getByPlaceholder(/Like Costco/);
+const search = page.getByPlaceholder(S.placeholder);
 const nav = page.getByRole('navigation', { name: 'Pages' });
-await page.goto(base + '/');
+await page.goto(base + (region === 'uk' ? '/?country=uk' : '/'));
 await page.waitForLoadState('networkidle');
 await sleep(0.6);
 
 await say('intro1', async () => { await glide(420, 330); });
 await say('intro2', async () => { await glide(640, 410); });
-await say('search1', async () => { await type(search, 'Costco'); });
+await say('search1', async () => { await type(search, S.first); });
 await say('search2', async () => { await sleep(0.8); await scrollTo(250, 1.6); });
 await say('mode1', async () => {
   await scrollTo(0, 0.8);
@@ -113,7 +118,7 @@ await say('mode1', async () => {
 await say('cards1', async () => {
   await click(nav.getByRole('link', { name: 'My cards' }));
   await sleep(0.8);
-  for (const n of ['Chase Freedom Unlimited', 'American Express Gold Card', 'Citi Custom Cash']) {
+  for (const n of S.cards) {
     await click(page.getByRole('button', { name: new RegExp(n) }).first());
     await sleep(0.3);
   }
@@ -126,13 +131,13 @@ await say('cards2', async () => {
 await say('wallet1', async () => {
   await click(nav.getByRole('link', { name: 'Home' }));
   await sleep(0.5);
-  await type(search, 'Costco');
+  await type(search, S.first);
   await sleep(0.8);
   await scrollTo(220, 1.4);
 });
 await say('wallet2', async () => {
   await scrollTo(0, 0.7);
-  await type(search, 'Starbucks');
+  await type(search, S.second);
   await sleep(0.8);
   await scrollTo(220, 1.2);
 });

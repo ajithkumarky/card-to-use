@@ -108,7 +108,7 @@ if (REGION.id === 'uk') Object.assign(CATEGORY_PHRASE, { gas: 'petrol and EV cha
 /** Merchants with their own page, by the name in MERCHANTS. Picked for how often people search for them. */
 const MERCHANT_PAGES_BY_REGION: Record<string, string[]> = {
   in: ['Swiggy', 'Zomato', 'Amazon', 'Flipkart', 'BigBasket', 'Blinkit', 'Myntra', 'IndiGo', 'MakeMyTrip', 'Uber', 'Ola', 'BookMyShow', 'Indian Oil', 'Reliance Digital', 'Apollo Pharmacy', 'Netflix', 'Airtel', 'Zepto', 'Nykaa', 'Croma', 'DMart', 'Cleartrip', 'IRCTC'],
-  uk: ['Tesco', "Sainsbury's", 'Asda', 'Morrisons', 'Waitrose', 'Aldi', 'Lidl', 'Amazon', 'Uber', 'Deliveroo', 'Costa', 'Greggs', 'Pret A Manger', 'Netflix', 'Trainline', 'easyJet', 'British Airways', 'Ryanair', 'Boots', 'TfL', 'Shell', 'BP', 'John Lewis', "Marks & Spencer", 'Primark', 'Just Eat'],
+  uk: ['Tesco', "Sainsbury's", 'Asda', 'Morrisons', 'Waitrose', 'Aldi', 'Lidl', 'Amazon', 'Uber', 'Deliveroo', 'Costa Coffee', 'Greggs', 'Pret A Manger', 'Netflix', 'Trainline', 'easyJet', 'British Airways', 'Ryanair', 'Jet2', 'Virgin Atlantic', 'Premier Inn', 'Boots', 'Superdrug', 'TfL', 'Shell', 'BP', 'John Lewis', "Marks & Spencer", 'Primark', 'Just Eat', 'Co-op Food', 'Iceland', 'Ocado', 'Wetherspoon', 'Argos', 'Currys', 'B&Q', 'Spotify', 'Ticketmaster'],
 };
 const MERCHANT_PAGES_US = [
   'Costco', 'Costco.com', 'Costco gas', "Sam's Club", 'Walmart', 'Walmart.com', 'Target', 'Target.com', 'Amazon', 'Whole Foods Market', "Trader Joe's", 'Kroger', 'Safeway',
