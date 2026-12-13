@@ -99,6 +99,25 @@ describe('UK issuer coverage', () => {
   });
 });
 
+describe('UK loyalty stacking and point values in pence', () => {
+  it('attaches Clubcard, Nectar, Boots and Superdrug schemes to their shops, with the value back', async () => {
+    const m = await import('../src/core/merchants');
+    const l = (n: string) => m.findMerchant(n)?.loyalty;
+    expect(l('tesco')).toMatchObject({ scheme: 'Tesco Clubcard', percent: 1 });
+    expect(l("sainsbury's")).toMatchObject({ scheme: 'Nectar', percent: 0.5 });
+    expect(l('boots')?.percent).toBe(3);
+    expect(l('superdrug')?.percent).toBe(1);
+    expect(l('aldi')).toBeUndefined();
+    expect(m.findMerchant('tesco petrol')?.loyalty).toBeUndefined();
+  });
+
+  it('keeps point values in pence and says where the figure comes from', () => {
+    expect(cat.programs.nectar.bestCents).toBe(0.5);
+    expect(cat.programs.clubcard.cashCents).toBe(1);
+    for (const id of ['clubcard', 'nectar', 'avios-uk', 'virgin'] as const) expect(cat.programs[id].note, id).toBeTruthy();
+  });
+});
+
 describe('UK card details', () => {
   it('carries bonus details that the ranking does not count', () => {
     const gold = cat.libraryCards.find((c) => c.id === 'amex-preferred-gold')!;
@@ -106,6 +125,29 @@ describe('UK card details', () => {
     expect(cat.libraryCards.filter((c) => c.extras?.length).length).toBeGreaterThanOrEqual(15);
     const nectar = cat.libraryCards.find((c) => c.id === 'amex-nectar')!;
     expect(nectar.brands?.sainsburys?.rate).toBe(3);
+  });
+});
+
+describe('UK shops people type short', () => {
+  it('finds Pret, Costa, M&S, Co-op, and Wetherspoons by the name people use', async () => {
+    const m = await import('../src/core/merchants');
+    const cases: [string, string, string][] = [
+      ['pret', 'Pret A Manger', 'dining'], ['costa', 'Costa Coffee', 'dining'], ['m&s', 'Marks & Spencer', 'other'],
+      ['co-op', 'Co-op Food', 'groceries'], ['CO-OP GROUP FOOD 1234', 'Co-op Food', 'groceries'], ['wetherspoons', 'Wetherspoon', 'dining'],
+      ["sainsbury's local", "Sainsbury's", 'groceries'], ['greggs', 'Greggs', 'dining'], ['tfl', 'TfL', 'transit'], ['boots', 'Boots', 'drugstore'],
+    ];
+    for (const [q, name, category] of cases) {
+      const f = m.findMerchant(q);
+      expect(f?.name, q).toBe(name);
+      expect(f?.category, q).toBe(category);
+    }
+    expect(m.findMerchant('co-op bank')?.name).not.toBe('Co-op Food');
+    expect(m.findMerchant('costa del sol hotel')?.name).not.toBe('Costa Coffee');
+  });
+
+  it('warns that councils may not take Amex', async () => {
+    const m = await import('../src/core/merchants');
+    expect(m.findMerchant('council tax')?.note).toMatch(/American Express/);
   });
 });
 

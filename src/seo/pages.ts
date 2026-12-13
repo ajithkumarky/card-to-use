@@ -17,6 +17,7 @@ import { MERCHANTS, type Merchant } from '../core/merchants';
 import { officialSite } from '../core/issuers';
 import { POINT_HELP } from '../ui/format';
 import { REGION, regionKey } from '../core/region';
+import { LOYALTY_SOURCE } from '../core/regions/uk-loyalty';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { SOURCES, issuerPage, offerFor, quarterLabel, quarterOf, type RotatingFeed, type RotatingOffer } from '../core/rotating';
 import { CATEGORY_IDS, type Card, type CategoryId, type Network } from '../core/types';
@@ -483,7 +484,7 @@ function merchantPage(m: Merchant): Page {
       title: `Best credit card for ${esc(m.name)}`,
       kicker: `<p class="kicker">Card issuers count ${esc(m.name)} as <a href="/best/${CATEGORY_SLUGS[m.category]}">${esc(CATEGORY_LABELS[m.category].toLowerCase())}</a>.</p>`,
       tabs: channelTabs(m),
-      note: m.note ? `<p class="callout hide-phone">${esc(m.note)}</p><p class="callout-short">${esc(shortNote(m))}</p>` : '',
+      note: (m.note ? `<p class="callout hide-phone">${esc(m.note)}</p><p class="callout-short">${esc(shortNote(m))}</p>` : '') + (m.loyalty ? `<p class="callout">🛍️ <b>Stack it with ${esc(m.loyalty.scheme)}.</b> ${esc(m.loyalty.earn)} (about ${m.loyalty.percent}% back). Scan it at the till and it adds to what the card earns. ${esc(m.loyalty.note ?? '')} <a href="${LOYALTY_SOURCE}" rel="noopener">Source: Which?</a></p>` : ''),
       all,
       what: m.name,
       refused: m.accepts ? libraryCards.filter((c) => !all.some((p) => p.card.id === c.id)) : [],
