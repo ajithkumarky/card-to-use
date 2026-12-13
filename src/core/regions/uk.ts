@@ -24,6 +24,7 @@ export const UK_RULES: RegionRules = {
   ],
   bankRules: [
     [/fuel|petrol|diesel/, 'gas'],
+    [/transport/, 'transit'],
     [/utilit|bills|telecom|phone|broadband/, 'utilities'],
     [/restaurant|eating|dining|food|bars?\b|pubs?\b/, 'dining'],
     [/grocer|supermarket/, 'groceries'],
@@ -32,6 +33,6 @@ export const UK_RULES: RegionRules = {
     [/entertain|cinema|leisure/, 'entertainment'],
   ],
   labels: { gas: 'Petrol and EV charging', wholesale: 'Cash and carry', utilities: 'Bills and utilities' },
-  paymentPattern: /direct debit|\bdd payment|faster payment|\bbacs\b|bill payment|online payment|payment received|payment - thank/,
-  notPurchasePattern: /non[- ]sterling (transaction )?fee|foreign (usage|transaction) (fee|charge)|cash advance|late (payment )?fee|annual fee|interest (charged|charge)|\bcashback (credit|payment|received)\b|points? redemption/,
+  paymentPattern: /standing order|\bpot_|savings pot|\b(to|from) (savings|pot)\b|direct debit|\bdd payment|faster payment|\bbacs\b|bill payment|online payment|payment received|payment - thank/,
+  notPurchasePattern: /\bsalary\b|\bwages\b|\bbgc\b|non[- ]sterling (transaction )?fee|foreign (usage|transaction) (fee|charge)|cash advance|late (payment )?fee|annual fee|interest (charged|charge)|\bcashback (credit|payment|received)\b|points? redemption/,
 };
