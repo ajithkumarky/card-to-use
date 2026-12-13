@@ -12,37 +12,43 @@
    "id": "hdfc",
    "name": "HDFC Bank Reward Points",
    "bestCents": 0.5,
-   "cashCents": 0.2
+   "cashCents": 0.2,
+   "note": "About ₹0.20 each as a statement credit or voucher (₹0.15 on Regalia Gold); ₹0.50 on SmartBuy flights and hotels with Regalia-tier cards, up to ₹0.35 on other cards. Estimates, not issuer-guaranteed."
   },
   {
    "id": "hdfc-premium",
    "name": "HDFC Infinia / Diners Black Reward Points",
    "bestCents": 1,
-   "cashCents": 0.3
+   "cashCents": 0.3,
+   "note": "₹1 each on HDFC SmartBuy flights and hotels, and on airline transfers (HDFC SmartBuy rules; CardAdvisor valuations, reviewed 2026). Redemption is capped at 70% of a booking."
   },
   {
    "id": "axis-miles",
    "name": "Axis EDGE Miles",
    "bestCents": 1,
-   "cashCents": 0.5
+   "cashCents": 0.5,
+   "note": "About ₹1 each on Horizon and ₹2 on Atlas through airline transfers (CardAdvisor, reviewed 2026); the statement-credit value is lower."
   },
   {
    "id": "axis-rp",
    "name": "Axis EDGE Reward Points",
    "bestCents": 0.2,
-   "cashCents": 0.2
+   "cashCents": 0.2,
+   "note": "About ₹0.20 each as a statement credit; up to ₹0.40 on Magnus and Reserve for travel or vouchers (CardAdvisor, reviewed 2026)."
   },
   {
    "id": "icici",
    "name": "ICICI Bank Reward Points",
    "bestCents": 0.4,
-   "cashCents": 0.25
+   "cashCents": 0.25,
+   "note": "About ₹0.25 each on most cards; ₹0.40 to ₹1 on Times Black and Emeralde Private Metal (CardAdvisor, reviewed 2026). ICICI iShop and Travel vouchers can differ."
   },
   {
    "id": "sbi",
    "name": "SBI Card Reward Points",
    "bestCents": 0.25,
-   "cashCents": 0.25
+   "cashCents": 0.25,
+   "note": "About ₹0.25 each as a statement credit; vouchers can be worth more but SBI has no good transfer partner (CardAdvisor, reviewed 2026)."
   },
   {
    "id": "rbl",
@@ -60,7 +66,8 @@
    "id": "amexin",
    "name": "Amex Membership Rewards (India)",
    "bestCents": 0.5,
-   "cashCents": 0.25
+   "cashCents": 0.25,
+   "note": "About ₹0.25 each with Pay with Points; up to ₹0.50 on Taj vouchers and ₹0.80 on airline transfers (CardAdvisor, reviewed 2026)."
   },
   {
    "id": "idfc",

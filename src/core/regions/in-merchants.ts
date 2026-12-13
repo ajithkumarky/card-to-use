@@ -71,6 +71,11 @@ export const IN_MERCHANTS: Merchant[] = [
   // Hotels
   ...simple('hotels', ['Taj Hotels', 'Oberoi', 'ITC Hotels', 'Lemon Tree', 'Treebo', 'FabHotels', 'OYO', 'Radisson', 'Marriott', 'Hyatt', 'Hilton', 'Ginger Hotels', 'The Leela', 'Club Mahindra', 'Sterling Holidays', 'Zostel', 'Vivanta', 'Novotel', 'Ibis', 'Holiday Inn', 'Courtyard', 'Westin', 'Sheraton', 'Four Points']),
 
+  // Bank booking portals
+  { name: 'HDFC SmartBuy', pattern: /smart\s*buy|payzapp\s*shop/, category: 'travel', note: 'HDFC’s booking portal pays accelerated reward points on flights, hotels and vouchers, up to a monthly cap. The spend shows up under the merchant (airline, hotel or Zaggle voucher), not as SmartBuy.' },
+  { name: 'Axis Travel EDGE', pattern: /travel\s*edge|edge\s*rewards\s*portal|axis\s*bank\s*edge/, category: 'travel', note: 'Axis’s booking portal pays extra EDGE points or miles on flights and hotels, with a card-specific multiplier and cap.' },
+  { name: 'ICICI iShop', pattern: /i[\s-]*shop|icici\s*(travel|bank\s*offers)/, category: 'online', note: 'ICICI’s shopping and travel portal pays extra reward points at partner brands, with a card-specific cap.' },
+
   // Travel agencies and trains
   { name: 'IRCTC', pattern: /irctc|indian railways?\b|\bcris\b/, category: 'travel', note: 'Train tickets code as travel. Many cards add a payment-gateway fee on IRCTC.' },
   ...simple('travel', ['MakeMyTrip', 'Goibibo', 'Cleartrip', 'EaseMyTrip', 'Yatra', 'ixigo', 'RedBus', 'AbhiBus', 'Agoda', 'Booking.com', 'Expedia', 'Thomas Cook', 'SOTC', 'Cox & Kings', 'Club Mahindra Holidays', 'Zoomcar', 'Revv', 'Savaari', 'Airbnb']),
