@@ -92,7 +92,11 @@
     "barclays cashback"
    ],
    "notes": "0.25% cashback on purchases, paid once a year. No fee for spending or withdrawing cash abroad.",
-   "ftf": 0
+   "ftf": 0,
+   "extras": [
+    "No charges for spending or cash withdrawals abroad.",
+    "Cashback is paid once a year."
+   ]
   },
   {
    "id": "tesco-clubcard",
@@ -118,7 +122,11 @@
     "tesco all round",
     "tesco all round credit card"
    ],
-   "notes": "5 Clubcard points per £4 at Tesco (1.25 a £1) and 1 point per £8 anywhere else. At Tesco fuel it is 1 point per £4 plus 1 per litre, which is not counted. A point is 1p in Tesco vouchers (up to 3p with Reward Partners): counted at 2p best, 1p as plain vouchers. Overseas fee not checked."
+   "notes": "5 Clubcard points per £4 at Tesco (1.25 a £1) and 1 point per £8 anywhere else. At Tesco fuel it is 1 point per £4 plus 1 per litre, which is not counted. A point is 1p in Tesco vouchers (up to 3p with Reward Partners): counted at 2p best, 1p as plain vouchers. Overseas fee not checked.",
+   "extras": [
+    "At Tesco fuel stations: 1 point per £4 plus 1 point per litre.",
+    "Clubcard points can be worth up to 3p with Reward Partners; counted at 2p best and 1p as plain vouchers."
+   ]
   },
   {
    "id": "virgin-reward-plus",
@@ -142,7 +150,11 @@
     "virgin atlantic reward+",
     "virgin reward+"
    ],
-   "notes": "1.5 Virgin Points per £1, and 3 per £1 booked direct with Virgin Atlantic or Virgin Holidays. A flight upgrade or companion ticket comes with £10,000 of spending a year (not counted). Monthly points are capped by credit limit. No fee on euro spending in the EEA; other overseas fees not checked."
+   "notes": "1.5 Virgin Points per £1, and 3 per £1 booked direct with Virgin Atlantic or Virgin Holidays. A flight upgrade or companion ticket comes with £10,000 of spending a year (not counted). Monthly points are capped by credit limit. No fee on euro spending in the EEA; other overseas fees not checked.",
+   "extras": [
+    "A flight upgrade or companion ticket comes with £10,000 of spending a year.",
+    "No fee on euro spending in the EEA."
+   ]
   },
   {
    "id": "virgin-reward",
@@ -182,14 +194,21 @@
    },
    "network": "amex",
    "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/gold-credit-card/",
-   "source": "finder.com/uk (updated 18 Nov 2026) and Which? (fee), 11 Dec 2026",
+   "source": "finder.com/uk (updated 18 Nov 2026) and Which? (fee), 11 Dec 2026; moneytothemasses.com, 2 Dec 2026",
    "color": "#b08d57",
    "aliases": [
     "amex gold",
     "preferred rewards gold"
    ],
    "notes": "1 Membership Rewards point per £1, and 2 per £1 on spending in a foreign currency and direct with airlines. 3 per £1 through Amex Travel is not counted. First year free, then £195. Welcome points, the Deliveroo credit and Avios transfer bonuses are not counted. Fewer UK shops take Amex.",
-   "ftf": 2.99
+   "ftf": 2.99,
+   "extras": [
+    "2 points per £1 on spending in a foreign currency and directly with airlines (airlines are counted above).",
+    "3 points per £1 on American Express Travel bookings.",
+    "5,000 bonus points at £10,000 spend, up to 10,000 a year.",
+    "Welcome: 30,000 points plus a £100 Selfridges eGift Card for £3,000 spend in 3 months (offer ends 12 Jan 2027).",
+    "Four Priority Pass lounge visits a year and up to £120 a year in Deliveroo cashback."
+   ]
   },
   {
    "id": "amex-platinum-uk",
@@ -209,7 +228,11 @@
     "platinum card uk"
    ],
    "notes": "1 Membership Rewards point per £1; 2 per £1 through Amex Travel is not counted. Lounge access, credits and welcome points are not counted. Fewer UK shops take Amex.",
-   "ftf": 2.99
+   "ftf": 2.99,
+   "extras": [
+    "1 point per £1 on everything. 2 per £1 on Amex Travel bookings is from an older page and not confirmed.",
+    "Lounge access, travel and entertainment credits and welcome points come with the £650 fee; they are not counted."
+   ]
   },
   {
    "id": "amex-rewards-uk",
@@ -222,12 +245,16 @@
    "rates": {},
    "network": "amex",
    "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/",
-   "source": "Which? comparison table, 2 Dec 2026",
+   "source": "Which? comparison table, 2 Dec 2026; moneytothemasses.com, 2 Dec 2026",
    "color": "#2e77bc",
    "aliases": [
     "amex rewards credit card"
    ],
-   "notes": "1 Membership Rewards point per £1, no annual fee. Points convert to Avios 1:1. Fewer UK shops take Amex."
+   "notes": "1 Membership Rewards point per £1, no annual fee. Points convert to Avios 1:1. Fewer UK shops take Amex.",
+   "extras": [
+    "Welcome: 10,000 points for £2,000 spend in 3 months.",
+    "Points can be moved to Avios 1:1 (from an older page; not rechecked)."
+   ]
   },
   {
    "id": "amex-cashback-everyday",
@@ -240,13 +267,17 @@
    "rates": {},
    "network": "amex",
    "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/cashback-everyday-credit-card/",
-   "source": "Which? comparison table, 2 Dec 2026",
+   "source": "Which? comparison table, 2 Dec 2026; moneytothemasses.com, 2 Dec 2026",
    "color": "#2e77bc",
    "aliases": [
     "amex cashback everyday",
     "cashback everyday"
    ],
-   "notes": "0.5% cashback. The first 12 months pay 2% (up to £200), which is not counted. Fewer UK shops take Amex."
+   "notes": "0.5% cashback. The first 12 months pay 2% (up to £200), which is not counted. Fewer UK shops take Amex.",
+   "extras": [
+    "First 12 months: 2% cashback up to £200 (needs £3,000 spend in the year; offer ends 12 Jan 2027).",
+    "After that 0.5%, rising to 1% once spending passes £10,000 in a membership year."
+   ]
   },
   {
    "id": "amex-cashback-uk",
@@ -259,14 +290,18 @@
    "rates": {},
    "network": "amex",
    "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/",
-   "source": "Which? comparison table, 2 Dec 2026",
+   "source": "Which? comparison table, 2 Dec 2026; moneytothemasses.com, 2 Dec 2026",
    "color": "#1f5aa6",
    "aliases": [
     "amex cashback credit card",
     "platinum cashback",
     "amex platinum cashback"
    ],
-   "notes": "0.75% cashback up to £10,000 of spending a year and 1.25% above it (counted at 0.75%). The first three months pay 5% (up to £125), which is not counted. Fewer UK shops take Amex."
+   "notes": "0.75% cashback up to £10,000 of spending a year and 1.25% above it (counted at 0.75%). The first three months pay 5% (up to £125), which is not counted. Fewer UK shops take Amex.",
+   "extras": [
+    "First 3 months: 5% cashback up to £125 for new personal Amex cardmembers.",
+    "After that 0.75% up to £10,000 a year and 1.25% above it."
+   ]
   },
   {
    "id": "amex-nectar",
@@ -279,13 +314,23 @@
    "rates": {},
    "network": "amex",
    "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/",
-   "source": "Which? comparison table, 2 Dec 2026",
+   "source": "moneytothemasses.com, 2 Dec 2026 and which.co.uk, 2 Dec 2026",
    "color": "#6b2f8f",
    "aliases": [
     "amex nectar",
     "nectar credit card"
    ],
-   "notes": "2 Nectar points per £1, and 3 per £1 at Nectar partners when you scan your card. A Nectar point is worth 0.5p. Fee is free in year one. Fewer UK shops take Amex."
+   "notes": "Nectar points are worth 0.5p each. Fewer UK shops take Amex.",
+   "brands": {
+    "sainsburys": {
+     "rate": 3
+    }
+   },
+   "extras": [
+    "3 Nectar points per £1 at Nectar partners when you scan your Nectar card (Sainsbury’s is counted above; other partners such as Argos and eBay are not).",
+    "2 Nectar points per £1 elsewhere is the rate counted as the base.",
+    "Welcome: 20,000 Nectar points for £2,000 spend in 3 months. £0 in year one, then £30."
+   ]
   },
   {
    "id": "ba-amex",
@@ -329,7 +374,11 @@
     "ba amex premium plus",
     "british airways premium plus"
    ],
-   "notes": "1.5 Avios per £1, and 3 per £1 on British Airways and BA Holidays. Companion voucher and the Executive Club perks are not counted. Fewer UK shops take Amex."
+   "notes": "1.5 Avios per £1, and 3 per £1 on British Airways and BA Holidays. Companion voucher and the Executive Club perks are not counted. Fewer UK shops take Amex.",
+   "extras": [
+    "A companion voucher comes with the card.",
+    "Executive Club perks come with the £300 fee."
+   ]
   },
   {
    "id": "barclaycard-avios",
@@ -378,13 +427,17 @@
    "base": 0.25,
    "rates": {},
    "issuerUrl": "https://www.lloydsbank.com/credit-cards/ultra",
-   "source": "Which? comparison table, 2 Dec 2026 and lloydsbank.com search result",
+   "source": "Which? comparison table, 2 Dec 2026 and lloydsbank.com search result; moneytothemasses.com, 2 Dec 2026 and which.co.uk, 2 Dec 2026",
    "color": "#006a4d",
    "aliases": [
     "lloyds ultra"
    ],
    "notes": "0.25% cashback after the first 12 months (1% in the first 12, which is not counted). No fee for spending abroad; cashback is earned abroad too.",
-   "ftf": 0
+   "ftf": 0,
+   "extras": [
+    "1% cashback for the first 12 months from opening, then 0.25% with no cap.",
+    "No fee for spending abroad, and cashback is earned on it too."
+   ]
   },
   {
    "id": "santander-all-in-one",
@@ -396,12 +449,16 @@
    "base": 0.5,
    "rates": {},
    "issuerUrl": "https://www.santander.co.uk/personal/credit-cards",
-   "source": "Which? comparison table, 2 Dec 2026",
+   "source": "Which? comparison table, 2 Dec 2026; which.co.uk, 2 Dec 2026 and finder.com/uk, 1 Dec 2026",
    "color": "#ec0000",
    "aliases": [
     "santander all in one"
    ],
-   "notes": "0.5% cashback, capped at £10 of cashback a month (about £2,000 of spending a month: not modelled, so heavy spenders earn less than shown). Overseas fee not checked."
+   "notes": "0.5% cashback, capped at £10 of cashback a month (about £2,000 of spending a month: not modelled, so heavy spenders earn less than shown). Overseas fee not checked.",
+   "extras": [
+    "Cashback is capped at £10 a month. The £3 a month fee (£36 a year) is included above.",
+    "No fee for spending abroad."
+   ]
   },
   {
    "id": "asda-money",
@@ -418,14 +475,17 @@
     }
    },
    "issuerUrl": "https://www.asdamoney.com/credit-cards/",
-   "source": "Which? comparison table, 2 Dec 2026",
+   "source": "Which? comparison table, 2 Dec 2026; which.co.uk, 2 Dec 2026",
    "color": "#78be20",
    "aliases": [
     "asda money",
     "asda money select",
     "asda select"
    ],
-   "notes": "0.75% cashback at Asda and 0.2% elsewhere. Overseas fee not checked."
+   "notes": "0.75% cashback at Asda and 0.2% elsewhere. Overseas fee not checked.",
+   "extras": [
+    "Welcome: £30 Asda Pounds for £200 spent at Asda within 90 days (new customers)."
+   ]
   },
   {
    "id": "jlp-card",
@@ -443,7 +503,7 @@
    },
    "network": "mastercard",
    "issuerUrl": "https://www.johnlewisfinance.com/credit-cards.html",
-   "source": "moneytothemasses.com, 2 Dec 2026",
+   "source": "moneytothemasses.com, 2 Dec 2026; moneytothemasses.com, 2 Dec 2026 and which.co.uk, 2 Dec 2026",
    "color": "#1a1a1a",
    "aliases": [
     "john lewis credit card",
@@ -451,7 +511,11 @@
     "john lewis partnership",
     "john lewis partnership credit card"
    ],
-   "notes": "5 points per £4 at John Lewis and Waitrose (1.25 a £1) and 1 point per £10 elsewhere. 500 points is a £5 voucher, so a point is 1p. Double points for the first 60 days is not counted. Overseas fee not checked."
+   "notes": "5 points per £4 at John Lewis and Waitrose (1.25 a £1) and 1 point per £10 elsewhere. 500 points is a £5 voucher, so a point is 1p. Double points for the first 60 days is not counted. Overseas fee not checked.",
+   "extras": [
+    "Double points (10 per £4) at John Lewis and Waitrose for the first 60 days.",
+    "Welcome: £50 vouchers for My John Lewis or My Waitrose members who spend £250 within 45 days (offer ends 4 Jan 2027)."
+   ]
   },
   {
    "id": "hsbc-rewards",
@@ -472,7 +536,11 @@
     "hsbc credit card",
     "hsbc cashback"
    ],
-   "notes": "1 point per £5 (0.2 a £1), a point is 1p. 10 points per £1 at selected retailers is not counted because the list changes. Welcome and anniversary points are not counted. Overseas fee not checked."
+   "notes": "1 point per £5 (0.2 a £1), a point is 1p. 10 points per £1 at selected retailers is not counted because the list changes. Welcome and anniversary points are not counted. Overseas fee not checked.",
+   "extras": [
+    "10 points per £1 at selected retailers (the list changes, so it is not counted); 1 point per £5 everywhere else.",
+    "Welcome: 2,500 points (£25) after the first transaction. 2,500 anniversary points for £10,000 spend in a year, for the first five years."
+   ]
   },
   {
    "id": "amazon-barclaycard",
@@ -495,7 +563,12 @@
     "amazon barclaycard",
     "amazon credit card uk"
    ],
-   "notes": "1% back as Amazon rewards on Amazon, Audible, Kindle and Prime Video, and 0.25% elsewhere (0.5% in year one, not counted). Rewards can only be spent at Amazon. 2% for Prime members during events like Prime Day is not counted."
+   "notes": "1% back as Amazon rewards on Amazon, Audible, Kindle and Prime Video, and 0.25% elsewhere (0.5% in year one, not counted). Rewards can only be spent at Amazon. 2% for Prime members during events like Prime Day is not counted.",
+   "extras": [
+    "Year one: 0.5% on non-Amazon spend, then 0.25%.",
+    "2% for Prime members during events such as Prime Day.",
+    "£5 in Amazon rewards buys a £5 gift card."
+   ]
   },
   {
    "id": "santander-rewards",
@@ -515,7 +588,11 @@
     "santander cashback",
     "santander cashback credit card"
    ],
-   "notes": "0.25% cashback. In year one 3% on fuel, EV charging, everyday travel and eating out is paid, which is not counted here. Overseas fee not checked."
+   "notes": "0.25% cashback. In year one 3% on fuel, EV charging, everyday travel and eating out is paid, which is not counted here. Overseas fee not checked.",
+   "extras": [
+    "Year one: 3% on fuel, EV charging, everyday travel, eating out and takeaways, then 0.25%.",
+    "Welcome: £60 off an Airbnb booking of £300 or more for new Santander customers."
+   ]
   },
   {
    "id": "halifax-clarity",
@@ -548,7 +625,7 @@
    "rates": {},
    "network": "mastercard",
    "issuerUrl": "https://www.nationwide.co.uk/products/credit-cards/",
-   "source": "general knowledge, not checked against nationwide.co.uk",
+   "source": "quidradar.co.uk, 30 Oct 2026 (Nationwide cards listed, 0% overseas fee; no earn rate)",
    "unverified": true,
    "color": "#e30613",
    "aliases": [
@@ -581,7 +658,11 @@
     "rbs reward",
     "natwest reward credit card"
    ],
-   "notes": "1% back in Rewards on supermarket spending and 0.25% on everything else, including supermarket petrol, plus 1% to 15% at chosen MyRewards retailers (not counted). The £24 fee is refunded if you hold a Reward current account. Rewards are paid as £ you can bank or spend as vouchers. Rewards are earned abroad too; the overseas fee is not stated."
+   "notes": "1% back in Rewards on supermarket spending and 0.25% on everything else, including supermarket petrol, plus 1% to 15% at chosen MyRewards retailers (not counted). The £24 fee is refunded if you hold a Reward current account. Rewards are paid as £ you can bank or spend as vouchers. Rewards are earned abroad too; the overseas fee is not stated.",
+   "extras": [
+    "1% to 15% at chosen MyRewards retailers.",
+    "Rewards can be banked, exchanged for a voucher or donated, from £5."
+   ]
   },
   {
    "id": "ms-rewards",
@@ -612,7 +693,12 @@
     "marks & spencer credit card"
    ],
    "notes": "1 point per £1 at M&S and 1 point per £5 elsewhere; 5 points per £1 at M&S for the first six months is not counted. Issued by HSBC. The point value is not published; 1p a point (paid as M&S vouchers) is assumed, so the card stays unchecked. Foreign usage fee 2.99%. Points are not earned on cash, balance transfers, travel money or foreign currency.",
-   "ftf": 2.99
+   "ftf": 2.99,
+   "extras": [
+    "Welcome: 5 points per £1 at M&S for the first 6 months.",
+    "Welcome: £40 M&S vouchers for £150 across two or more purchases in the first 3 months.",
+    "Vouchers are issued four times a year, 200 points minimum."
+   ]
   },
   {
    "id": "ms-purchase-plus",
@@ -691,7 +777,7 @@
    "rates": {},
    "network": "visa",
    "issuerUrl": "https://www.barclaycard.co.uk/personal/credit-cards",
-   "source": "none (general knowledge)",
+   "source": "quidradar.co.uk, 30 Oct 2026 (five Barclaycard Platinum variants listed; no earn rate)",
    "unverified": true,
    "color": "#00aeef",
    "aliases": [
@@ -701,7 +787,11 @@
     "barclaycard 22 month",
     "barclaycard 35 month"
    ],
-   "notes": "Placeholder so the card can be picked: it is mainly a 0% or low-rate card, and any rewards, fees and rates are not checked, so spending earns nothing in the model. Add it as a custom card with your own terms if they differ."
+   "notes": "A 0% purchase and balance transfer card with no rewards advertised, so spending earns nothing here. Fees and rates are unchecked.",
+   "extras": [
+    "Introductory 0% offers on purchases and balance transfers for set periods: Barclaycard sells 19 to 35 month variants.",
+    "No rewards are advertised on any variant."
+   ]
   },
   {
    "id": "lloyds-platinum",
@@ -714,7 +804,7 @@
    "rates": {},
    "network": "mastercard",
    "issuerUrl": "https://www.lloydsbank.com/credit-cards.html",
-   "source": "none (general knowledge)",
+   "source": "not found on quidradar.co.uk, 30 Oct 2026 (it lists Lloyds Balance Transfer, Credit Builder and Large Purchase cards)",
    "unverified": true,
    "color": "#006a4d",
    "aliases": [
@@ -735,7 +825,7 @@
    "rates": {},
    "network": "mastercard",
    "issuerUrl": "https://www.natwest.com/credit-cards/",
-   "source": "none (general knowledge)",
+   "source": "not found on quidradar.co.uk, 30 Oct 2026 (it lists The NatWest Credit Card and balance transfer cards)",
    "unverified": true,
    "color": "#42145f",
    "aliases": [
@@ -758,7 +848,7 @@
    "rates": {},
    "network": "mastercard",
    "issuerUrl": "https://www.capitalone.co.uk/credit-cards/",
-   "source": "none (general knowledge)",
+   "source": "quidradar.co.uk, 30 Oct 2026 (Classic listed; no earn rate)",
    "unverified": true,
    "color": "#d03027",
    "aliases": [
@@ -779,7 +869,7 @@
    "rates": {},
    "network": "mastercard",
    "issuerUrl": "https://www.aquacard.co.uk/",
-   "source": "none (general knowledge)",
+   "source": "quidradar.co.uk, 30 Oct 2026 (Aqua Classic listed; no earn rate)",
    "unverified": true,
    "color": "#0d9488",
    "aliases": [
@@ -800,7 +890,7 @@
    "rates": {},
    "network": "mastercard",
    "issuerUrl": "https://www.vanquis.co.uk/credit-cards",
-   "source": "none (general knowledge)",
+   "source": "quidradar.co.uk, 30 Oct 2026 (Vanquis cards listed; no earn rate)",
    "unverified": true,
    "color": "#6d28d9",
    "aliases": [
@@ -830,7 +920,12 @@
     "halifax"
    ],
    "notes": "0.25% cashback, rising to 1% on spending over £15,000 a year (not counted), with higher cashback at selected retailers (not counted). QuidRadar lists a 0% overseas fee. Rates come from one review site; the Halifax page could not be read.",
-   "ftf": 0
+   "ftf": 0,
+   "extras": [
+    "1% cashback on spending over £15,000 a year.",
+    "Higher cashback at selected retailers; they are not named on the page read.",
+    "QuidRadar lists a 0% overseas fee."
+   ]
   },
   {
    "id": "mbna-cashback",

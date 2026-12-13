@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { programs } from '../core/catalog';
-import { REGION } from '../core/region';
 import type { Card } from '../core/types';
 import { baseCents, valueHint } from './valueOverrides';
+import { REGION } from '../core/region';
+import { pointValue } from './format';
 
 /** My cards, collapsed by default: cents per point for each points currency you hold, for Points mode. */
 export function ValuesDrawer({ held, values, onChange }: { held: Card[]; values: Record<string, number>; onChange: (id: string, cents: number | null) => void }) {
@@ -48,11 +49,11 @@ export function ValuesDrawer({ held, values, onChange }: { held: Card[]; values:
                   }}
                   onBlur={() => setDraft((d) => { const { [id]: _drop, ...rest } = d; return rest; })}
                 />
-                <span>{REGION.valueSymbol}</span>
+                <span>{REGION.id === 'in' ? '₹' : REGION.valueSymbol}</span>
               </span>
               {p.note && <small className="cpp-hint">{p.note}</small>}
               {!overridden && valueHint(id, heldIds, nameOf) && <small className="cpp-hint">{valueHint(id, heldIds, nameOf)}</small>}
-              <small>{overridden ? `Default ${baseCents(id, heldIds)}${REGION.valueSymbol}` : 'Default'}</small>
+              <small>{overridden ? `Default ${pointValue(baseCents(id, heldIds))}` : 'Default'}</small>
               {overridden && (
                 <button type="button" className="linkish" onClick={() => { setDraft((d) => { const { [id]: _drop, ...rest } = d; return rest; }); onChange(id, null); }}>
                   Reset
