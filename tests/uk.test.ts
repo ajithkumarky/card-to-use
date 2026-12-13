@@ -108,3 +108,26 @@ describe('UK card details', () => {
     expect(nectar.brands?.sainsburys?.rate).toBe(3);
   });
 });
+
+describe('UK shops people type short', () => {
+  it('finds Pret, Costa, M&S, Co-op, and Wetherspoons by the name people use', async () => {
+    const m = await import('../src/core/merchants');
+    const cases: [string, string, string][] = [
+      ['pret', 'Pret A Manger', 'dining'], ['costa', 'Costa Coffee', 'dining'], ['m&s', 'Marks & Spencer', 'other'],
+      ['co-op', 'Co-op Food', 'groceries'], ['CO-OP GROUP FOOD 1234', 'Co-op Food', 'groceries'], ['wetherspoons', 'Wetherspoon', 'dining'],
+      ["sainsbury's local", "Sainsbury's", 'groceries'], ['greggs', 'Greggs', 'dining'], ['tfl', 'TfL', 'transit'], ['boots', 'Boots', 'drugstore'],
+    ];
+    for (const [q, name, category] of cases) {
+      const f = m.findMerchant(q);
+      expect(f?.name, q).toBe(name);
+      expect(f?.category, q).toBe(category);
+    }
+    expect(m.findMerchant('co-op bank')?.name).not.toBe('Co-op Food');
+    expect(m.findMerchant('costa del sol hotel')?.name).not.toBe('Costa Coffee');
+  });
+
+  it('warns that councils may not take Amex', async () => {
+    const m = await import('../src/core/merchants');
+    expect(m.findMerchant('council tax')?.note).toMatch(/American Express/);
+  });
+});
