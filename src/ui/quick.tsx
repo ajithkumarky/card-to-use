@@ -13,6 +13,7 @@ import { track } from './usage';
 import { NearbyStores } from './nearby';
 import { CATEGORY_SLUGS } from '../seo/pages';
 import { GUIDE_BASE, REGION } from '../core/region';
+import { ukTips } from '../core/regions/uk-tips';
 
 /** Places to pay, offered as suggestions: the merchant directory plus the brands whose cards pay a bonus. */
 const SUGGESTIONS = [...new Set([...MERCHANTS.map((m) => m.name), ...Object.values(BRANDS).map((b) => b.name.split(',')[0])])].sort((a, b) =>
@@ -311,6 +312,9 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
                   Counts this quarter’s rotating bonus. Without it, the best everyday card here is <b>{everyday.card.name}</b> at {rateText(everyday.card, everyday.rate, programs, mode)}.
                 </p>
               )}
+              {REGION.id === 'uk' && cat && !unsure && ukTips({ category: cat, network: best.card.network, abroad }).map((t) => (
+                <p className="note uk-tip" key={t.id}>💷 {t.text} <a href={t.source} target="_blank" rel="noopener noreferrer">Source</a></p>
+              ))}
               {onlineOnly(best) && <p className="note">This rate applies to online orders only. In a store it earns the everyday rate.</p>}
               {rest[0] && rest[0].cents === best.cents && rest[0].accepted !== false && <p className="note">{rest[0].card.name} earns the same here.</p>}
             </div>

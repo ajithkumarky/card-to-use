@@ -17,6 +17,7 @@ import { MERCHANTS, type Merchant } from '../core/merchants';
 import { officialSite } from '../core/issuers';
 import { POINT_HELP } from '../ui/format';
 import { REGION, regionKey } from '../core/region';
+import { ukTips } from '../core/regions/uk-tips';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { SOURCES, issuerPage, offerFor, quarterLabel, quarterOf, type RotatingFeed, type RotatingOffer } from '../core/rotating';
 import { CATEGORY_IDS, type Card, type CategoryId, type Network } from '../core/types';
@@ -488,7 +489,7 @@ function merchantPage(m: Merchant): Page {
       what: m.name,
       refused: m.accepts ? libraryCards.filter((c) => !all.some((p) => p.card.id === c.id)) : [],
       bizDefault: true,
-      tail: `${m.name === 'Costco' ? ROTATING_NOTE_COSTCO : ROTATING_NOTE}
+      tail: `${REGION.id === 'uk' ? ukTips({ category: m.category }).map((t) => `<p class="note">💷 ${esc(t.text)} <a href="${t.source}" rel="noopener">Source</a></p>`).join('') : ''}${m.name === 'Costco' ? ROTATING_NOTE_COSTCO : ROTATING_NOTE}
 ${cta(`Check your cards for ${m.name}`, m.name)}`,
     }),
   };
