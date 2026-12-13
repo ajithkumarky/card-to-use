@@ -149,7 +149,7 @@ const BASE_NOT_PURCHASE =
 export const NOT_PURCHASE_PATTERN = ACTIVE.notPurchasePattern ? new RegExp(`${BASE_NOT_PURCHASE.source}|${ACTIVE.notPurchasePattern.source}`, 'i') : BASE_NOT_PURCHASE;
 
 /** Bank or budgeting-app categories that aren't card purchases. */
-export const NOT_PURCHASE_CATEGORY = /^(payments?|transfers?|credit card payment|income|paycheck|salary|investments?|interest|fees?\b|fees & adjustments|loan)/i;
+export const NOT_PURCHASE_CATEGORY = /^(payments?|transfers?|credit card payment|income|paycheck|salary|investments?|interest|savings?\b|fees?\b|fees & adjustments|loan)/i;
 
 /** A short, stable key that groups a merchant's transactions ("STARBUCKS STORE 08812" -> "starbucks store"). */
 export function merchantKey(description: string): string {
