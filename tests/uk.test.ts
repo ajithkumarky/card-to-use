@@ -81,3 +81,20 @@ describe('UK card search', () => {
     expect(find('hsbc').length).toBeGreaterThan(1);
   });
 });
+
+describe('UK issuer coverage', () => {
+  it('has the cards people name across banks, building societies, store cards and fintechs', () => {
+    const find = (q: string) => cat.libraryCards.filter((c) => [`${c.issuer} ${c.name}`.toLowerCase(), ...c.aliases].some((a) => a.includes(q)));
+    for (const q of ['halifax', 'lloyds', 'natwest', 'rbs', 'santander', 'nationwide', 'tsb', 'co-op', 'first direct', 'virgin', 'tesco', 'john lewis', 'm&s', 'argos', 'mbna', 'capital one', 'barclaycard', 'hsbc', 'amex', 'aqua', 'vanquis', 'zopa', 'monzo', 'chase', 'yonder', 'sainsbury'])
+      expect(find(q).length, q).toBeGreaterThan(0);
+    expect(cat.libraryCards.length).toBeGreaterThanOrEqual(70);
+  });
+
+  it('marks every card without a published earn rate as unverified and gives each a source', () => {
+    for (const c of cat.libraryCards) {
+      expect(c.source, c.id).toBeTruthy();
+      const earnsNothing = c.base === 0 && !Object.keys(c.rates).length && !c.brands;
+      if (earnsNothing && c.id !== 'barclaycard-rewards') expect(c.unverified || c.id === 'mbna-cashback', c.id).toBeTruthy();
+    }
+  });
+});

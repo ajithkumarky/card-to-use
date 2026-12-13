@@ -55,6 +55,18 @@
    "name": "M&S Bank points",
    "bestCents": 1,
    "cashCents": 1
+  },
+  {
+   "id": "yonder",
+   "name": "Yonder points",
+   "bestCents": 0.5,
+   "cashCents": 0.5
+  },
+  {
+   "id": "bonvoy-uk",
+   "name": "Marriott Bonvoy points",
+   "bestCents": 0.6,
+   "cashCents": 0.3
   }
  ],
  "cards": [
@@ -69,7 +81,7 @@
    "rates": {},
    "network": "visa",
    "issuerUrl": "https://www.barclaycard.co.uk/personal/barclaycard-rewards",
-   "source": "barclaycard.co.uk, 11 Dec 2026",
+   "source": "barclaycard.co.uk, 11 Dec 2026 and moneytothemasses.com, 2 Dec 2026",
    "color": "#00aeef",
    "aliases": [
     "barclaycard rewards",
@@ -102,7 +114,9 @@
    "color": "#00539f",
    "aliases": [
     "tesco clubcard",
-    "tesco bank clubcard"
+    "tesco bank clubcard",
+    "tesco all round",
+    "tesco all round credit card"
    ],
    "notes": "5 Clubcard points per £4 at Tesco (1.25 a £1) and 1 point per £8 anywhere else. At Tesco fuel it is 1 point per £4 plus 1 per litre, which is not counted. A point is 1p in Tesco vouchers (up to 3p with Reward Partners): counted at 2p best, 1p as plain vouchers. Overseas fee not checked."
   },
@@ -248,7 +262,9 @@
    "source": "Which? comparison table, 2 Dec 2026",
    "color": "#1f5aa6",
    "aliases": [
-    "amex cashback credit card"
+    "amex cashback credit card",
+    "platinum cashback",
+    "amex platinum cashback"
    ],
    "notes": "0.75% cashback up to £10,000 of spending a year and 1.25% above it (counted at 0.75%). The first three months pay 5% (up to £125), which is not counted. Fewer UK shops take Amex."
   },
@@ -405,7 +421,9 @@
    "source": "Which? comparison table, 2 Dec 2026",
    "color": "#78be20",
    "aliases": [
-    "asda money"
+    "asda money",
+    "asda money select",
+    "asda select"
    ],
    "notes": "0.75% cashback at Asda and 0.2% elsewhere. Overseas fee not checked."
   },
@@ -429,7 +447,9 @@
    "color": "#1a1a1a",
    "aliases": [
     "john lewis credit card",
-    "waitrose credit card"
+    "waitrose credit card",
+    "john lewis partnership",
+    "john lewis partnership credit card"
    ],
    "notes": "5 points per £4 at John Lewis and Waitrose (1.25 a £1) and 1 point per £10 elsewhere. 500 points is a £5 voucher, so a point is 1p. Double points for the first 60 days is not counted. Overseas fee not checked."
   },
@@ -491,7 +511,9 @@
    "source": "moneytothemasses.com, 2 Dec 2026",
    "color": "#ec0000",
    "aliases": [
-    "santander rewards"
+    "santander rewards",
+    "santander cashback",
+    "santander cashback credit card"
    ],
    "notes": "0.25% cashback. In year one 3% on fuel, EV charging, everyday travel and eating out is paid, which is not counted here. Overseas fee not checked."
   },
@@ -512,7 +534,7 @@
    "aliases": [
     "halifax clarity"
    ],
-   "notes": "No rewards, but no fee for spending abroad, so it is a good card for holidays. Rates and fees come from memory and are not checked.",
+   "notes": "No rewards, and no fee for spending abroad is from memory. Halifax’s list of cards in Oct 2026 shows Cashback and World Elite but not Clarity, so this card may be closed to new customers. Not checked.",
    "ftf": 0
   },
   {
@@ -530,7 +552,9 @@
    "unverified": true,
    "color": "#e30613",
    "aliases": [
-    "nationwide credit card"
+    "nationwide credit card",
+    "nationwide balance transfer",
+    "nationwide purchase and balance transfer"
    ],
    "notes": "No rewards. Nationwide has said it charges no fee for card spending abroad, which is not checked here.",
    "ftf": 0
@@ -540,27 +564,31 @@
    "name": "Reward Credit Card",
    "issuer": "NatWest",
    "annualFee": 24,
-   "apr": "not checked",
+   "apr": "31.0% representative (variable)",
    "program": "cash",
-   "base": 0,
-   "rates": {},
+   "base": 0.25,
+   "rates": {
+    "groceries": {
+     "rate": 1
+    }
+   },
    "network": "mastercard",
    "issuerUrl": "https://www.natwest.com/credit-cards/",
-   "source": "general knowledge, not checked against natwest.com",
-   "unverified": true,
+   "source": "natwest.com/credit-cards/reward-credit-card, 30 Nov 2026",
    "color": "#42145f",
    "aliases": [
     "natwest reward",
-    "rbs reward"
+    "rbs reward",
+    "natwest reward credit card"
    ],
-   "notes": "The Reward card pays cash for spending at partner retailers and has a fee. The rate was not found, so only the fee is listed and spending earns nothing in the model."
+   "notes": "1% back in Rewards on supermarket spending and 0.25% on everything else, including supermarket petrol, plus 1% to 15% at chosen MyRewards retailers (not counted). The £24 fee is refunded if you hold a Reward current account. Rewards are paid as £ you can bank or spend as vouchers. Rewards are earned abroad too; the overseas fee is not stated."
   },
   {
    "id": "ms-rewards",
    "name": "Rewards Credit Card",
    "issuer": "M&S Bank",
    "annualFee": 0,
-   "apr": "not checked",
+   "apr": "23.9% representative (variable)",
    "program": "mands",
    "base": 0.2,
    "rates": {},
@@ -571,7 +599,7 @@
    },
    "network": "mastercard",
    "issuerUrl": "https://bank.marksandspencer.com/credit-card/",
-   "source": "bank.marksandspencer.com/credit-card/rewards, 13 Dec 2026",
+   "source": "bank.marksandspencer.com rewards page and finder.com/uk, 13 Dec 2026",
    "unverified": true,
    "color": "#1a1a1a",
    "aliases": [
@@ -583,7 +611,8 @@
     "m&s rewards",
     "marks & spencer credit card"
    ],
-   "notes": "1 point per £1 at M&S and 1 point per £5 elsewhere. The page does not give a point value; 1p a point (paid as M&S vouchers, 200 points minimum) is assumed. Fee, interest rate and overseas fee are not checked, so those fields are unconfirmed. Points are not earned on cash, balance transfers, travel money or foreign currency."
+   "notes": "1 point per £1 at M&S and 1 point per £5 elsewhere; 5 points per £1 at M&S for the first six months is not counted. Issued by HSBC. The point value is not published; 1p a point (paid as M&S vouchers) is assumed, so the card stays unchecked. Foreign usage fee 2.99%. Points are not earned on cash, balance transfers, travel money or foreign currency.",
+   "ftf": 2.99
   },
   {
    "id": "ms-purchase-plus",
@@ -625,9 +654,11 @@
     "mbna credit card",
     "mbna platinum",
     "mbna purchases",
-    "mbna 0%"
+    "mbna 0%",
+    "mbna purchase",
+    "mbna balance transfer"
    ],
-   "notes": "MBNA's UK cards are mostly for 0% purchase and balance transfer offers and earn no rewards, so spending earns nothing here. This entry is from general knowledge and not checked against mbna.co.uk; the card you hold may be a different MBNA card, so add it as a custom card if its rewards differ."
+   "notes": "Placeholder for MBNA’s 0% purchase, balance transfer and money transfer cards, which earn no rewards. MBNA’s own pages could not be read, so fees and rates are unchecked; see the MBNA Cashback card for MBNA’s rewards card."
   },
   {
    "id": "hsbc-cashback",
@@ -647,7 +678,7 @@
     "hsbc cashback",
     "hsbc cash back"
    ],
-   "notes": "Placeholder so the card can be picked: its cashback rate is not checked, so spending earns nothing in the model. Add it as a custom card with your rate if you hold it."
+   "notes": "Placeholder: HSBC’s UK range on a comparison site in Oct 2026 (Rewards, Premier, Classic, Purchase Plus, Balance Transfer) has no card called Cashback, so this may not exist. Kept so anyone who saved it does not lose it. Add a custom card if yours has different terms."
   },
   {
    "id": "barclaycard-platinum",
@@ -666,7 +697,9 @@
    "aliases": [
     "barclaycard platinum",
     "barclaycard 0%",
-    "barclaycard balance transfer"
+    "barclaycard balance transfer",
+    "barclaycard 22 month",
+    "barclaycard 35 month"
    ],
    "notes": "Placeholder so the card can be picked: it is mainly a 0% or low-rate card, and any rewards, fees and rates are not checked, so spending earns nothing in the model. Add it as a custom card with your own terms if they differ."
   },
@@ -708,7 +741,9 @@
    "aliases": [
     "natwest platinum",
     "natwest credit card",
-    "natwest 0%"
+    "natwest 0%",
+    "natwest balance transfer",
+    "natwest purchase"
    ],
    "notes": "Placeholder so the card can be picked: it is mainly a 0% or low-rate card, and any rewards, fees and rates are not checked, so spending earns nothing in the model. Add it as a custom card with your own terms if they differ."
   },
@@ -774,6 +809,913 @@
     "vanquis chrome"
    ],
    "notes": "Placeholder for Vanquis's credit-builder cards: rewards, fees and rates are not checked, so spending earns nothing in the model. Add it as a custom card with your own terms if they differ."
+  },
+  {
+   "id": "halifax-cashback",
+   "name": "Cashback Credit Card",
+   "issuer": "Halifax",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0.25,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.halifax.co.uk/creditcards/",
+   "source": "savingsgrove.com, 27 Jul 2026, and quidradar.co.uk",
+   "color": "#0b6fb8",
+   "aliases": [
+    "halifax cashback",
+    "halifax cash back",
+    "halifax credit card",
+    "halifax"
+   ],
+   "notes": "0.25% cashback, rising to 1% on spending over £15,000 a year (not counted), with higher cashback at selected retailers (not counted). QuidRadar lists a 0% overseas fee. Rates come from one review site; the Halifax page could not be read.",
+   "ftf": 0
+  },
+  {
+   "id": "mbna-cashback",
+   "name": "Cashback Credit Card",
+   "issuer": "MBNA",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.mbna.co.uk/credit-cards/",
+   "source": "savingsgrove.com, 27 Jan 2026",
+   "unverified": true,
+   "color": "#00a0dd",
+   "aliases": [
+    "mbna cashback",
+    "mbna smart rewards",
+    "mbna credit card",
+    "mbna"
+   ],
+   "notes": "0% to 15% cashback through MBNA Smart Rewards, only on offers you activate at named retailers. There is no everyday rate, so spending earns nothing here. The date is from one review site and MBNA’s pages could not be read."
+  },
+  {
+   "id": "tesco-low-apr",
+   "name": "Low APR Credit Card",
+   "issuer": "Tesco Bank",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "clubcard",
+   "base": 0.125,
+   "rates": {},
+   "brands": {
+    "tesco": {
+     "rate": 1.25
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://www.tescobank.com/credit-cards/",
+   "source": "moneytothemasses.com and which.co.uk, 2 Dec 2026",
+   "color": "#00539f",
+   "aliases": [
+    "tesco low apr",
+    "tesco everyday low apr"
+   ],
+   "notes": "5 Clubcard points per £4 at Tesco and 1 point per £8 elsewhere, the same as the other Tesco Bank cards. A point is counted at 2p best, 1p as plain vouchers."
+  },
+  {
+   "id": "tesco-foundation",
+   "name": "Foundation Credit Card",
+   "issuer": "Tesco Bank",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "clubcard",
+   "base": 0.125,
+   "rates": {},
+   "brands": {
+    "tesco": {
+     "rate": 1.25
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://www.tescobank.com/credit-cards/",
+   "source": "finder.com/uk, 1 Dec 2026 (Clubcard points, rate not stated)",
+   "unverified": true,
+   "color": "#00539f",
+   "aliases": [
+    "tesco foundation"
+   ],
+   "notes": "A Tesco Bank card for building credit. The Clubcard rate shown is the one Tesco Bank’s other cards earn; not confirmed for this card."
+  },
+  {
+   "id": "rbs-reward",
+   "name": "Reward Credit Card",
+   "issuer": "Royal Bank of Scotland",
+   "annualFee": 24,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0.25,
+   "rates": {
+    "groceries": {
+     "rate": 1
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://www.rbs.co.uk/credit-cards.html",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given); terms assumed as for NatWest Reward",
+   "unverified": true,
+   "color": "#0a2d6e",
+   "aliases": [
+    "rbs reward",
+    "royal bank of scotland reward",
+    "rbs credit card"
+   ],
+   "notes": "RBS and NatWest share this product, so it is assumed to match NatWest Reward: 1% on supermarkets, 0.25% elsewhere, £24 a year. Not checked on RBS’s own page."
+  },
+  {
+   "id": "ms-club-rewards",
+   "name": "Club Rewards Credit Card",
+   "issuer": "M&S Bank",
+   "annualFee": 120,
+   "apr": "not checked",
+   "program": "mands",
+   "base": 0.2,
+   "rates": {},
+   "brands": {
+    "mands": {
+     "rate": 3
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://bank.marksandspencer.com/credit-card/",
+   "source": "finder.com/uk (updated Jul 2024) and quidradar.co.uk",
+   "unverified": true,
+   "color": "#1a1a1a",
+   "aliases": [
+    "m&s club rewards",
+    "m&s club"
+   ],
+   "notes": "£10 a month for 2 extra points per £1 at M&S, so 3 points per £1 at M&S and 1 per £5 elsewhere. Also pays vouchers and perks, which are not counted. 1p a point is assumed."
+  },
+  {
+   "id": "amex-marriott-bonvoy",
+   "name": "Marriott Bonvoy Credit Card",
+   "issuer": "American Express",
+   "annualFee": 95,
+   "apr": "not checked",
+   "program": "bonvoy-uk",
+   "base": 2,
+   "rates": {
+    "hotels": {
+     "rate": 6
+    }
+   },
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/uk/credit-cards/",
+   "source": "finder.com/uk, 1 Dec 2026 (fee, 6 points at Marriott)",
+   "unverified": true,
+   "color": "#7c2d12",
+   "aliases": [
+    "marriott bonvoy amex",
+    "amex marriott",
+    "bonvoy"
+   ],
+   "notes": "£95 a year. 6 Bonvoy points per £1 at Marriott hotels (applied here to all hotels, which overstates other chains); 2 points per £1 elsewhere is from memory. A point is counted at 0.3p to 0.6p, an estimate. Fewer UK shops take Amex."
+  },
+  {
+   "id": "yonder-free",
+   "name": "Yonder Free Credit Card",
+   "issuer": "Yonder",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "yonder",
+   "base": 1,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.yonder.com/",
+   "source": "finder.com/uk, 1 Dec 2026",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "yonder"
+   ],
+   "notes": "1 Yonder point per £1. Yonder pays most on dining and experiences, which is not modelled. A point is assumed to be worth 0.5p, which is not published on the pages read."
+  },
+  {
+   "id": "yonder-premium",
+   "name": "Yonder Premium Credit Card",
+   "issuer": "Yonder",
+   "annualFee": 216,
+   "apr": "not checked",
+   "program": "yonder",
+   "base": 5,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.yonder.com/",
+   "source": "finder.com/uk, 1 Dec 2026 (£17.99 a month, 5 points per £1)",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "yonder premium",
+    "yonder membership"
+   ],
+   "notes": "£17.99 a month for 5 Yonder points per £1 (finder). QuidRadar lists no overseas fee. A point is assumed to be worth 0.5p, which is not published on the pages read, so the real value could be well off.",
+   "ftf": 0
+  },
+  {
+   "id": "chase-uk-credit",
+   "name": "Credit Card",
+   "issuer": "Chase",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.chase.co.uk/",
+   "source": "finder.com/uk, 1 Dec 2026 (2% on eligible categories, £20 monthly cap; categories not given)",
+   "unverified": true,
+   "color": "#117aca",
+   "aliases": [
+    "chase uk",
+    "chase credit card",
+    "chase"
+   ],
+   "notes": "Finder says 2% cashback on eligible categories (£20 a month cap) and no foreign exchange fees. The eligible categories are not known, so none are modelled and spending earns nothing here. Chase’s pages could not be read.",
+   "ftf": 0
+  },
+  {
+   "id": "barclaycard-forward",
+   "name": "Forward Credit Card",
+   "issuer": "Barclaycard",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.barclaycard.co.uk/personal/credit-cards",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#00aeef",
+   "aliases": [
+    "barclaycard forward"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "capital-one-0-purchase",
+   "name": "0% Purchase Credit Card",
+   "issuer": "Capital One",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.capitalone.co.uk/credit-cards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#d03027",
+   "aliases": [
+    "capital one 0%",
+    "capital one balance transfer"
+   ],
+   "notes": "A balance transfer or purchase card: no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked."
+  },
+  {
+   "id": "post-office-credit",
+   "name": "Post Office Credit Card",
+   "issuer": "Post Office",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.postoffice.co.uk/credit-cards",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#da202a",
+   "aliases": [
+    "post office",
+    "post office money",
+    "post office credit card"
+   ],
+   "notes": "Issued by Capital One. Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "lloyds-world-elite",
+   "name": "World Elite Mastercard",
+   "issuer": "Lloyds Bank",
+   "annualFee": 180,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.lloydsbank.com/credit-cards.html",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#006a4d",
+   "aliases": [
+    "lloyds world elite",
+    "lloyds premium"
+   ],
+   "notes": "£15 a month with no fee for spending abroad (QuidRadar). Any rewards or perks are not known, so spending earns nothing here.",
+   "ftf": 0
+  },
+  {
+   "id": "lloyds-credit-builder",
+   "name": "Credit Builder Credit Card",
+   "issuer": "Lloyds Bank",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.lloydsbank.com/credit-cards.html",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#006a4d",
+   "aliases": [
+    "lloyds credit builder",
+    "lloyds balance transfer",
+    "lloyds large purchase"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "halifax-world-elite",
+   "name": "World Elite Mastercard",
+   "issuer": "Halifax",
+   "annualFee": 180,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.halifax.co.uk/creditcards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#0b6fb8",
+   "aliases": [
+    "halifax world elite"
+   ],
+   "notes": "£15 a month with no fee for spending abroad (QuidRadar). Any rewards or perks are not known, so spending earns nothing here.",
+   "ftf": 0
+  },
+  {
+   "id": "bos-credit-builder",
+   "name": "Credit Builder Credit Card",
+   "issuer": "Bank of Scotland",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.bankofscotland.co.uk/creditcards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#0b3a82",
+   "aliases": [
+    "bank of scotland",
+    "bank of scotland credit card"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ.",
+   "ftf": 0
+  },
+  {
+   "id": "santander-world-elite",
+   "name": "World Elite Mastercard",
+   "issuer": "Santander",
+   "annualFee": 180,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.santander.co.uk/personal/credit-cards",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#ec0000",
+   "aliases": [
+    "santander world elite"
+   ],
+   "notes": "£15 a month with no fee for spending abroad (QuidRadar). Any rewards or perks are not known, so spending earns nothing here.",
+   "ftf": 0
+  },
+  {
+   "id": "santander-everyday",
+   "name": "Everyday Credit Card",
+   "issuer": "Santander",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.santander.co.uk/personal/credit-cards",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#ec0000",
+   "aliases": [
+    "santander everyday",
+    "santander balance transfer"
+   ],
+   "notes": "A balance transfer or purchase card: no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked."
+  },
+  {
+   "id": "natwest-reward-black",
+   "name": "Reward Black Credit Card",
+   "issuer": "NatWest",
+   "annualFee": 84,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.natwest.com/credit-cards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "natwest reward black"
+   ],
+   "notes": "£84 a year and no overseas fee (QuidRadar). The reward rates are not known, so spending earns nothing here; it is likely to earn more than NatWest Reward.",
+   "ftf": 0
+  },
+  {
+   "id": "natwest-travel-reward",
+   "name": "Travel Reward Credit Card",
+   "issuer": "NatWest",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.natwest.com/credit-cards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#42145f",
+   "aliases": [
+    "natwest travel reward"
+   ],
+   "notes": "No overseas fee (QuidRadar). The reward rates are not known, so spending earns nothing here.",
+   "ftf": 0
+  },
+  {
+   "id": "rbs-credit",
+   "name": "The Royal Bank Credit Card",
+   "issuer": "Royal Bank of Scotland",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.rbs.co.uk/credit-cards.html",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#0a2d6e",
+   "aliases": [
+    "royal bank of scotland",
+    "rbs",
+    "royal bank credit card"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ.",
+   "ftf": 0
+  },
+  {
+   "id": "ulster-credit",
+   "name": "The Ulster Bank Credit Card",
+   "issuer": "Ulster Bank",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.ulsterbank.co.uk/credit-cards.html",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#6c1d82",
+   "aliases": [
+    "ulster bank"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "hsbc-premier",
+   "name": "Premier Credit Card",
+   "issuer": "HSBC",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.hsbc.co.uk/credit-cards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "hsbc premier"
+   ],
+   "notes": "2.99% overseas fee (QuidRadar). Any rewards are not known, so spending earns nothing here.",
+   "ftf": 2.99
+  },
+  {
+   "id": "hsbc-premier-world-elite",
+   "name": "Premier World Elite Mastercard",
+   "issuer": "HSBC",
+   "annualFee": 290,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.hsbc.co.uk/credit-cards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "hsbc world elite",
+    "hsbc premier world elite"
+   ],
+   "notes": "£290 a year (QuidRadar). The rewards and perks are not known, so spending earns nothing here."
+  },
+  {
+   "id": "hsbc-classic",
+   "name": "Classic Credit Card",
+   "issuer": "HSBC",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.hsbc.co.uk/credit-cards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#db0011",
+   "aliases": [
+    "hsbc classic",
+    "hsbc purchase plus",
+    "hsbc balance transfer"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "first-direct-credit",
+   "name": "Gold Card",
+   "issuer": "first direct",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.firstdirect.com/credit-cards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#111111",
+   "aliases": [
+    "first direct",
+    "first direct gold",
+    "first direct credit card"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "tsb-advance",
+   "name": "Advance Credit Card",
+   "issuer": "TSB",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.tsb.co.uk/credit-cards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#00a0dd",
+   "aliases": [
+    "tsb",
+    "tsb credit card",
+    "tsb platinum"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "coop-credit",
+   "name": "Co-operative Bank Credit Card",
+   "issuer": "The Co-operative Bank",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.co-operativebank.co.uk/credit-cards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#00b1eb",
+   "aliases": [
+    "co-op",
+    "co-operative bank",
+    "coop",
+    "co op bank"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "danske-mastercard",
+   "name": "Standard Mastercard",
+   "issuer": "Danske Bank",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://danskebank.co.uk/personal/credit-cards",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#003755",
+   "aliases": [
+    "danske bank",
+    "danske"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "metro-credit",
+   "name": "Credit Card",
+   "issuer": "Metro Bank",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.metrobankonline.co.uk/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#e4002b",
+   "aliases": [
+    "metro bank",
+    "metro"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "virgin-money-all-round",
+   "name": "All Round Credit Card",
+   "issuer": "Virgin Money",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://uk.virginmoney.com/credit-cards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#e10a0a",
+   "aliases": [
+    "virgin money",
+    "virgin money credit card",
+    "virgin all round"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "virgin-money-travel",
+   "name": "Travel Credit Card",
+   "issuer": "Virgin Money",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://uk.virginmoney.com/credit-cards/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#e10a0a",
+   "aliases": [
+    "virgin travel",
+    "virgin money travel"
+   ],
+   "notes": "No overseas fee (QuidRadar). Any rewards are not known, so spending earns nothing here.",
+   "ftf": 0
+  },
+  {
+   "id": "jl-thrive",
+   "name": "Thrive Credit Card",
+   "issuer": "John Lewis Finance",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.johnlewisfinance.com/credit-cards.html",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#1a1a1a",
+   "aliases": [
+    "john lewis thrive",
+    "thrive"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "argos-card",
+   "name": "Argos Card",
+   "issuer": "Argos Card (NewDay)",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.argoscard.co.uk/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#e2231a",
+   "aliases": [
+    "argos",
+    "argos credit card",
+    "argos card"
+   ],
+   "notes": "Issued by NewDay. Listed by Finder; a store card with no rewards advertised, so spending earns nothing here. Fees and rates are unchecked."
+  },
+  {
+   "id": "marbles-credit",
+   "name": "Marbles Credit Card",
+   "issuer": "Marbles (NewDay)",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.marbles.com/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#6d28d9",
+   "aliases": [
+    "marbles"
+   ],
+   "notes": "Issued by NewDay. Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "fluid-credit",
+   "name": "Fluid Credit Card",
+   "issuer": "Fluid (NewDay)",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.fluidcard.co.uk/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#0ea5e9",
+   "aliases": [
+    "fluid",
+    "newday fluid"
+   ],
+   "notes": "Issued by NewDay. Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "jaja-credit",
+   "name": "Jaja Credit Card",
+   "issuer": "Jaja",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.jaja.co.uk/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#f59e0b",
+   "aliases": [
+    "jaja"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "zopa-credit",
+   "name": "Zopa Credit Card",
+   "issuer": "Zopa",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.zopa.com/credit-card",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#e8337c",
+   "aliases": [
+    "zopa"
+   ],
+   "notes": "No overseas fee (QuidRadar). Any rewards are not known, so spending earns nothing here.",
+   "ftf": 0
+  },
+  {
+   "id": "zable-credit",
+   "name": "Zable+ Credit Card",
+   "issuer": "Zable",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.zable.com/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#0d9488",
+   "aliases": [
+    "zable",
+    "zable+",
+    "lendable zable"
+   ],
+   "notes": "No overseas fee (QuidRadar). Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ.",
+   "ftf": 0
+  },
+  {
+   "id": "monzo-flex",
+   "name": "Monzo Flex",
+   "issuer": "Monzo",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://monzo.com/flex/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#14233c",
+   "aliases": [
+    "monzo",
+    "monzo flex",
+    "monzo aura",
+    "monzo credit card"
+   ],
+   "notes": "Covers Monzo Flex, Flex Build and Aura (£3 a month). Monzo Flex splits spending into instalments. Placeholder so the card can be picked: it is listed by a comparison site but no rewards are advertised, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "uw-cashback",
+   "name": "UW Cashback Card",
+   "issuer": "Utility Warehouse",
+   "annualFee": 36,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://uw.co.uk/",
+   "source": "quidradar.co.uk, data of 30 Oct 2026 (card listed; no earn rate given)",
+   "unverified": true,
+   "color": "#e11d48",
+   "aliases": [
+    "utility warehouse",
+    "uw",
+    "uw cashback"
+   ],
+   "notes": "£3 a month (QuidRadar). A cashback card for Utility Warehouse customers; its rates are not known, so spending earns nothing here."
+  },
+  {
+   "id": "sainsburys-bank",
+   "name": "Nectar Credit Card",
+   "issuer": "Sainsbury’s Bank",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "nectar",
+   "base": 0.5,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.sainsburysbank.co.uk/",
+   "source": "none (general knowledge)",
+   "unverified": true,
+   "color": "#f06c00",
+   "aliases": [
+    "sainsburys",
+    "sainsbury’s",
+    "sainsburys bank",
+    "sainsbury’s bank",
+    "nectar"
+   ],
+   "notes": "Sainsbury’s Bank is not in the Oct 2026 listings of cards on sale, so existing cards may be run off. Rates are from memory and not checked: 0.5 Nectar points per £1 away from Sainsbury’s."
   }
  ]
 }
