@@ -61,6 +61,36 @@
    "name": "Amex Membership Rewards (India)",
    "bestCents": 0.5,
    "cashCents": 0.25
+  },
+  {
+   "id": "idfc",
+   "name": "IDFC FIRST Reward Points",
+   "bestCents": 0.25,
+   "cashCents": 0.25
+  },
+  {
+   "id": "yes",
+   "name": "YES Rewardz",
+   "bestCents": 0.25,
+   "cashCents": 0.25
+  },
+  {
+   "id": "indus",
+   "name": "IndusInd Reward Points",
+   "bestCents": 0.25,
+   "cashCents": 0.25
+  },
+  {
+   "id": "bonvoy-in",
+   "name": "Marriott Bonvoy points (India)",
+   "bestCents": 0.5,
+   "cashCents": 0.3
+  },
+  {
+   "id": "miles-in",
+   "name": "Airline miles (Avios, Etihad Guest, PowerMiles)",
+   "bestCents": 1,
+   "cashCents": 0.5
   }
  ],
  "cards": [
@@ -417,7 +447,7 @@
    "aliases": [
     "axis atlas"
    ],
-   "notes": "2 EDGE Miles per ₹100, and 5 per ₹100 on travel up to ₹2 lakh a month. Miles transfer to airline and hotel partners; a mile is counted at ₹1. Fuel, rent, wallet loads and some bills earn nothing."
+   "notes": "2 EDGE Miles per ₹100, and 5 per ₹100 on travel up to ₹2 lakh a month. Miles transfer to airline and hotel partners; a mile is counted at ₹1. Fuel, rent, wallet loads and some bills earn nothing. Axis has said the fee rises to ₹10,000 from July 2027 (Paisabazaar, Dec 2026)."
   },
   {
    "id": "sbi-pulse",
@@ -505,7 +535,7 @@
     "bpcl octane",
     "sbi octane"
    ],
-   "notes": "25 reward points per ₹100 at BPCL (capped, about 2,500 points a cycle), 10 per ₹100 on groceries, department stores and movies, 1 per ₹100 elsewhere. A point is worth ₹0.25."
+   "notes": "25 reward points per ₹100 at BPCL (capped, about 2,500 points a cycle), 10 per ₹100 on groceries, department stores and movies, 1 per ₹100 elsewhere. A point is worth ₹0.25. SBI has raised BPCL fuel rewards to 13X on the standard BPCL SBI card from 15 April 2026."
   },
   {
    "id": "rbl-indianoil-xtra",
@@ -740,7 +770,7 @@
    "aliases": [
     "tata neu plus"
    ],
-   "notes": "2% NeuCoins on the Tata Neu app and Tata brands (5% on selected categories there, not counted) and 1% elsewhere. Fee is waived above ₹1 lakh of spending."
+   "notes": "2% NeuCoins on the Tata Neu app and Tata brands (5% on selected categories there, not counted) and 1% elsewhere. Fee is waived above ₹1 lakh of spending. Sources disagree: one lists no annual fee and up to 7% on Tata Neu spending; the 499 fee and 2% here are from another. Check before relying on it."
   },
   {
    "id": "axis-magnus",
@@ -762,7 +792,7 @@
    "aliases": [
     "axis magnus"
    ],
-   "notes": "About 3.5% in EDGE Reward Points as stated by one comparison site; the real rate depends on the monthly spend tier and on how points are used, so check it. Fuel, rent and wallet loads are normally excluded."
+   "notes": "About 3.5% in EDGE Reward Points as stated by one comparison site; the real rate depends on the monthly spend tier and on how points are used, so check it. Fuel, rent and wallet loads are normally excluded. Axis has said the fee rises to ₹15,000 from January 2027, with lounge visits cut to 4 a year for new customers (investingpro.in, Dec 2026)."
   },
   {
    "id": "axis-airtel",
@@ -970,13 +1000,13 @@
    "rates": {},
    "network": "visa",
    "issuerUrl": "https://www.federalbank.co.in/",
-   "source": "cardinsider.com, updated 7 Oct 2026",
+   "source": "cardinsider.com, updated 7 Oct 2026 and paisabazaar.com credit card listing, Dec 2026",
    "unverified": true,
    "color": "#16a34a",
    "aliases": [
     "scapia"
    ],
-   "notes": "Lifetime free. About 2% back as Scapia Coins on most spends, more on the Scapia travel app (not counted). Unlimited domestic lounge access comes with spend conditions."
+   "notes": "Lifetime free. 20% Scapia Coins on Scapia travel bookings (about 4%) and 10% on other spends (about 2%, counted here), where a coin is worth about ₹0.20 to ₹1 depending on use; unconfirmed. Issued by Federal Bank; it is also offered on other networks."
   },
   {
    "id": "amex-platinum-travel-in",
@@ -1034,6 +1064,1293 @@
     "idfc select"
    ],
    "notes": "Fee is waived above ₹1 lakh of spending. The source only says 3x on some categories; those and the base rate (about 1%) are not checked."
+  },
+  {
+   "id": "hdfc-swiggy-blck",
+   "name": "Swiggy BLCK Credit Card",
+   "issuer": "HDFC Bank",
+   "annualFee": 1000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {
+    "amazon": {
+     "rate": 5
+    }
+   },
+   "brands": {
+    "swiggy": {
+     "rate": 10
+    },
+    "flipkart": {
+     "rate": 5
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "swiggy blck",
+    "swiggy black",
+    "hdfc swiggy blck"
+   ],
+   "notes": "10% on Swiggy and 5% on selected online merchants; the 1% base is assumed. Merchant caps are not modelled."
+  },
+  {
+   "id": "hdfc-irctc",
+   "name": "IRCTC Credit Card",
+   "issuer": "HDFC Bank",
+   "annualFee": 500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "hdfc",
+   "base": 1,
+   "rates": {},
+   "brands": {
+    "irctc": {
+     "rate": 5
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#0d47a1",
+   "aliases": [
+    "irctc hdfc",
+    "hdfc irctc"
+   ],
+   "notes": "5X reward points on IRCTC bookings (counted as 5 points per ₹100). Written from a listing; the base rate is assumed and the point value is the HDFC default."
+  },
+  {
+   "id": "hdfc-bonvoy",
+   "name": "Marriott Bonvoy Credit Card",
+   "issuer": "HDFC Bank",
+   "annualFee": 3000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "bonvoy-in",
+   "base": 1.33,
+   "rates": {
+    "hotels": {
+     "rate": 5.33
+    },
+    "dining": {
+     "rate": 2.67
+    },
+    "travel": {
+     "rate": 2.67
+    },
+    "airfare": {
+     "rate": 2.67
+    },
+    "entertainment": {
+     "rate": 2.67
+    }
+   },
+   "network": "diners",
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "unverified": true,
+   "color": "#7c2d12",
+   "aliases": [
+    "marriott bonvoy hdfc",
+    "hdfc marriott",
+    "bonvoy"
+   ],
+   "notes": "8 points per ₹150 at Marriott hotels, 4 per ₹150 on travel, dining and entertainment, and 2 per ₹150 elsewhere. Welcome free night is not counted. A point is assumed to be worth ₹0.30 to ₹0.50, which is not published.",
+   "ftf": 2
+  },
+  {
+   "id": "hdfc-regalia-first",
+   "name": "Regalia First Credit Card",
+   "issuer": "HDFC Bank",
+   "annualFee": 1000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "hdfc",
+   "base": 2.67,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.hdfc.bank.in/credit-cards",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#7c5c1a",
+   "aliases": [
+    "regalia first",
+    "hdfc regalia first"
+   ],
+   "notes": "Only the name and the fee are from the listing; the 4 points per ₹150 rate is from memory."
+  },
+  {
+   "id": "axis-horizon",
+   "name": "Horizon Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 3000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "axis-miles",
+   "base": 0.4,
+   "rates": {
+    "airfare": {
+     "rate": 5
+    },
+    "travel": {
+     "rate": 5
+    },
+    "hotels": {
+     "rate": 5
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "color": "#0f766e",
+   "aliases": [
+    "axis horizon"
+   ],
+   "notes": "5 EDGE Miles per ₹100 on travel and airline spends (counted at ₹1 a mile) and 2 EDGE reward points per ₹100 on everything else (₹0.20 each). Fee is nil with a Burgundy account."
+  },
+  {
+   "id": "axis-select",
+   "name": "Select Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 3000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "axis-rp",
+   "base": 10,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#97144d",
+   "aliases": [
+    "axis select",
+    "axis bank select"
+   ],
+   "notes": "Up to 20 EDGE points per ₹200 (counted as 10 per ₹100 at ₹0.20, which may not apply to all spending). Buy-one-get-one on BookMyShow and Priority Pass lounges are not counted."
+  },
+  {
+   "id": "axis-fibe",
+   "name": "Fibe Axis Bank Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {
+    "dining": {
+     "rate": 3
+    },
+    "entertainment": {
+     "rate": 3
+    },
+    "transit": {
+     "rate": 3
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#2f9e44",
+   "aliases": [
+    "fibe axis",
+    "fibe"
+   ],
+   "notes": "3% on food, entertainment and local commute and 1% elsewhere, from a comparison listing. Caps are not modelled."
+  },
+  {
+   "id": "axis-neo",
+   "name": "Neo Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "axis-rp",
+   "base": 0.5,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#7c3aed",
+   "aliases": [
+    "axis neo"
+   ],
+   "notes": "1 EDGE reward point per ₹200 (₹0.20 each), about 0.1%. Mostly used for its offers, which are not counted."
+  },
+  {
+   "id": "axis-my-zone",
+   "name": "My Zone Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#be185d",
+   "aliases": [
+    "axis my zone",
+    "my zone"
+   ],
+   "notes": "Buy-one-get-one on movies and Cleartrip discounts. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "axis-reserve",
+   "name": "Reserve Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 50000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "axis reserve"
+   ],
+   "notes": "2X points on international spends and lounge perks (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "axis-burgundy-private",
+   "name": "Burgundy Private Credit Card",
+   "issuer": "Axis Bank",
+   "annualFee": 50000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#7f1d1d",
+   "aliases": [
+    "axis burgundy",
+    "burgundy private"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "axis-magnus-burgundy",
+   "name": "Magnus for Burgundy",
+   "issuer": "Axis Bank",
+   "annualFee": 30000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.axis.bank.in/cards/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#7f1d1d",
+   "aliases": [
+    "magnus burgundy",
+    "axis magnus burgundy"
+   ],
+   "notes": "Up to 24% value-back on travel through the Axis portal (listing); fee rising to ₹40,000 from 2027. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "sbi-bpcl",
+   "name": "BPCL SBI Credit Card",
+   "issuer": "SBI Card",
+   "annualFee": 499,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "sbi",
+   "base": 1,
+   "rates": {},
+   "brands": {
+    "bpcl": {
+     "rate": 13
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards.page",
+   "source": "investingpro.in, Dec 2026 and paisabazaar.com credit card listing, Dec 2026",
+   "color": "#facc15",
+   "aliases": [
+    "bpcl sbi",
+    "bpcl card"
+   ],
+   "notes": "13X reward points (13 per ₹100, ₹0.25 each, about 3.25%) at BPCL pumps after 15 April 2026, plus the 1% fuel surcharge waiver, which gives the 4.25% in listings. The base rate (1 point per ₹100) is assumed."
+  },
+  {
+   "id": "sbi-miles-prime",
+   "name": "Miles Prime Credit Card",
+   "issuer": "SBI Card",
+   "annualFee": 2999,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards.page",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#0f766e",
+   "aliases": [
+    "sbi miles",
+    "sbi miles prime"
+   ],
+   "notes": "Lounge visits and travel credits (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "sbi-aurum",
+   "name": "Aurum Credit Card",
+   "issuer": "SBI Card",
+   "annualFee": 9999,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards.page",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#1c1c1c",
+   "aliases": [
+    "sbi aurum",
+    "aurum"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "sbi-eternal",
+   "name": "Eternal SBI Credit Card",
+   "issuer": "SBI Card",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards.page",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#e23744",
+   "aliases": [
+    "eternal",
+    "zomato sbi",
+    "eternal sbi"
+   ],
+   "notes": "Up to 10% instant discounts and 5% partner cashback (listing), which are not modelled. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "sbi-irctc",
+   "name": "IRCTC SBI Platinum Credit Card",
+   "issuer": "SBI Card",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.sbicard.com/en/personal/credit-cards.page",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#0d47a1",
+   "aliases": [
+    "irctc sbi",
+    "sbi irctc"
+   ],
+   "notes": "Named in a listing only. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "hsbc-visa-platinum",
+   "name": "Visa Platinum Credit Card",
+   "issuer": "HSBC",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.hsbc.co.in/credit-cards/",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#db0011",
+   "aliases": [
+    "hsbc visa platinum",
+    "hsbc platinum",
+    "hsbc credit card"
+   ],
+   "notes": "Up to 6X points on travel via the HSBC portal (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "sc-easemytrip",
+   "name": "EaseMyTrip Credit Card",
+   "issuer": "Standard Chartered",
+   "annualFee": 350,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.sc.com/in/credit-cards/",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#0473ea",
+   "aliases": [
+    "easemytrip",
+    "standard chartered easemytrip",
+    "sc easemytrip"
+   ],
+   "notes": "20% off hotels and 10% off flights as discounts (listing), not rewards. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "amex-smartearn",
+   "name": "SmartEarn Credit Card",
+   "issuer": "American Express",
+   "annualFee": 495,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "amexin",
+   "base": 0,
+   "rates": {},
+   "network": "amex",
+   "issuerUrl": "https://www.americanexpress.com/in/credit-cards/",
+   "source": "none (general knowledge)",
+   "unverified": true,
+   "color": "#2e77bc",
+   "aliases": [
+    "amex smartearn",
+    "smartearn"
+   ],
+   "notes": "Rewards and fee are from memory and not checked, so spending earns nothing in the model. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "icici-mmt",
+   "name": "MakeMyTrip ICICI Bank Credit Card",
+   "issuer": "ICICI Bank",
+   "annualFee": 999,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.icicibank.com/personal-banking/cards/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#e11d48",
+   "aliases": [
+    "makemytrip icici",
+    "mmt icici",
+    "icici makemytrip"
+   ],
+   "notes": "Up to 6% savings on MakeMyTrip spends as My Cash (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "icici-mmt-signature",
+   "name": "MakeMyTrip ICICI Signature",
+   "issuer": "ICICI Bank",
+   "annualFee": 2500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.icicibank.com/personal-banking/cards/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#be123c",
+   "aliases": [
+    "mmt signature",
+    "makemytrip signature"
+   ],
+   "notes": "Up to 4 My Cash per ₹200 on MakeMyTrip (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "icici-1838-reserve",
+   "name": "1838 Reserve Credit Card",
+   "issuer": "ICICI Bank",
+   "annualFee": 175000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.icicibank.com/personal-banking/cards/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "icici 1838",
+    "icici reserve"
+   ],
+   "notes": "First-year fee of ₹1.75 lakh (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "idfc-wealth",
+   "name": "FIRST Wealth Credit Card",
+   "issuer": "IDFC FIRST Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "idfc",
+   "base": 1.5,
+   "rates": {
+    "dining": {
+     "rate": 5
+    },
+    "airfare": {
+     "rate": 5
+    },
+    "travel": {
+     "rate": 5
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.idfcfirstbank.com/credit-card",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "unverified": true,
+   "color": "#9c1c3c",
+   "aliases": [
+    "idfc first wealth",
+    "idfc wealth",
+    "first wealth"
+   ],
+   "notes": "Lifetime free. 10 reward points per ₹200 on dining, travel and international spends, 3 per ₹200 on regular spending and 1 on some categories. A point is assumed to be worth ₹0.25, which is not confirmed."
+  },
+  {
+   "id": "idfc-ashva",
+   "name": "FIRST Ashva Metal Credit Card",
+   "issuer": "IDFC FIRST Bank",
+   "annualFee": 2999,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "idfc",
+   "base": 3.33,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.idfcfirstbank.com/credit-card",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "unverified": true,
+   "color": "#9c1c3c",
+   "aliases": [
+    "idfc ashva",
+    "ashva"
+   ],
+   "notes": "5X points per ₹150 up to ₹20,000 of spending a month and 10X above it (counted at 5X), and 3X on rent, wallet loads and education. A point is assumed to be worth ₹0.25; the 1 point per ₹150 base is from memory."
+  },
+  {
+   "id": "idfc-millennia",
+   "name": "FIRST Millennia Credit Card",
+   "issuer": "IDFC FIRST Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "idfc",
+   "base": 2,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.idfcfirstbank.com/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#b91c1c",
+   "aliases": [
+    "idfc millennia",
+    "first millennia"
+   ],
+   "notes": "Up to 10X points on spends (listing); the rate here is a guess, so treat it as unconfirmed."
+  },
+  {
+   "id": "idfc-digital",
+   "name": "FIRST Digital Credit Card",
+   "issuer": "IDFC FIRST Bank",
+   "annualFee": 199,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "idfc",
+   "base": 1,
+   "rates": {},
+   "network": "rupay",
+   "issuerUrl": "https://www.idfcfirstbank.com/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#be123c",
+   "aliases": [
+    "idfc digital",
+    "first digital"
+   ],
+   "notes": "Up to 3X on UPI spends (listing). A RuPay card that works with UPI; the rate here is a guess."
+  },
+  {
+   "id": "idfc-wow-black",
+   "name": "FIRST WOW! Black Credit Card",
+   "issuer": "IDFC FIRST Bank",
+   "annualFee": 750,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.idfcfirstbank.com/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "idfc wow black",
+    "wow black"
+   ],
+   "notes": "Up to 16.7% bonus points on travel bookings via the app (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "idfc-earn",
+   "name": "FIRST EARN Credit Card",
+   "issuer": "IDFC FIRST Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {},
+   "network": "rupay",
+   "issuerUrl": "https://www.idfcfirstbank.com/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#be123c",
+   "aliases": [
+    "idfc earn",
+    "first earn"
+   ],
+   "notes": "Up to 1% on UPI spends and 25% off movies (listing); a RuPay UPI card. 1% is the listed top rate."
+  },
+  {
+   "id": "idfc-power-plus",
+   "name": "FIRST Power+ Credit Card",
+   "issuer": "IDFC FIRST Bank",
+   "annualFee": 499,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "brands": {
+    "hpcl": {
+     "rate": 6.5
+    }
+   },
+   "network": "rupay",
+   "issuerUrl": "https://www.idfcfirstbank.com/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#1d4ed8",
+   "aliases": [
+    "idfc power+",
+    "first power plus",
+    "idfc hpcl"
+   ],
+   "notes": "Up to 6.5% value-back on HPCL fuel (listing); the base rate is not known."
+  },
+  {
+   "id": "idfc-hpcl-power",
+   "name": "HPCL FIRST Power Credit Card",
+   "issuer": "IDFC FIRST Bank",
+   "annualFee": 199,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "brands": {
+    "hpcl": {
+     "rate": 5
+    }
+   },
+   "network": "rupay",
+   "issuerUrl": "https://www.idfcfirstbank.com/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#1d4ed8",
+   "aliases": [
+    "hpcl idfc",
+    "hpcl first power",
+    "hpcl"
+   ],
+   "notes": "Up to 5% on HPCL fuel (listing); the base rate is not known."
+  },
+  {
+   "id": "idfc-quantum-plus",
+   "name": "FIRST Quantum+ Credit Card",
+   "issuer": "IDFC FIRST Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {
+    "online": {
+     "rate": 2
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.idfcfirstbank.com/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#0f766e",
+   "aliases": [
+    "idfc quantum",
+    "quantum+"
+   ],
+   "notes": "Up to 2% online and 1% in store and on UPI (listing)."
+  },
+  {
+   "id": "idfc-private",
+   "name": "FIRST Private Credit Card",
+   "issuer": "IDFC FIRST Bank",
+   "annualFee": 50000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.idfcfirstbank.com/credit-card",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "idfc private"
+   ],
+   "notes": "Up to 5X on international spends (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "yes-paisasave",
+   "name": "PaisaSave Credit Card",
+   "issuer": "YES Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {
+    "travel": {
+     "rate": 6
+    },
+    "dining": {
+     "rate": 6
+    }
+   },
+   "network": "rupay",
+   "issuerUrl": "https://www.yesbank.in/personal-banking/yes-individual/cards/credit-cards",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#0f4c9c",
+   "aliases": [
+    "yes bank",
+    "yes paisasave",
+    "paisasave"
+   ],
+   "notes": "6% on travel and dining and 1% unlimited on other spends (listing). A RuPay card that works with UPI. Caps are not modelled."
+  },
+  {
+   "id": "yes-marquee",
+   "name": "Marquee Credit Card",
+   "issuer": "YES Bank",
+   "annualFee": 9999,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "yes",
+   "base": 9,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.yesbank.in/personal-banking/yes-individual/cards/credit-cards",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "yes marquee"
+   ],
+   "notes": "36 points per ₹200 online and 18 offline (counted at the offline rate). A YES Rewardz point is assumed to be worth ₹0.25, which is not confirmed."
+  },
+  {
+   "id": "yes-private",
+   "name": "Private Credit Card",
+   "issuer": "YES Bank",
+   "annualFee": 50000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.yesbank.in/personal-banking/yes-individual/cards/credit-cards",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "yes private"
+   ],
+   "notes": "Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "rbl-duet",
+   "name": "Duet Credit Card",
+   "issuer": "RBL Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.rbl.bank.in/credit-cards",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#e11d48",
+   "aliases": [
+    "rbl duet",
+    "rbl credit card",
+    "rbl"
+   ],
+   "notes": "1% cashback on eligible purchases (listing)."
+  },
+  {
+   "id": "rbl-play",
+   "name": "Play Credit Card",
+   "issuer": "RBL Bank",
+   "annualFee": 500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.rbl.bank.in/credit-cards",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#e11d48",
+   "aliases": [
+    "rbl play"
+   ],
+   "notes": "Two free movie tickets a month (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "au-ixigo",
+   "name": "ixigo AU Credit Card",
+   "issuer": "AU Small Finance Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "rupay",
+   "issuerUrl": "https://www.aubank.in/personal-banking/credit-cards",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#e8590c",
+   "aliases": [
+    "ixigo",
+    "au ixigo",
+    "au bank",
+    "au small finance"
+   ],
+   "notes": "10% on ixigo travel bookings (listing). A RuPay card; the base rate is not known."
+  },
+  {
+   "id": "au-zenith-plus",
+   "name": "Zenith+ Credit Card",
+   "issuer": "AU Small Finance Bank",
+   "annualFee": 4999,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.aubank.in/personal-banking/credit-cards",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#7f1d1d",
+   "aliases": [
+    "au zenith",
+    "zenith+"
+   ],
+   "notes": "2X on travel, dining and international (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "au-lit",
+   "name": "LIT Credit Card",
+   "issuer": "AU Small Finance Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.aubank.in/personal-banking/credit-cards",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#f59e0b",
+   "aliases": [
+    "au lit",
+    "lit"
+   ],
+   "notes": "You choose three categories; which ones and the rates are not known. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "indus-tiger",
+   "name": "Tiger Credit Card",
+   "issuer": "IndusInd Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "indus",
+   "base": 1,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.indusind.bank.in/in/en/personal/cards/credit-card.html",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "unverified": true,
+   "color": "#b45309",
+   "aliases": [
+    "indusind",
+    "indusind tiger",
+    "tiger"
+   ],
+   "notes": "Up to 6 accelerated reward points per ₹100 on eligible spends (listing). The base rate (1 point per ₹100) and the ₹0.25 point value are assumptions."
+  },
+  {
+   "id": "indus-avios",
+   "name": "Avios Visa Infinite Credit Card",
+   "issuer": "IndusInd Bank",
+   "annualFee": 10000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "miles-in",
+   "base": 3,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.indusind.bank.in/in/en/personal/cards/credit-card.html",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#0a2540",
+   "aliases": [
+    "indusind avios",
+    "avios visa infinite"
+   ],
+   "notes": "Up to 6 Avios per ₹200 (counted as 3 per ₹100). An Avios is assumed to be worth about ₹1 to ₹1.20, which is not confirmed."
+  },
+  {
+   "id": "indus-eazydiner",
+   "name": "EazyDiner IndusInd Signature",
+   "issuer": "IndusInd Bank",
+   "annualFee": 2999,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "indus",
+   "base": 1,
+   "rates": {
+    "dining": {
+     "rate": 10
+    },
+    "entertainment": {
+     "rate": 10
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.indusind.bank.in/in/en/personal/cards/credit-card.html",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#b91c1c",
+   "aliases": [
+    "eazydiner",
+    "eazydiner indusind"
+   ],
+   "notes": "10 points per ₹100 on dining, entertainment and shopping (shopping is not counted). A point is assumed to be worth ₹0.25."
+  },
+  {
+   "id": "indus-cred",
+   "name": "CRED IndusInd RuPay Credit Card",
+   "issuer": "IndusInd Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {
+    "online": {
+     "rate": 5
+    }
+   },
+   "network": "rupay",
+   "issuerUrl": "https://www.indusind.bank.in/in/en/personal/cards/credit-card.html",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "cred indusind",
+    "cred rupay",
+    "cred"
+   ],
+   "notes": "Up to 5% in CRED points online, including UPI (listing); the 1% base is assumed. A RuPay card that works with UPI."
+  },
+  {
+   "id": "kotak-pvr-inox",
+   "name": "PVR INOX Kotak Credit Card",
+   "issuer": "Kotak Mahindra Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.kotak.bank.in/en/personal-banking/cards/credit-cards.html",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#ed1c24",
+   "aliases": [
+    "pvr inox kotak",
+    "pvr kotak"
+   ],
+   "notes": "Free movie tickets each month (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "bob-cashback",
+   "name": "BOBCARD Cashback Credit Card",
+   "issuer": "BOBCARD (Bank of Baroda)",
+   "annualFee": 499,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {
+    "online": {
+     "rate": 5
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.bobcard.co.in/",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#f97316",
+   "aliases": [
+    "bobcard",
+    "bank of baroda",
+    "bob cashback",
+    "bob"
+   ],
+   "notes": "5% on domestic online spends and 1% on others (listing). Monthly caps are not modelled."
+  },
+  {
+   "id": "bob-etihad",
+   "name": "Etihad Guest Premium Credit Card",
+   "issuer": "BOBCARD (Bank of Baroda)",
+   "annualFee": 5000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "miles-in",
+   "base": 2,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.bobcard.co.in/",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "unverified": true,
+   "color": "#a16207",
+   "aliases": [
+    "bobcard etihad",
+    "etihad guest premium",
+    "etihad"
+   ],
+   "notes": "6 Etihad Guest Miles per ₹100 at Etihad and 2 per ₹100 on other spends. A mile is assumed to be worth about ₹1, which is not confirmed."
+  },
+  {
+   "id": "bob-eterna",
+   "name": "BOBCARD Eterna Credit Card",
+   "issuer": "BOBCARD (Bank of Baroda)",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.bobcard.co.in/",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#f97316",
+   "aliases": [
+    "bobcard eterna",
+    "eterna"
+   ],
+   "notes": "Named in a listing only. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "federal-paisaback",
+   "name": "Paisabazaar Paisaback Credit Card",
+   "issuer": "Federal Bank",
+   "annualFee": 500,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {
+    "groceries": {
+     "rate": 7.5
+    }
+   },
+   "network": "visa",
+   "issuerUrl": "https://www.federalbank.co.in/",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#1a56db",
+   "aliases": [
+    "paisaback",
+    "federal bank",
+    "paisabazaar paisaback",
+    "federal"
+   ],
+   "notes": "7.5% CashPoints on groceries, redeemed 1:1 (listing); the 1% base is assumed. Monthly caps are not modelled."
+  },
+  {
+   "id": "equitas-powermiles",
+   "name": "PowerMiles Credit Card",
+   "issuer": "Equitas Small Finance Bank",
+   "annualFee": 5000,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "miles-in",
+   "base": 3,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.equitasbank.com/",
+   "source": "cardinsider.com, updated 7 Oct 2026",
+   "unverified": true,
+   "color": "#7c3aed",
+   "aliases": [
+    "equitas",
+    "powermiles",
+    "equitas powermiles"
+   ],
+   "notes": "3 reward points per ₹100 and 3X on international and online spends (listing). A point is assumed to be worth about ₹1; not confirmed."
+  },
+  {
+   "id": "sbm-paisa-plus",
+   "name": "Paisa+ Credit Card",
+   "issuer": "SBM Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {
+    "online": {
+     "rate": 1.5
+    }
+   },
+   "network": "rupay",
+   "issuerUrl": "https://www.sbmbank.co.in/",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#0d9488",
+   "aliases": [
+    "sbm",
+    "sbm bank",
+    "paisa+"
+   ],
+   "notes": "Up to 1.5% online and 1% offline and on UPI (listing). A RuPay UPI card."
+  },
+  {
+   "id": "sbm-zet",
+   "name": "ZET Credit Card",
+   "issuer": "SBM Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {
+    "amazon": {
+     "rate": 5
+    }
+   },
+   "brands": {
+    "flipkart": {
+     "rate": 5
+    }
+   },
+   "network": "rupay",
+   "issuerUrl": "https://www.sbmbank.co.in/",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#0d9488",
+   "aliases": [
+    "sbm zet",
+    "zet"
+   ],
+   "notes": "5% in Amazon and Flipkart vouchers and 2% on UPI (listing); the 1% base and voucher value are assumptions."
+  },
+  {
+   "id": "utkarsh-supercard",
+   "name": "SuperCard RuPay Credit Card",
+   "issuer": "Utkarsh Small Finance Bank",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "brands": {
+    "myntra": {
+     "rate": 5,
+     "cap": 120000
+    },
+    "flipkart": {
+     "rate": 2
+    }
+   },
+   "network": "rupay",
+   "issuerUrl": "https://www.utkarsh.bank/",
+   "source": "paisabazaar.com credit card listing, Dec 2026",
+   "unverified": true,
+   "color": "#7c2d12",
+   "aliases": [
+    "utkarsh",
+    "supercard",
+    "utkarsh supercard"
+   ],
+   "notes": "5% on Myntra (capped at ₹500 a cycle) and 2% on Flipkart (listing). The issuer is not named on the listing; Utkarsh is assumed. A RuPay UPI card."
+  },
+  {
+   "id": "onecard",
+   "name": "OneCard",
+   "issuer": "OneCard (FPL)",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.getonecard.app/",
+   "source": "none (general knowledge)",
+   "unverified": true,
+   "color": "#111827",
+   "aliases": [
+    "onecard",
+    "one card",
+    "fpl"
+   ],
+   "notes": "An app-based metal card. Its rewards (more points on your top spending categories) are from memory and not modelled. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "jupiter-edge",
+   "name": "Edge CSB Credit Card",
+   "issuer": "Jupiter (CSB Bank)",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {},
+   "network": "rupay",
+   "issuerUrl": "https://jupiter.money/",
+   "source": "none (general knowledge)",
+   "unverified": true,
+   "color": "#f59e0b",
+   "aliases": [
+    "jupiter",
+    "edge csb",
+    "csb bank"
+   ],
+   "notes": "A RuPay UPI card; its rewards are from memory and not modelled. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+  },
+  {
+   "id": "kiwi-rupay",
+   "name": "Kiwi RuPay Credit Card",
+   "issuer": "Kiwi",
+   "annualFee": 0,
+   "apr": "about 42–46% a year (3.5–3.8% a month)",
+   "program": "cash",
+   "base": 1,
+   "rates": {},
+   "network": "rupay",
+   "issuerUrl": "https://gokiwi.in/",
+   "source": "none (cardmaven.in lists Kiwi among fintech cards)",
+   "unverified": true,
+   "color": "#65a30d",
+   "aliases": [
+    "kiwi",
+    "kiwi rupay"
+   ],
+   "notes": "A RuPay credit card for UPI payments; its rewards are not known. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
   }
  ]
 }
