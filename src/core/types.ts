@@ -43,6 +43,8 @@ export interface Program {
   bestCents: number;
   /** Cents per point when cashed out or used as a statement credit, or for airline and hotel programs a typical low-effort redemption. */
   cashCents: number;
+  /** Where the value comes from and how firm it is, shown beside the value. */
+  note?: string;
 }
 
 export interface Rate {

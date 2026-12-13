@@ -1,4 +1,5 @@
 import type { CategoryId, Network } from './types';
+import type { Loyalty } from './regions/uk-loyalty';
 
 /**
  * Common merchants, the category card issuers usually give them, and anything worth knowing at the register.
@@ -13,6 +14,8 @@ export interface Merchant {
   accepts?: Network[];
   note?: string;
   /** What the business charges for paying by credit card, if it does. Only filled in from the business's own published page. */
+  /** A shop loyalty scheme that earns on top of the card (UK Clubcard, Nectar). */
+  loyalty?: Loyalty;
   surcharge?: { text: string; source: string; checked: string };
 }
 
