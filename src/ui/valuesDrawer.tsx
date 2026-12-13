@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { programs } from '../core/catalog';
+import { REGION } from '../core/region';
 import type { Card } from '../core/types';
 import { baseCents, valueHint } from './valueOverrides';
 
@@ -13,10 +14,16 @@ export function ValuesDrawer({ held, values, onChange }: { held: Card[]; values:
   return (
     <details className="values-drawer">
       <summary>Advanced: point values</summary>
-      <p className="note">
-        Points mode counts each currency at these cents per point. The defaults are typical transfer-partner values, rounded down from published estimates
-        (the lower of NerdWallet, November 2026, and The Points Guy, December 2026). A currency only gets that value if a card in your wallet can transfer or boost it; otherwise it counts at cash-out value. Change one to match how you actually redeem. Saved only in this browser. The guide pages use the defaults.
-      </p>
+      {REGION.id === 'us' ? (
+        <p className="note">
+          Points mode counts each currency at these cents per point. The defaults are typical transfer-partner values, rounded down from published estimates
+          (the lower of NerdWallet, November 2026, and The Points Guy, December 2026). A currency only gets that value if a card in your wallet can transfer or boost it; otherwise it counts at cash-out value. Change one to match how you actually redeem. Saved only in this browser. The guide pages use the defaults.
+        </p>
+      ) : (
+        <p className="note">
+          Points mode counts each currency at these {REGION.id === 'uk' ? 'pence' : 'rupees'} per point. {REGION.id === 'uk' ? 'Nectar and Clubcard come from Which? and MoneySavingExpert; Avios and Virgin Points are rough estimates for a typical flight redemption.' : 'The defaults are typical best-use values.'} Change one to match how you actually redeem. Saved only in this browser. The guide pages use the defaults.
+        </p>
+      )}
       <ul className="values-list">
         {ids.map((id) => {
           const p = programs[id];
@@ -41,10 +48,11 @@ export function ValuesDrawer({ held, values, onChange }: { held: Card[]; values:
                   }}
                   onBlur={() => setDraft((d) => { const { [id]: _drop, ...rest } = d; return rest; })}
                 />
-                <span>¢</span>
+                <span>{REGION.valueSymbol}</span>
               </span>
+              {p.note && <small className="cpp-hint">{p.note}</small>}
               {!overridden && valueHint(id, heldIds, nameOf) && <small className="cpp-hint">{valueHint(id, heldIds, nameOf)}</small>}
-              <small>{overridden ? `Default ${baseCents(id, heldIds)}¢` : 'Default'}</small>
+              <small>{overridden ? `Default ${baseCents(id, heldIds)}${REGION.valueSymbol}` : 'Default'}</small>
               {overridden && (
                 <button type="button" className="linkish" onClick={() => { setDraft((d) => { const { [id]: _drop, ...rest } = d; return rest; }); onChange(id, null); }}>
                   Reset

@@ -98,3 +98,22 @@ describe('UK issuer coverage', () => {
     }
   });
 });
+
+describe('UK loyalty stacking and point values in pence', () => {
+  it('attaches Clubcard, Nectar, Boots and Superdrug schemes to their shops, with the value back', async () => {
+    const m = await import('../src/core/merchants');
+    const l = (n: string) => m.findMerchant(n)?.loyalty;
+    expect(l('tesco')).toMatchObject({ scheme: 'Tesco Clubcard', percent: 1 });
+    expect(l("sainsbury's")).toMatchObject({ scheme: 'Nectar', percent: 0.5 });
+    expect(l('boots')?.percent).toBe(3);
+    expect(l('superdrug')?.percent).toBe(1);
+    expect(l('aldi')).toBeUndefined();
+    expect(m.findMerchant('tesco petrol')?.loyalty).toBeUndefined();
+  });
+
+  it('keeps point values in pence and says where the figure comes from', () => {
+    expect(cat.programs.nectar.bestCents).toBe(0.5);
+    expect(cat.programs.clubcard.cashCents).toBe(1);
+    for (const id of ['clubcard', 'nectar', 'avios-uk', 'virgin'] as const) expect(cat.programs[id].note, id).toBeTruthy();
+  });
+});

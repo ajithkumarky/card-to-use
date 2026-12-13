@@ -18,25 +18,25 @@
    "id": "clubcard",
    "name": "Tesco Clubcard points",
    "bestCents": 2,
-   "cashCents": 1
+   "cashCents": 1, "note": "1 Clubcard point = 1p off at Tesco (Which?, Dec 2026). Partner rewards can stretch it, so the 2p figure is a rough best case, not a promise."
   },
   {
    "id": "virgin",
    "name": "Virgin Points",
    "bestCents": 1.2,
-   "cashCents": 0.5
+   "cashCents": 0.5, "note": "Estimate for a typical flight redemption, not an official value. Clubcard points could be turned into Virgin Points at a 2.5x boost in 2022 (Which?); check the current rate."
   },
   {
    "id": "nectar",
    "name": "Nectar points",
    "bestCents": 0.5,
-   "cashCents": 0.5
+   "cashCents": 0.5, "note": "1 Nectar point is usually worth 0.5p in store at Sainsbury's (MoneySavingExpert, Dec 2026). Older 2x and 3x partner boosts have mostly ended."
   },
   {
    "id": "avios-uk",
    "name": "Avios",
    "bestCents": 1.2,
-   "cashCents": 0.8
+   "cashCents": 0.8, "note": "Estimate for a typical flight redemption, not an official value. Your own best use may differ."
   },
   {
    "id": "jlp",
