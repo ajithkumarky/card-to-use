@@ -14,6 +14,7 @@ import { NearbyStores } from './nearby';
 import { CATEGORY_SLUGS } from '../seo/pages';
 import { GUIDE_BASE, REGION } from '../core/region';
 import { ukTips } from '../core/regions/uk-tips';
+import { inTips } from '../core/regions/in-tips';
 import { LOYALTY_SOURCE } from '../core/regions/uk-loyalty';
 
 /** Places to pay, offered as suggestions: the merchant directory plus the brands whose cards pay a bonus. */
@@ -316,6 +317,9 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
               )}
               {REGION.id === 'uk' && cat && !unsure && ukTips({ category: cat, network: best.card.network, abroad }).map((t) => (
                 <p className="note uk-tip" key={t.id}>💷 {t.text} <a href={t.source} target="_blank" rel="noopener noreferrer">Source</a></p>
+              ))}
+              {REGION.id === 'in' && cat && !unsure && inTips({ category: cat, issuer: best.card.issuer, network: best.card.network, abroad, annualFee: best.card.annualFee, issuerUrl: best.card.issuerUrl, cardName: best.card.name }).map((t) => (
+                <p className="note in-tip" key={t.id}>💡 {t.text} <a href={t.source} target="_blank" rel="noopener noreferrer">Source</a></p>
               ))}
               {onlineOnly(best) && <p className="note">This rate applies to online orders only. In a store it earns the everyday rate.</p>}
               {rest[0] && rest[0].cents === best.cents && rest[0].accepted !== false && <p className="note">{rest[0].card.name} earns the same here.</p>}

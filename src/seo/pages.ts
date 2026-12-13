@@ -18,6 +18,7 @@ import { officialSite } from '../core/issuers';
 import { POINT_HELP } from '../ui/format';
 import { REGION, regionKey } from '../core/region';
 import { ukTips } from '../core/regions/uk-tips';
+import { inTips } from '../core/regions/in-tips';
 import { LOYALTY_SOURCE } from '../core/regions/uk-loyalty';
 import { rankForPurchase, type PurchasePick } from '../core/recommend';
 import { SOURCES, issuerPage, offerFor, quarterLabel, quarterOf, type RotatingFeed, type RotatingOffer } from '../core/rotating';
@@ -109,7 +110,7 @@ if (REGION.id === 'uk') Object.assign(CATEGORY_PHRASE, { gas: 'petrol and EV cha
 
 /** Merchants with their own page, by the name in MERCHANTS. Picked for how often people search for them. */
 const MERCHANT_PAGES_BY_REGION: Record<string, string[]> = {
-  in: ['Swiggy', 'Zomato', 'Amazon', 'Flipkart', 'BigBasket', 'Blinkit', 'Myntra', 'IndiGo', 'MakeMyTrip', 'Uber', 'Ola', 'BookMyShow', 'Indian Oil', 'Reliance Digital', 'Apollo Pharmacy', 'Netflix', 'Airtel', 'Zepto', 'Nykaa', 'Croma', 'DMart', 'Cleartrip', 'IRCTC'],
+  in: ['Swiggy', 'Zomato', 'Amazon', 'Flipkart', 'BigBasket', 'Blinkit', 'Myntra', 'IndiGo', 'MakeMyTrip', 'Uber', 'Ola', 'BookMyShow', 'Indian Oil', 'Reliance Digital', 'Apollo Pharmacy', 'Netflix', 'Airtel', 'Zepto', 'Nykaa', 'Croma', 'DMart', 'Cleartrip', 'IRCTC', 'Swiggy Instamart', 'Amazon Pay', 'Ajio', 'Meesho', 'Tata CLiQ', 'Lenskart', 'Bharat Petroleum', 'Hindustan Petroleum', 'Shell', 'Air India', 'Akasa Air', 'Taj Hotels', 'OYO', 'Goibibo', 'EaseMyTrip', 'Rapido', 'Hotstar', 'Spotify', 'Tata 1mg', 'PharmEasy', 'JioMart', 'Reliance Smart', 'Domino\'s', 'McDonald\'s', 'Starbucks', 'Cafe Coffee Day', 'Decathlon', 'Jio', 'Tata Power', 'HDFC SmartBuy'],
   uk: ['Tesco', "Sainsbury's", 'Asda', 'Morrisons', 'Waitrose', 'Aldi', 'Lidl', 'Amazon', 'Uber', 'Deliveroo', 'Costa Coffee', 'Greggs', 'Pret A Manger', 'Netflix', 'Trainline', 'easyJet', 'British Airways', 'Ryanair', 'Jet2', 'Virgin Atlantic', 'Premier Inn', 'Boots', 'Superdrug', 'TfL', 'Shell', 'BP', 'John Lewis', "Marks & Spencer", 'Primark', 'Just Eat', 'Co-op Food', 'Iceland', 'Ocado', 'Wetherspoon', 'Argos', 'Currys', 'B&Q', 'Spotify', 'Ticketmaster'],
 };
 const MERCHANT_PAGES_US = [
@@ -490,7 +491,7 @@ function merchantPage(m: Merchant): Page {
       what: m.name,
       refused: m.accepts ? libraryCards.filter((c) => !all.some((p) => p.card.id === c.id)) : [],
       bizDefault: true,
-      tail: `${REGION.id === 'uk' ? ukTips({ category: m.category }).map((t) => `<p class="note">💷 ${esc(t.text)} <a href="${t.source}" rel="noopener">Source</a></p>`).join('') : ''}${m.name === 'Costco' ? ROTATING_NOTE_COSTCO : ROTATING_NOTE}
+      tail: `${REGION.id === 'uk' ? ukTips({ category: m.category }).map((t) => `<p class="note">💷 ${esc(t.text)} <a href="${t.source}" rel="noopener">Source</a></p>`).join('') : ''}${REGION.id === 'in' ? inTips({ category: m.category }).map((t) => `<p class="note">💡 ${esc(t.text)} <a href="${t.source}" rel="noopener">Source</a></p>`).join('') : ''}${m.name === 'Costco' ? ROTATING_NOTE_COSTCO : ROTATING_NOTE}
 ${cta(`Check your cards for ${m.name}`, m.name)}`,
     }),
   };

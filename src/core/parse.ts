@@ -53,7 +53,8 @@ export function guessColumns(headers: string[]): ColumnMap {
   return {
     date: firstOf(find(/trans.*date|txn.*date/i), find(/^date$/i), find(/date/i, /post/i), find(/date/i), find(/^posted\b|^post(ing)?\b/i)),
     description: firstOf(find(/desc|narration|particulars|transaction details/i), find(/merchant|payee/i), find(/^name$|details|memo/i)),
-    amount: debit >= 0 ? find(/^amount$|amount/i, /debit|credit/i) : find(/amount|amt/i),
+    // An "Intl. Amount" column (the foreign-currency figure on ICICI statements) is not the amount charged in rupees.
+    amount: debit >= 0 ? find(/^amount$|amount/i, /debit|credit/i) : firstOf(find(/amount|amt/i, /intl|international|foreign|forex|original|\bfx\b/i), find(/amount|amt/i)),
     debit,
     credit: find(/^credit|credit amount|deposit|money in|paid in/i, /card/i),
     category: find(/categ/i),

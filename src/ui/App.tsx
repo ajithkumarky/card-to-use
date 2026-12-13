@@ -1027,7 +1027,7 @@ function Start(props: {
         <ol className="steps">
           <li>
             <b>Export a statement or CSV.</b>
-            <span>Download a monthly PDF statement or CSV/Excel export from your bank or card issuer. You can add several files to combine them.{REGION.id === 'uk' && ' CSV exports from Monzo, Barclays, HSBC, Lloyds and American Express UK are read directly; transfers, salary, direct debits and pot moves are skipped.'}</span>
+            <span>Download a monthly PDF statement or CSV/Excel export from your bank or card issuer. You can add several files to combine them.{REGION.id === 'uk' && ' CSV exports from Monzo, Barclays, HSBC, Lloyds and American Express UK are read directly; transfers, salary, direct debits and pot moves are skipped.'}{REGION.id === 'in' && ' CSV exports from HDFC Bank, ICICI Bank, SBI Card and Axis Bank are read directly, with ₹ and lakh amounts, Dr/Cr marks and dd/mm dates; card bill payments, GST and fee lines are skipped.'}</span>
           </li>
           <li>
             <b>Drop it here.</b>

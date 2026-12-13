@@ -181,8 +181,7 @@ function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onP
  */
 function DemoVideo() {
   const [playing, setPlaying] = useState(false);
-  if (REGION.id === 'in') return null;
-  const base = REGION.id === 'uk' ? '/demo/tapright-demo-uk' : '/demo/tapright-demo';
+  const base = REGION.id === 'us' ? '/demo/tapright-demo' : `/demo/tapright-demo-${REGION.id}`;
   return (
     <section className="demo" aria-labelledby="demo-h">
       <h2 id="demo-h">See it in action</h2>
@@ -197,7 +196,7 @@ function DemoVideo() {
           <button type="button" className="demo-play" onClick={() => setPlaying(true)} aria-label="Play the 1-minute narrated demo">
             <img src={`${base}-poster.jpg`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
             <span className="demo-btn" aria-hidden="true">▶</span>
-            <span className="demo-len">{REGION.id === 'uk' ? '1:08' : '1:12'} · voiceover and captions</span>
+            <span className="demo-len">{{ us: '1:12', uk: '1:08', in: '1:14' }[REGION.id]} · voiceover and captions</span>
           </button>
         )}
       </div>
