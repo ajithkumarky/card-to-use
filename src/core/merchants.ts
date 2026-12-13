@@ -1,6 +1,7 @@
 import { namePattern, simple, type Merchant } from './merchant-kit';
 import { IN_MERCHANTS } from './regions/in-merchants';
 import { UK_MERCHANTS } from './regions/uk-merchants';
+import { UK_LOYALTY } from './regions/uk-loyalty';
 import { REGION, type RegionId } from './region';
 
 export type { Merchant };
@@ -204,6 +205,8 @@ for (const m of US_MERCHANTS) {
   const s = SURCHARGES[m.name];
   if (s) m.surcharge = { ...s, checked: CHECKED };
 }
+
+for (const m of UK_MERCHANTS) if (UK_LOYALTY[m.name]) m.loyalty = UK_LOYALTY[m.name];
 
 const DIRECTORIES: Record<RegionId, Merchant[]> = { us: US_MERCHANTS, in: IN_MERCHANTS, uk: UK_MERCHANTS };
 

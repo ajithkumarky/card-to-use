@@ -13,6 +13,7 @@ import { track } from './usage';
 import { NearbyStores } from './nearby';
 import { CATEGORY_SLUGS } from '../seo/pages';
 import { GUIDE_BASE, REGION } from '../core/region';
+import { LOYALTY_SOURCE } from '../core/regions/uk-loyalty';
 
 /** Places to pay, offered as suggestions: the merchant directory plus the brands whose cards pay a bonus. */
 const SUGGESTIONS = [...new Set([...MERCHANTS.map((m) => m.name), ...Object.values(BRANDS).map((b) => b.name.split(',')[0])])].sort((a, b) =>
@@ -237,6 +238,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
             </div>
           </div>
           {known && !chosen && known.note && <p className="matched-note">{known.note}</p>}
+          {known && !chosen && known.loyalty && <p className="matched-note loyalty-note">🛍️ Also scan your {known.loyalty.scheme}: {known.loyalty.earn} (about {known.loyalty.percent}% back). It adds to what your card earns.{known.loyalty.note ? ` ${known.loyalty.note}` : ''} <a href={LOYALTY_SOURCE} target="_blank" rel="noopener noreferrer">Source</a></p>}
           {known && !chosen && known.surcharge && <p className="matched-note surcharge-note">💳 Card fee: {known.surcharge.text} <a href={known.surcharge.source} target="_blank" rel="noopener noreferrer">Source</a></p>}
           {changing && (
             <CatChips cat={cat} onPick={(k) => { setChosen(k); setChanging(false); }} />
