@@ -71,3 +71,13 @@ describe('UK', () => {
     expect(rec.unmatchedLabels(st, held)).toEqual([]);
   });
 });
+
+describe('UK card search', () => {
+  it('finds the cards people type: Barclaycard cashback, M&S, MBNA and HSBC', () => {
+    const find = (q: string) => cat.libraryCards.filter((c) => [`${c.issuer} ${c.name}`.toLowerCase(), ...c.aliases].some((a) => a.includes(q)));
+    expect(find('barclaycard cash back').map((c) => c.id)).toContain('barclaycard-rewards');
+    expect(find('m&s').length).toBeGreaterThan(0);
+    expect(find('mbna').length).toBeGreaterThan(0);
+    expect(find('hsbc').length).toBeGreaterThan(1);
+  });
+});

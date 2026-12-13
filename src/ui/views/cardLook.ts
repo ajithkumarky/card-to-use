@@ -205,7 +205,7 @@ Object.assign(MONO, {
   'amex-rewards-uk': 'Rewards', 'amex-cashback-everyday': 'Cashback', 'amex-cashback-uk': 'Cashback', 'amex-nectar': 'Nectar', 'ba-amex': 'BA', 'ba-amex-premium-plus': 'BA Plus',
   'barclaycard-rewards': 'Rewards', 'barclaycard-avios': 'Avios', 'barclaycard-avios-plus': 'Avios+', 'tesco-clubcard': 'Clubcard', 'virgin-reward-plus': 'Reward+',
   'virgin-reward': 'Reward', 'lloyds-ultra': 'Ultra', 'santander-all-in-one': 'All-in-1', 'santander-rewards': 'Rewards', 'asda-money': 'Asda', 'jlp-card': 'JL',
-  'hsbc-rewards': 'Rewards', 'amazon-barclaycard': 'Amazon', 'halifax-clarity': 'Clarity', 'nationwide-credit': 'Nationwide', 'natwest-reward': 'Reward',
+  'hsbc-rewards': 'Rewards', 'amazon-barclaycard': 'Amazon', 'halifax-clarity': 'Clarity', 'nationwide-credit': 'Nationwide', 'natwest-reward': 'Reward', 'ms-rewards': 'M&S', 'ms-purchase-plus': 'M&S Plus', 'mbna-platinum': 'MBNA', 'hsbc-cashback': 'Cashback', 'barclaycard-platinum': 'Platinum', 'lloyds-platinum': 'Platinum', 'natwest-platinum': 'Platinum', 'capital-one-classic-uk': 'Cap One', 'aqua-classic': 'Aqua', 'vanquis-chrome': 'Vanquis',
 });
 /** Cards in another country that carry the same metal finish as a US Amex. */
 const SHARED_LOOK: Record<string, string> = {
