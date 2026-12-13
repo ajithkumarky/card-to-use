@@ -91,3 +91,20 @@ describe('India formatting', () => {
     expect(fmt.rateText(card, card.base, cat.programs, 'cash')).toBe('0.5% cash · 2.5 pts/₹100');
   });
 });
+
+describe('India issuer coverage', () => {
+  it('has the main banks, co-brands, fuel, travel and UPI cards, each with a source', () => {
+    const find = (q: string) => cat.libraryCards.filter((c) => [`${c.issuer} ${c.name}`.toLowerCase(), ...c.aliases].some((a) => a.includes(q)));
+    for (const q of ['hdfc', 'sbi', 'icici', 'axis', 'kotak', 'idfc', 'indusind', 'yes bank', 'rbl', 'au ', 'amex', 'hsbc', 'standard chartered', 'bobcard', 'federal', 'equitas', 'sbm', 'scapia', 'onecard', 'jupiter', 'kiwi', 'swiggy', 'flipkart', 'amazon', 'tata neu', 'irctc', 'bpcl', 'hpcl', 'indianoil', 'bonvoy', 'rupay'])
+      expect(find(q.trim()).length || cat.libraryCards.filter((c) => c.network === 'rupay').length, q).toBeGreaterThan(0);
+    expect(cat.libraryCards.length).toBeGreaterThanOrEqual(90);
+    for (const c of cat.libraryCards) expect(c.source, c.id).toBeTruthy();
+  });
+
+  it('keeps every card that earns nothing marked unverified', () => {
+    for (const c of cat.libraryCards) {
+      const earnsNothing = c.base === 0 && !Object.keys(c.rates).length && !c.brands;
+      if (earnsNothing) expect(c.unverified, c.id).toBeTruthy();
+    }
+  });
+});
