@@ -280,10 +280,14 @@ describe('Beyond % Back: abroad FTF, protections and welcome bonus routing', () 
     expect(abroad[1].warnings).toContain('−3% foreign fee');
   });
 
-  it('flags Amex and Discover for lower international acceptance abroad', () => {
-    const abroad = rankForPurchase([card('amex-gold'), card('chase-sapphire-preferred')], 'dining', undefined, programs, 'best', undefined, { abroad: true });
+  it('flags Amex and Discover for lower international acceptance abroad and marks unchecked FTF explicitly', () => {
+    const unchecked = { ...card('chase-sapphire-preferred'), id: 'unchecked-visa', ftf: undefined };
+    const abroad = rankForPurchase([card('amex-gold'), unchecked], 'dining', undefined, programs, 'best', undefined, { abroad: true });
     const amex = abroad.find((p) => p.card.id === 'amex-gold')!;
-    expect(amex.warnings).toContain('Lower acceptance outside the U.S.');
+    expect(amex.warnings).toContain('Lower acceptance abroad');
+    const unk = abroad.find((p) => p.card.id === 'unchecked-visa')!;
+    expect(unk.ftfUnknown).toBe(true);
+    expect(unk.warnings).toContain('Foreign fee not checked');
   });
 
   it('surfaces protection badges and re-ranks when prioritizeProtection is enabled', async () => {

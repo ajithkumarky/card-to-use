@@ -277,10 +277,16 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
               <p className="answer-rate">
                 {rateText(best.card, best.rate, programs, mode)}
                 {onlineOnly(best) && <OnlineOnly />}
-                {abroad && best.ftfPenalty ? <span className="warn-chip">−{best.ftfPenalty}% foreign fee</span> : abroad ? <span className="perk-chip">No foreign fee</span> : null}
+                {abroad && best.ftfPenalty ? (
+                  <span className="warn-chip">−{best.ftfPenalty}% foreign fee</span>
+                ) : abroad && best.ftfUnknown ? (
+                  <span className="warn-chip muted">Foreign fee not checked</span>
+                ) : abroad ? (
+                  <span className="perk-chip">No foreign fee</span>
+                ) : null}
                 {best.protection && <span className={`perk-chip${best.protection.strong ? ' strong' : ''}`}>🛡 {best.protection.label}</span>}
               </p>
-              {best.warnings?.filter((w) => !w.includes('foreign fee')).map((w) => (
+              {best.warnings?.filter((w) => !/foreign fee/i.test(w)).map((w) => (
                 <p className="note warn-note" key={w}>⚠ {w}</p>
               ))}
               {protectedRunner && (

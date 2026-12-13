@@ -32,7 +32,7 @@ export const UK_RULES: RegionRules = {
     [/health|pharma|chemist/, 'drugstore'],
     [/entertain|cinema|leisure/, 'entertainment'],
   ],
-  labels: { gas: 'Petrol and EV charging', wholesale: 'Cash and carry', utilities: 'Bills and utilities' },
+  labels: { gas: 'Petrol and EV charging', drugstore: 'Chemists and pharmacies', wholesale: 'Cash and carry', utilities: 'Bills and utilities' },
   paymentPattern: /standing order|\bpot_|savings pot|\b(to|from) (savings|pot)\b|direct debit|\bdd payment|faster payment|\bbacs\b|bill payment|online payment|payment received|payment - thank/,
   notPurchasePattern: /\bsalary\b|\bwages\b|\bbgc\b|non[- ]sterling (transaction )?fee|foreign (usage|transaction) (fee|charge)|cash advance|late (payment )?fee|annual fee|interest (charged|charge)|\bcashback (credit|payment|received)\b|points? redemption/,
 };

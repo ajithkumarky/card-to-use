@@ -380,7 +380,7 @@ export function App() {
   const unmatched = plan.baselineKind === 'actual' ? Math.round((1 - plan.matchedShare) * 100) : 0;
   const unmatchedList = unmatched > 0 ? unmatchedLabels(transactions, heldCards, cardLabels).slice(0, 3) : [];
   const unmatchedNames = unmatchedList.map((u) => `“${u.label}” (${u.count})`).join(', ');
-  const looksHigh = plan.yearlySpend > 500000 || (plan.yearlySpend > 0 && plan.total / plan.yearlySpend > 0.08);
+  const looksHigh = plan.yearlySpend > REGION.highSpend || (plan.yearlySpend > 0 && plan.total / plan.yearlySpend > 0.08);
   const hasPdf = statements.some((s) => /\.pdf$/i.test(s.name));
   const loaded = source !== 'none';
   const showNumbers = loaded && !guiding && !missing.length && !asking && heldCards.length > 0;

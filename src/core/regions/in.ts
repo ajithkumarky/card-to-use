@@ -33,7 +33,7 @@ export const IN_RULES: RegionRules = {
     [/medical|pharma|health/, 'drugstore'],
     [/entertain|movie|cinema/, 'entertainment'],
   ],
-  labels: { gas: 'Fuel and EV charging', amazon: 'Amazon', wholesale: 'Cash and carry', utilities: 'Bills, recharges and utilities' },
+  labels: { gas: 'Fuel and EV charging', drugstore: 'Pharmacies', amazon: 'Amazon', wholesale: 'Cash and carry', utilities: 'Bills, recharges and utilities' },
   // Money moving rather than buying: card bill payments, and the taxes, fees and credits banks add as their own lines.
   paymentPattern: /cc payment|repayment|payment received|bbps\s*(payment|cr)|neft|imps|net\s*banking|autodebit|auto debit|infinity payment|bill ?desk.*card/,
   notPurchasePattern: /\b(igst|cgst|sgst|gst)\b|fuel surcharge|surcharge waiver|late (payment )?(fee|charge)|over ?limit|joining fee|annual fee|renewal fee|emi (processing|conversion)|processing fee|interest (charge|debit)|\bfinance charges?\b|\bcashback (credit|received)\b|reward points? redemption|\breversal\b|\bwaiver\b/,

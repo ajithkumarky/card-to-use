@@ -9,3 +9,6 @@ dist
 # Playwright
 test-results/
 playwright-report/
+
+# Python wheels (demo narration tooling)
+*.whl

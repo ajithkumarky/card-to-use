@@ -318,6 +318,8 @@ export interface PurchasePick {
   rawCents?: number;
   /** Foreign transaction fee subtracted when abroad (cents per dollar, e.g. 3 for 3%). */
   ftfPenalty?: number;
+  /** True when abroad mode is active and this card's foreign transaction fee hasn't been checked yet. */
+  ftfUnknown?: boolean;
   /** Effective cents per dollar added while chasing an active sign-up bonus. */
   subBoostCents?: number;
   /** Dollars left to spend on an active sign-up bonus. */
@@ -369,19 +371,22 @@ export function rankForPurchase(
 
     let cents = rawCents;
     let ftfPenalty: number | undefined;
+    let ftfUnknown: boolean | undefined;
     let subBoostCents: number | undefined;
     let subRemaining: number | undefined;
     const warnings: string[] = [];
 
     if (ctx?.abroad) {
-      const ftf = card.ftf ?? 0;
-      if (ftf > 0) {
-        ftfPenalty = ftf;
-        cents -= ftf;
-        warnings.push(`−${ftf}% foreign fee`);
+      if (card.ftf === undefined) {
+        ftfUnknown = true;
+        warnings.push('Foreign fee not checked');
+      } else if (card.ftf > 0) {
+        ftfPenalty = card.ftf;
+        cents -= card.ftf;
+        warnings.push(`−${card.ftf}% foreign fee`);
       }
       if (card.network === 'amex' || card.network === 'discover') {
-        warnings.push('Lower acceptance outside the U.S.');
+        warnings.push('Lower acceptance abroad');
       }
     }
 
@@ -401,6 +406,7 @@ export function rankForPurchase(
       cents,
       rawCents,
       ...(ftfPenalty ? { ftfPenalty } : {}),
+      ...(ftfUnknown ? { ftfUnknown } : {}),
       ...(subBoostCents ? { subBoostCents, subRemaining } : {}),
       ...(warnings.length ? { warnings } : {}),
       ...(protection ? { protection } : {}),
