@@ -648,6 +648,132 @@
     "hsbc cash back"
    ],
    "notes": "Placeholder so the card can be picked: its cashback rate is not checked, so spending earns nothing in the model. Add it as a custom card with your rate if you hold it."
+  },
+  {
+   "id": "barclaycard-platinum",
+   "name": "Platinum Credit Card",
+   "issuer": "Barclaycard",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "visa",
+   "issuerUrl": "https://www.barclaycard.co.uk/personal/credit-cards",
+   "source": "none (general knowledge)",
+   "unverified": true,
+   "color": "#00aeef",
+   "aliases": [
+    "barclaycard platinum",
+    "barclaycard 0%",
+    "barclaycard balance transfer"
+   ],
+   "notes": "Placeholder so the card can be picked: it is mainly a 0% or low-rate card, and any rewards, fees and rates are not checked, so spending earns nothing in the model. Add it as a custom card with your own terms if they differ."
+  },
+  {
+   "id": "lloyds-platinum",
+   "name": "Platinum Credit Card",
+   "issuer": "Lloyds Bank",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.lloydsbank.com/credit-cards.html",
+   "source": "none (general knowledge)",
+   "unverified": true,
+   "color": "#006a4d",
+   "aliases": [
+    "lloyds platinum",
+    "lloyds credit card",
+    "lloyds 0%"
+   ],
+   "notes": "Placeholder so the card can be picked: it is mainly a 0% or low-rate card, and any rewards, fees and rates are not checked, so spending earns nothing in the model. Add it as a custom card with your own terms if they differ."
+  },
+  {
+   "id": "natwest-platinum",
+   "name": "Platinum Credit Card",
+   "issuer": "NatWest",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.natwest.com/credit-cards/",
+   "source": "none (general knowledge)",
+   "unverified": true,
+   "color": "#42145f",
+   "aliases": [
+    "natwest platinum",
+    "natwest credit card",
+    "natwest 0%"
+   ],
+   "notes": "Placeholder so the card can be picked: it is mainly a 0% or low-rate card, and any rewards, fees and rates are not checked, so spending earns nothing in the model. Add it as a custom card with your own terms if they differ."
+  },
+  {
+   "id": "capital-one-classic-uk",
+   "name": "Classic Credit Card",
+   "issuer": "Capital One",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.capitalone.co.uk/credit-cards/",
+   "source": "none (general knowledge)",
+   "unverified": true,
+   "color": "#d03027",
+   "aliases": [
+    "capital one",
+    "capital one classic",
+    "capital one uk"
+   ],
+   "notes": "Placeholder for Capital One's UK credit-builder cards: rewards, fees and rates are not checked, so spending earns nothing in the model. Add it as a custom card with your own terms if they differ."
+  },
+  {
+   "id": "aqua-classic",
+   "name": "Aqua Classic Credit Card",
+   "issuer": "Aqua",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.aquacard.co.uk/",
+   "source": "none (general knowledge)",
+   "unverified": true,
+   "color": "#0d9488",
+   "aliases": [
+    "aqua",
+    "aqua credit card",
+    "aqua reward"
+   ],
+   "notes": "Placeholder for Aqua's credit-builder cards: rewards, fees and rates are not checked, so spending earns nothing in the model. Add it as a custom card with your own terms if they differ."
+  },
+  {
+   "id": "vanquis-chrome",
+   "name": "Chrome Credit Card",
+   "issuer": "Vanquis",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.vanquis.co.uk/credit-cards",
+   "source": "none (general knowledge)",
+   "unverified": true,
+   "color": "#6d28d9",
+   "aliases": [
+    "vanquis",
+    "vanquis credit card",
+    "vanquis chrome"
+   ],
+   "notes": "Placeholder for Vanquis's credit-builder cards: rewards, fees and rates are not checked, so spending earns nothing in the model. Add it as a custom card with your own terms if they differ."
   }
  ]
 }
