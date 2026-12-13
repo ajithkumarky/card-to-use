@@ -7,6 +7,7 @@ export const UK_RULES: RegionRules = {
     virgin: { name: 'Virgin Atlantic', pattern: /virgin\s*atlantic|virginatlantic/, category: 'airfare' },
     ba: { name: 'British Airways', pattern: /british\s*airways|\bba\.com|\bba\s*(flight|holidays)/, category: 'airfare' },
     johnlewis: { name: 'John Lewis and Waitrose', pattern: /john\s*lewis|waitrose/, category: 'other' },
+    mands: { name: 'Marks & Spencer', pattern: /marks\s*(&|and)?\s*spencer|\bm\s*&\s*s\b|\bm and s\b/, category: 'other' },
     asda: { name: 'Asda', pattern: /\basda\b(?!\s*(money|petrol|fuel|pharmacy))/, category: 'groceries' },
   },
   accepts: {},

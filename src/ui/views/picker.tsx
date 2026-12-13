@@ -28,7 +28,7 @@ const POPULAR_BY_REGION: Record<string, string[]> = {
   ],
   uk: [
     'barclaycard-rewards', 'amex-preferred-gold', 'amex-platinum-uk', 'tesco-clubcard', 'virgin-reward-plus', 'ba-amex', 'lloyds-ultra', 'santander-all-in-one',
-    'amex-cashback-everyday', 'barclaycard-avios', 'amazon-barclaycard', 'jlp-card', 'amex-nectar', 'hsbc-rewards',
+    'amex-cashback-everyday', 'barclaycard-avios', 'amazon-barclaycard', 'jlp-card', 'amex-nectar', 'hsbc-rewards', 'ms-rewards', 'mbna-platinum',
   ],
 };
 

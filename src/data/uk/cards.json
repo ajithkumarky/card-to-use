@@ -49,6 +49,12 @@
    "name": "HSBC Rewards points",
    "bestCents": 1,
    "cashCents": 1
+  },
+  {
+   "id": "mands",
+   "name": "M&S Bank points",
+   "bestCents": 1,
+   "cashCents": 1
   }
  ],
  "cards": [
@@ -66,7 +72,12 @@
    "source": "barclaycard.co.uk, 11 Dec 2026",
    "color": "#00aeef",
    "aliases": [
-    "barclaycard rewards"
+    "barclaycard rewards",
+    "barclaycard cashback",
+    "barclaycard cash back",
+    "barclay card cashback",
+    "barclaycard",
+    "barclays cashback"
    ],
    "notes": "0.25% cashback on purchases, paid once a year. No fee for spending or withdrawing cash abroad.",
    "ftf": 0
@@ -436,7 +447,10 @@
    "source": "moneytothemasses.com, 2 Dec 2026",
    "color": "#db0011",
    "aliases": [
-    "hsbc rewards"
+    "hsbc rewards",
+    "hsbc",
+    "hsbc credit card",
+    "hsbc cashback"
    ],
    "notes": "1 point per £5 (0.2 a £1), a point is 1p. 10 points per £1 at selected retailers is not counted because the list changes. Welcome and anniversary points are not counted. Overseas fee not checked."
   },
@@ -540,6 +554,100 @@
     "rbs reward"
    ],
    "notes": "The Reward card pays cash for spending at partner retailers and has a fee. The rate was not found, so only the fee is listed and spending earns nothing in the model."
+  },
+  {
+   "id": "ms-rewards",
+   "name": "Rewards Credit Card",
+   "issuer": "M&S Bank",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "mands",
+   "base": 0.2,
+   "rates": {},
+   "brands": {
+    "mands": {
+     "rate": 1
+    }
+   },
+   "network": "mastercard",
+   "issuerUrl": "https://bank.marksandspencer.com/credit-card/",
+   "source": "bank.marksandspencer.com/credit-card/rewards, 13 Dec 2026",
+   "unverified": true,
+   "color": "#1a1a1a",
+   "aliases": [
+    "m&s",
+    "m and s",
+    "marks and spencer",
+    "m&s bank",
+    "m&s credit card",
+    "m&s rewards",
+    "marks & spencer credit card"
+   ],
+   "notes": "1 point per £1 at M&S and 1 point per £5 elsewhere. The page does not give a point value; 1p a point (paid as M&S vouchers, 200 points minimum) is assumed. Fee, interest rate and overseas fee are not checked, so those fields are unconfirmed. Points are not earned on cash, balance transfers, travel money or foreign currency."
+  },
+  {
+   "id": "ms-purchase-plus",
+   "name": "Purchase Plus Credit Card",
+   "issuer": "M&S Bank",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "mands",
+   "base": 0.2,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://bank.marksandspencer.com/credit-card/",
+   "source": "bank.marksandspencer.com/credit-card/rewards, 13 Dec 2026",
+   "unverified": true,
+   "color": "#2f2f2f",
+   "aliases": [
+    "m&s purchase plus",
+    "m&s transfer plus",
+    "m&s 0% card"
+   ],
+   "notes": "1 point per £5 at M&S or elsewhere (minimum £5 a transaction away from M&S). The page does not give a point value; 1p a point is assumed. Mostly used for 0% offers. Fee and interest rate are not checked."
+  },
+  {
+   "id": "mbna-platinum",
+   "name": "Platinum Credit Card",
+   "issuer": "MBNA",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.mbna.co.uk/credit-cards/",
+   "source": "none (general knowledge); MBNA UK pages not found",
+   "unverified": true,
+   "color": "#00a0dd",
+   "aliases": [
+    "mbna",
+    "mbna credit card",
+    "mbna platinum",
+    "mbna purchases",
+    "mbna 0%"
+   ],
+   "notes": "MBNA's UK cards are mostly for 0% purchase and balance transfer offers and earn no rewards, so spending earns nothing here. This entry is from general knowledge and not checked against mbna.co.uk; the card you hold may be a different MBNA card, so add it as a custom card if its rewards differ."
+  },
+  {
+   "id": "hsbc-cashback",
+   "name": "Cashback Credit Card",
+   "issuer": "HSBC",
+   "annualFee": 0,
+   "apr": "not checked",
+   "program": "cash",
+   "base": 0,
+   "rates": {},
+   "network": "mastercard",
+   "issuerUrl": "https://www.hsbc.co.uk/credit-cards/",
+   "source": "none (general knowledge)",
+   "unverified": true,
+   "color": "#db0011",
+   "aliases": [
+    "hsbc cashback",
+    "hsbc cash back"
+   ],
+   "notes": "Placeholder so the card can be picked: its cashback rate is not checked, so spending earns nothing in the model. Add it as a custom card with your rate if you hold it."
   }
  ]
 }
