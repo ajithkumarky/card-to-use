@@ -1,0 +1,14 @@
+[
+  { "id": "intro1", "text": "Meet TapRight. It tells you which credit card to use at every shop, so you earn the most on everything you buy." },
+  { "id": "intro2", "text": "It's free, there's no sign-up, and your information stays on your device." },
+  { "id": "search1", "text": "Start by typing where you're paying. Let's try Tesco." },
+  { "id": "search2", "text": "TapRight ranks the cards on sale in the UK and shows the best one for that shop, along with the reward rate." },
+  { "id": "mode1", "text": "Prefer points or cash back? Flip this switch, and every number updates to match." },
+  { "id": "cards1", "text": "Next, tell it which cards are in your wallet. Open My cards, and tap the ones you hold." },
+  { "id": "cards2", "text": "Your choices are saved in this browser only, so nothing is sent anywhere." },
+  { "id": "wallet1", "text": "Now the answer is personal. Search any shop, and TapRight tells you which of your own cards to use." },
+  { "id": "wallet2", "text": "Grabbing a coffee? Type Pret, and you know which card to tap." },
+  { "id": "stmt1", "text": "Want to go further? Add a statement from your bank, as a CSV or a PDF. It's read right in your browser, and it never leaves your device." },
+  { "id": "stmt2", "text": "Here's some sample data. TapRight shows which card is best for each kind of spending, and how much more you could earn in a year by switching." },
+  { "id": "outro", "text": "That's all it takes. Pick your cards, search a shop, and tap right." }
+]

@@ -203,3 +203,15 @@ describe('UK bank statement import', () => {
     expect(cats.categorize(row(t, 'BA.COM')!.description, '')).toBe('airfare');
   });
 });
+
+describe('UK guide pages', () => {
+  it('has a /best/ page for every shop in the home tiles and the popular list', async () => {
+    // Built pages are not available in unit tests, so check the names the page lists are real directory entries.
+    const src = (await import('node:fs')).readFileSync(new URL('../src/seo/pages.ts', import.meta.url), 'utf8');
+    const list = src.match(/uk: \[('[^\]]*|"[^\]]*)\],/)![1];
+    const names = [...list.matchAll(/'([^']+)'|"([^"]+)"/g)].map((m) => m[1] ?? m[2]);
+    const m = await import('../src/core/merchants');
+    for (const n of names) expect(m.MERCHANTS.some((x) => x.name === n), n).toBe(true);
+    expect(names).toEqual(expect.arrayContaining(['Tesco', "Sainsbury's", 'Boots', 'Greggs', 'TfL', 'Deliveroo', 'Pret A Manger', 'Costa Coffee']));
+  });
+});

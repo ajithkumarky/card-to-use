@@ -13,3 +13,6 @@ node scripts/demo/mux.mjs /tmp/demo public/demo 20.5                        # mp
 ```
 
 `record.mjs` needs Playwright's video recorder (ffmpeg with VP9) and writes no real data: `/api/*` calls are stubbed.
+
+UK version: set `DEMO_REGION=uk` on all three steps. It reads `narration-uk.json`, voices it in British English (`bf_emma`),
+records the UK flow (Tesco, Pret, UK cards) from `?country=uk`, and writes `tapright-demo-uk.*` beside the US files.

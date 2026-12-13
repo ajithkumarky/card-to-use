@@ -12,7 +12,7 @@ const CATEGORIES: CategoryId[] = ['groceries', 'dining', 'gas', 'airfare', 'amaz
 const SHORT: Partial<Record<CategoryId, string>> = { gas: 'Gas', transit: 'Rideshare' };
 const STORES_BY_REGION = {
   us: ['Costco', 'Whole Foods Market', 'Target', 'Uber Eats', 'Starbucks', 'Walmart'],
-  uk: ['Tesco', 'Sainsbury’s', 'Amazon', 'Uber', 'Costa', 'easyJet'],
+  uk: ['Tesco', 'Sainsbury’s', 'Amazon', 'Uber', 'Costa Coffee', 'easyJet'],
   in: ['Swiggy', 'Zomato', 'Amazon', 'Flipkart', 'BigBasket', 'IndiGo'],
 };
 const STORES = STORES_BY_REGION[REGION.id];
