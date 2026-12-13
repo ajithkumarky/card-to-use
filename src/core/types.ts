@@ -23,7 +23,7 @@ export const BRAND_IDS = [
   // India
   'flipkart', 'myntra', 'swiggy', 'zomato', 'tataneu', 'bpcl', 'iocl', 'hpcl', 'irctc',
   // United Kingdom
-  'tesco', 'virgin', 'ba', 'asda', 'johnlewis', 'mands',
+  'tesco', 'virgin', 'ba', 'asda', 'johnlewis', 'mands', 'sainsburys',
 ] as const;
 export type BrandId = (typeof BRAND_IDS)[number];
 
@@ -154,6 +154,8 @@ export interface Card {
   /** Lowercase words that identify this card in a bank export's card column. */
   aliases: string[];
   notes?: string;
+  /** Bonus details the ranking doesn't use (welcome offers, intro rates, portal multipliers, caps, perks), shown on the card as "Also earns". */
+  extras?: string[];
   /** Where the rates were checked and on what date, "barclaycard.co.uk, 2026-12-11". Cards in the US catalog are checked monthly instead (docs/card-check.md). */
   source?: string;
   /** The card's terms have not been compared with the issuer's page yet; screens say so next to its rates. */

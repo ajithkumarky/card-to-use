@@ -98,3 +98,13 @@ describe('UK issuer coverage', () => {
     }
   });
 });
+
+describe('UK card details', () => {
+  it('carries bonus details that the ranking does not count', () => {
+    const gold = cat.libraryCards.find((c) => c.id === 'amex-preferred-gold')!;
+    expect(gold.extras?.join(' ')).toContain('American Express Travel');
+    expect(cat.libraryCards.filter((c) => c.extras?.length).length).toBeGreaterThanOrEqual(15);
+    const nectar = cat.libraryCards.find((c) => c.id === 'amex-nectar')!;
+    expect(nectar.brands?.sainsburys?.rate).toBe(3);
+  });
+});

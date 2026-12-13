@@ -37,6 +37,9 @@ export const MODE_TEXT: Record<PointMode, string> = {
 };
 /** Plain-language labels for the toggle, shared with the guide pages (src/seo/pages.ts). */
 export const POINT_LABEL: Record<PointMode, string> = { best: 'Typical points value', cash: 'Cash back', both: 'Both' };
+/** A point's value as written on screen: "1.25¢" in the US, "1p" in the UK, "₹0.5" in India. */
+export const pointValue = (n: number) => (REGION.id === 'in' ? `₹${n}` : `${n}${REGION.valueSymbol}`);
+
 export const POINT_HELP =
   REGION.id === 'in'
     ? 'Cash (the default) values points at what they are worth as a statement credit or voucher, about ₹0.20 to ₹0.50 each. Points values them at their best use, up to about ₹1 each on the premium cards’ travel portals. You can set your own values under Advanced on My cards.'
