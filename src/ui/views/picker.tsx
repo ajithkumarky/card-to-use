@@ -38,7 +38,9 @@ export function CardPicker({ cards, held, onDone, doneLabel = 'Show my recommend
   // The name typed when the person chose to add a card of their own, or '' for a blank form; null while the form is closed.
   const [adding, setAdding] = useState<string | null>(null);
   const q = query.trim().toLowerCase();
-  const shown = q ? cards.filter((c) => [fullName(c).toLowerCase(), ...c.aliases].some((a) => a.includes(q))) : cards;
+  // Match at the start of a word, so "chase" finds Chase and not "Purchase Plus".
+  const wordStart = new RegExp(`(^|[^a-z0-9])${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+  const shown = q ? cards.filter((c) => [fullName(c).toLowerCase(), ...c.aliases].some((a) => wordStart.test(a))) : cards;
   const toggle = (id: string, on: boolean) => setPicked((p) => (on ? (p.includes(id) ? p : [...p, id]) : p.filter((x) => x !== id)));
   const mine = picked.map((id) => cards.find((c) => c.id === id)).filter((c): c is Card => !!c);
   const popular = (POPULAR_BY_REGION[REGION.id] ?? POPULAR).map((id) => cards.find((c) => c.id === id)).filter((c): c is Card => !!c && !picked.includes(c.id));

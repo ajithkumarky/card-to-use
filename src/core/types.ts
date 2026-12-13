@@ -13,7 +13,7 @@ export const PROGRAM_IDS = [
   // India
   'hdfc', 'hdfc-premium', 'axis-miles', 'axis-rp', 'icici', 'sbi', 'amexin', 'rbl', 'hsbc',
   // United Kingdom
-  'amexuk', 'clubcard', 'virgin', 'nectar', 'avios-uk', 'jlp', 'hsbcuk', 'mands',
+  'amexuk', 'clubcard', 'virgin', 'nectar', 'avios-uk', 'jlp', 'hsbcuk', 'mands', 'yonder', 'bonvoy-uk',
 ] as const;
 /** Merchants whose own cards pay a bonus there (an airline, a hotel chain, a store). */
 export const BRAND_IDS = [
