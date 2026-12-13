@@ -123,7 +123,12 @@
     "swiggy hdfc",
     "swiggy credit card"
    ],
-   "notes": "10% on the Swiggy app (food, Instamart, Dineout), 5% on Amazon, Flipkart and other listed online merchants, 1% elsewhere. Monthly caps apply and are not modelled. Rent, wallet loads and fuel are normally excluded."
+   "notes": "10% on the Swiggy app (food, Instamart, Dineout), 5% on Amazon, Flipkart and other listed online merchants, 1% elsewhere. Monthly caps apply and are not modelled. Rent, wallet loads and fuel are normally excluded.",
+   "extras": [
+    "10% on the Swiggy app, Instamart and Dineout.",
+    "5% on selected online categories: apparel, pharmacy, electronics, travel and local cabs.",
+    "Renewal fee waived at ₹1.5 lakh of spending."
+   ]
   },
   {
    "id": "hdfc-millennia",
@@ -153,13 +158,17 @@
     }
    },
    "issuerUrl": "https://www.hdfc.bank.in/credit-cards/millennia-credit-card",
-   "source": "paisabazaar.com and hdfc.bank.in, Dec 2026",
+   "source": "paisabazaar.com and hdfc.bank.in, Dec 2026; paisabazaar.com, Dec 2026 and investingpro.in, Dec 2026",
    "color": "#0d3b8e",
    "aliases": [
     "hdfc millennia",
     "millennia"
    ],
-   "notes": "5% cashback on Amazon, Flipkart, Myntra, Swiggy, Zomato, BookMyShow, Cult.fit, Sony LIV, Tata CLiQ and Uber, 1% elsewhere. A monthly cashback limit applies and is not modelled. Fee is waived on spending milestones."
+   "notes": "5% cashback on Amazon, Flipkart, Myntra, Swiggy, Zomato, BookMyShow, Cult.fit, Sony LIV, Tata CLiQ and Uber, 1% elsewhere. A monthly cashback limit applies and is not modelled. Fee is waived on spending milestones.",
+   "extras": [
+    "5% on Amazon, BookMyShow, Cult.fit, Flipkart, Myntra, Sony LIV, Swiggy, Tata CLiQ, Uber and Zomato (the ones with a store here are counted above).",
+    "₹1,000 fee waived on ₹1 lakh a year; a monthly cashback cap applies."
+   ]
   },
   {
    "id": "hdfc-tata-neu-infinity",
@@ -176,13 +185,18 @@
     }
    },
    "issuerUrl": "https://www.hdfc.bank.in/credit-cards/tata-neu-infinity-hdfc-bank-credit-card",
-   "source": "hdfc.bank.in and stablemoney.in, 11 Dec 2026",
+   "source": "hdfc.bank.in and stablemoney.in, 11 Dec 2026; paisabazaar.com, Dec 2026",
    "color": "#1b1464",
    "aliases": [
     "tata neu infinity",
     "tata neu"
    ],
-   "notes": "5% back as NeuCoins on Tata Neu and Tata brands (an extra 5% on the Tata Neu app), 1.5% on other non-UPI spends. A NeuCoin is worth ₹1 on Tata Neu. Also comes as a RuPay card that works with UPI."
+   "notes": "5% back as NeuCoins on Tata Neu and Tata brands (an extra 5% on the Tata Neu app), 1.5% on other non-UPI spends. A NeuCoin is worth ₹1 on Tata Neu. Also comes as a RuPay card that works with UPI.",
+   "extras": [
+    "An extra 5% NeuCoins on the Tata Neu app (so up to 10%).",
+    "1.5% on other non-UPI spending; also available as a RuPay card for UPI.",
+    "1% fuel surcharge waiver on spends of ₹400 and over."
+   ]
   },
   {
    "id": "axis-flipkart",
@@ -211,7 +225,12 @@
    "aliases": [
     "flipkart axis"
    ],
-   "notes": "5% on Flipkart and Cleartrip, 7.5% on Myntra, 4% on preferred partners (Swiggy and others), 1% elsewhere."
+   "notes": "5% on Flipkart and Cleartrip, 7.5% on Myntra, 4% on preferred partners (Swiggy and others), 1% elsewhere.",
+   "extras": [
+    "5% on Flipkart and Cleartrip, 7.5% on Myntra.",
+    "4% on preferred partners: Swiggy, Uber, PVR and FitPass.",
+    "Fee waived at ₹3.5 lakh of spending."
+   ]
   },
   {
    "id": "axis-ace",
@@ -236,12 +255,17 @@
    },
    "network": "visa",
    "issuerUrl": "https://www.axis.bank.in/cards/credit-card/axis-bank-ace-credit-card",
-   "source": "moneyview.in, dated 18 Nov 2026",
+   "source": "moneyview.in, dated 18 Nov 2026; moneyview.in, 18 Nov 2026",
    "color": "#97144d",
    "aliases": [
     "axis ace"
    ],
-   "notes": "5% on utility bills, DTH and mobile recharges (via Google Pay), 4% on Swiggy, Zomato and Ola, 1.5% on everything else. Fee is ₹499 from year two and waived above ₹2 lakh of spending. 1% fuel surcharge waiver (capped at ₹500)."
+   "notes": "5% on utility bills, DTH and mobile recharges (via Google Pay), 4% on Swiggy, Zomato and Ola, 1.5% on everything else. Fee is ₹499 from year two and waived above ₹2 lakh of spending. 1% fuel surcharge waiver (capped at ₹500).",
+   "extras": [
+    "5% on bill payments, DTH and recharges through Google Pay.",
+    "4% on Swiggy, Zomato and Ola.",
+    "Fee waived above ₹2 lakh of spending; fuel surcharge waiver capped at ₹500."
+   ]
   },
   {
    "id": "sbi-cashback",
@@ -263,7 +287,11 @@
    "aliases": [
     "sbi cashback"
    ],
-   "notes": "5% on online spends, 1% in stores. A monthly cashback cap applies (sources disagree on the amount, ₹4,000 to ₹5,000) and is not modelled. Rent, wallet loads, utilities, fuel, jewellery, insurance, education and government payments are excluded from the 5%."
+   "notes": "5% on online spends, 1% in stores. A monthly cashback cap applies (sources disagree on the amount, ₹4,000 to ₹5,000) and is not modelled. Rent, wallet loads, utilities, fuel, jewellery, insurance, education and government payments are excluded from the 5%.",
+   "extras": [
+    "Cashback cap: up to ₹2,000 a cycle online and ₹2,000 offline, ₹4,000 in all (counted above as a yearly cap on the online rate only).",
+    "Rent, wallet loads, utilities, fuel, jewellery, insurance, education and government payments are excluded from the 5%."
+   ]
   },
   {
    "id": "icici-amazon-pay",
@@ -292,7 +320,12 @@
     "amazon pay icici",
     "amazon pay credit card"
    ],
-   "notes": "5% on Amazon for Prime members (3% without Prime), 2% on Amazon Pay partners, 1% elsewhere except fuel, which earns nothing. Lifetime free."
+   "notes": "5% on Amazon for Prime members (3% without Prime), 2% on Amazon Pay partners, 1% elsewhere except fuel, which earns nothing. Lifetime free.",
+   "extras": [
+    "5% on Amazon for Prime members, 3% for non-Prime (counted at 5%).",
+    "2% on Amazon Pay partner brands.",
+    "Fuel earns nothing; lifetime free."
+   ]
   },
   {
    "id": "hsbc-live-plus",
@@ -324,7 +357,11 @@
     "hsbc live+",
     "hsbc live plus"
    ],
-   "notes": "10% on dining, groceries, shopping, food delivery and utility bills, capped at ₹1,200 cashback a month across all of them (counted here per category), 1.5% elsewhere."
+   "notes": "10% on dining, groceries, shopping, food delivery and utility bills, capped at ₹1,200 cashback a month across all of them (counted here per category), 1.5% elsewhere.",
+   "extras": [
+    "10% on dining, groceries, shopping, food delivery and utilities, capped at ₹1,200 cashback a month across all of them (counted per category above).",
+    "Fee waived at ₹2 lakh of spending."
+   ]
   },
   {
    "id": "kotak-cashback-plus",
@@ -364,7 +401,12 @@
     "kotak cashback+",
     "kotak cashback plus"
    ],
-   "notes": "5% on online food, grocery and entertainment spends, 3% on fuel, 0.5% elsewhere. The 5% and 3% are capped at 750 points a cycle, not shared here. The joining fee was waived for a limited time."
+   "notes": "5% on online food, grocery and entertainment spends, 3% on fuel, 0.5% elsewhere. The 5% and 3% are capped at 750 points a cycle, not shared here. The joining fee was waived for a limited time.",
+   "extras": [
+    "5% on online food, groceries and entertainment, capped at 750 points a cycle.",
+    "3% on fuel.",
+    "Joining fee was waived for a limited time."
+   ]
   },
   {
    "id": "hdfc-regalia-gold",
@@ -385,13 +427,18 @@
     }
    },
    "issuerUrl": "https://www.hdfc.bank.in/credit-cards/regalia-gold-credit-card",
-   "source": "cardinsider.com, updated 7 Oct 2026",
+   "source": "cardinsider.com, updated 7 Oct 2026; cardinsider.com, updated 7 Oct 2026 and investingpro.in, Dec 2026",
    "color": "#7c5c1a",
    "aliases": [
     "regalia gold"
    ],
    "notes": "5 reward points per ₹200 on retail spends, 25 per ₹200 (5x) on Myntra, Nykaa, Marks & Spencer and Reliance Digital (only Myntra is modelled). Fuel is normally excluded; some utilities, insurance and education spends are capped. Fee is waived above ₹4 lakh of spending.",
-   "ftf": 2
+   "ftf": 2,
+   "extras": [
+    "25 reward points per ₹200 at Myntra, Nykaa, Marks & Spencer and Reliance Digital (only Myntra is counted above).",
+    "12 domestic lounge visits a year and Club Marriott membership.",
+    "Fee waived above ₹4 lakh a year."
+   ]
   },
   {
    "id": "hdfc-infinia",
@@ -407,13 +454,18 @@
     }
    },
    "issuerUrl": "https://www.hdfc.bank.in/credit-cards/infinia-credit-card",
-   "source": "paisabazaar.com and hdfc.bank.in, Dec 2026",
+   "source": "paisabazaar.com and hdfc.bank.in, Dec 2026; paisabazaar.com, Dec 2026",
    "color": "#1a1a1a",
    "aliases": [
     "infinia"
    ],
    "notes": "5 reward points per ₹150 on retail spends. Up to 10x through HDFC SmartBuy is not counted. Points are worth most (about ₹1) for flights and hotels on SmartBuy. Fuel, rent and wallet loads are excluded. Invitation only.",
-   "ftf": 2
+   "ftf": 2,
+   "extras": [
+    "Up to 10X reward points through HDFC SmartBuy (not counted).",
+    "Reward points are worth about ₹1 for flights and hotels booked on SmartBuy.",
+    "Unlimited domestic and international lounge access; invitation only."
+   ]
   },
   {
    "id": "axis-atlas",
@@ -442,12 +494,17 @@
    },
    "network": "visa",
    "issuerUrl": "https://www.axis.bank.in/cards/credit-card/axis-bank-atlas-credit-card",
-   "source": "paisabazaar.com and hdfc.bank.in, Dec 2026",
+   "source": "paisabazaar.com and hdfc.bank.in, Dec 2026; paisabazaar.com, Dec 2026",
    "color": "#222f5b",
    "aliases": [
     "axis atlas"
    ],
-   "notes": "2 EDGE Miles per ₹100, and 5 per ₹100 on travel up to ₹2 lakh a month. Miles transfer to airline and hotel partners; a mile is counted at ₹1. Fuel, rent, wallet loads and some bills earn nothing. Axis has said the fee rises to ₹10,000 from July 2027 (Paisabazaar, Dec 2026)."
+   "notes": "2 EDGE Miles per ₹100, and 5 per ₹100 on travel up to ₹2 lakh a month. Miles transfer to airline and hotel partners; a mile is counted at ₹1. Fuel, rent, wallet loads and some bills earn nothing. Axis has said the fee rises to ₹10,000 from July 2027 (Paisabazaar, Dec 2026).",
+   "extras": [
+    "2.5X EDGE Miles on travel and up to 10% value-back through the Axis travel portal (comparison-site figures, not counted).",
+    "8 domestic and 8 international lounge visits a year.",
+    "Fee rising to ₹10,000 from July 2027."
+   ]
   },
   {
    "id": "sbi-pulse",
@@ -535,7 +592,12 @@
     "bpcl octane",
     "sbi octane"
    ],
-   "notes": "25 reward points per ₹100 at BPCL (capped, about 2,500 points a cycle), 10 per ₹100 on groceries, department stores and movies, 1 per ₹100 elsewhere. A point is worth ₹0.25. SBI has raised BPCL fuel rewards to 13X on the standard BPCL SBI card from 15 April 2026."
+   "notes": "25 reward points per ₹100 at BPCL (capped, about 2,500 points a cycle), 10 per ₹100 on groceries, department stores and movies, 1 per ₹100 elsewhere. A point is worth ₹0.25. SBI has raised BPCL fuel rewards to 13X on the standard BPCL SBI card from 15 April 2026.",
+   "extras": [
+    "25 reward points per ₹100 at BPCL, capped near 2,500 points a cycle.",
+    "10 points per ₹100 on groceries, department stores and movies.",
+    "1% fuel surcharge waiver up to ₹100 a month."
+   ]
   },
   {
    "id": "rbl-indianoil-xtra",
@@ -559,7 +621,10 @@
     "indian oil xtra",
     "rbl xtra"
    ],
-   "notes": "15 Fuel Points per ₹100 at IndianOil and 2 per ₹100 elsewhere. A Fuel Point is counted at ₹0.25 (assumed)."
+   "notes": "15 Fuel Points per ₹100 at IndianOil and 2 per ₹100 elsewhere. A Fuel Point is counted at ₹0.25 (assumed).",
+   "extras": [
+    "15 Fuel Points per ₹100 at IndianOil (about 7.5% by the review) and 2 per ₹100 elsewhere."
+   ]
   },
   {
    "id": "axis-privilege",
@@ -602,7 +667,10 @@
    "aliases": [
     "hsbc travelone"
    ],
-   "notes": "4 reward points per ₹100 on flights, travel platforms and international spends, 2 per ₹100 elsewhere. Rates from a comparison site; the point value (₹1) is an assumption and not checked."
+   "notes": "4 reward points per ₹100 on flights, travel platforms and international spends, 2 per ₹100 elsewhere. Rates from a comparison site; the point value (₹1) is an assumption and not checked.",
+   "extras": [
+    "Welcome: ₹3,000 PostCard voucher and 3 months of EazyDiner on ₹25,000 spent in 30 days."
+   ]
   },
   {
    "id": "sbi-simplyclick",
@@ -688,14 +756,18 @@
    },
    "network": "diners",
    "issuerUrl": "https://www.hdfc.bank.in/credit-cards/diners-club-black-metal-edition-credit-card",
-   "source": "moneypundit.in, updated 3 Dec 2026 and equitylogy.in, updated 23 Jul 2026",
+   "source": "moneypundit.in, updated 3 Dec 2026 and equitylogy.in, updated 23 Jul 2026; paisabazaar.com, Dec 2026",
    "color": "#111827",
    "aliases": [
     "diners black",
     "diners club black"
    ],
    "notes": "5 reward points per ₹150 (3.33%), with up to 10x through HDFC SmartBuy and 2x on weekend dining, neither counted. Fee is waived above ₹5 lakh of spending. Fuel, rent and wallet loads are excluded. Invitation only.",
-   "ftf": 2
+   "ftf": 2,
+   "extras": [
+    "10X on SmartBuy and 2X on weekend dining (not counted).",
+    "Unlimited global lounge access."
+   ]
   },
   {
    "id": "hdfc-regalia",
@@ -787,12 +859,16 @@
    },
    "network": "visa",
    "issuerUrl": "https://www.axis.bank.in/cards/credit-card/magnus-credit-card",
-   "source": "moneypundit.in, updated 3 Dec 2026",
+   "source": "moneypundit.in, updated 3 Dec 2026; investingpro.in, Dec 2026",
    "color": "#7a1236",
    "aliases": [
     "axis magnus"
    ],
-   "notes": "About 3.5% in EDGE Reward Points as stated by one comparison site; the real rate depends on the monthly spend tier and on how points are used, so check it. Fuel, rent and wallet loads are normally excluded. Axis has said the fee rises to ₹15,000 from January 2027, with lounge visits cut to 4 a year for new customers (investingpro.in, Dec 2026)."
+   "notes": "About 3.5% in EDGE Reward Points as stated by one comparison site; the real rate depends on the monthly spend tier and on how points are used, so check it. Fuel, rent and wallet loads are normally excluded. Axis has said the fee rises to ₹15,000 from January 2027, with lounge visits cut to 4 a year for new customers (investingpro.in, Dec 2026).",
+   "extras": [
+    "Lounge visits cut to 4 a year for new applicants (was unlimited).",
+    "Fee rising to ₹15,000 from January 2027."
+   ]
   },
   {
    "id": "axis-airtel",
@@ -1006,7 +1082,11 @@
    "aliases": [
     "scapia"
    ],
-   "notes": "Lifetime free. 20% Scapia Coins on Scapia travel bookings (about 4%) and 10% on other spends (about 2%, counted here), where a coin is worth about ₹0.20 to ₹1 depending on use; unconfirmed. Issued by Federal Bank; it is also offered on other networks."
+   "notes": "Lifetime free. 20% Scapia Coins on Scapia travel bookings (about 4%) and 10% on other spends (about 2%, counted here), where a coin is worth about ₹0.20 to ₹1 depending on use; unconfirmed. Issued by Federal Bank; it is also offered on other networks.",
+   "extras": [
+    "20% Scapia Coins on travel bookings in the Scapia app (about 4%).",
+    "Unlimited domestic lounge access with spend conditions."
+   ]
   },
   {
    "id": "amex-platinum-travel-in",
@@ -1159,7 +1239,10 @@
     "bonvoy"
    ],
    "notes": "8 points per ₹150 at Marriott hotels, 4 per ₹150 on travel, dining and entertainment, and 2 per ₹150 elsewhere. Welcome free night is not counted. A point is assumed to be worth ₹0.30 to ₹0.50, which is not published.",
-   "ftf": 2
+   "ftf": 2,
+   "extras": [
+    "Welcome: Silver Elite status and a free night award worth up to 15,000 points."
+   ]
   },
   {
    "id": "hdfc-regalia-first",
@@ -1207,7 +1290,11 @@
    "aliases": [
     "axis horizon"
    ],
-   "notes": "5 EDGE Miles per ₹100 on travel and airline spends (counted at ₹1 a mile) and 2 EDGE reward points per ₹100 on everything else (₹0.20 each). Fee is nil with a Burgundy account."
+   "notes": "5 EDGE Miles per ₹100 on travel and airline spends (counted at ₹1 a mile) and 2 EDGE reward points per ₹100 on everything else (₹0.20 each). Fee is nil with a Burgundy account.",
+   "extras": [
+    "Welcome: 5,000 EDGE Miles on ₹1,000 spent in 30 days.",
+    "Fee is nil with a Burgundy account."
+   ]
   },
   {
    "id": "axis-select",
@@ -1606,7 +1693,7 @@
    },
    "network": "visa",
    "issuerUrl": "https://www.idfcfirstbank.com/credit-card",
-   "source": "cardinsider.com, updated 7 Oct 2026",
+   "source": "cardinsider.com, updated 7 Oct 2026; cardinsider.com, updated 7 Oct 2026 and investingpro.in, Dec 2026",
    "unverified": true,
    "color": "#9c1c3c",
    "aliases": [
@@ -1614,7 +1701,11 @@
     "idfc wealth",
     "first wealth"
    ],
-   "notes": "Lifetime free. 10 reward points per ₹200 on dining, travel and international spends, 3 per ₹200 on regular spending and 1 on some categories. A point is assumed to be worth ₹0.25, which is not confirmed."
+   "notes": "Lifetime free. 10 reward points per ₹200 on dining, travel and international spends, 3 per ₹200 on regular spending and 1 on some categories. A point is assumed to be worth ₹0.25, which is not confirmed.",
+   "extras": [
+    "3X on regular spending and UPI above ₹2,000 (some 1X and 3X categories are capped at ₹2,000).",
+    "Two lounge visits, two movie tickets and two spa visits a month (comparison-site figures)."
+   ]
   },
   {
    "id": "idfc-ashva",

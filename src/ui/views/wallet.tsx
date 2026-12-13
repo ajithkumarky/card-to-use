@@ -6,7 +6,7 @@ import { rankForPurchase, type Plan } from '../../core/recommend';
 import { CATEGORY_IDS, type BrandId, type Card, type CategoryId, type PointMode, type SubTarget } from '../../core/types';
 import { ownerOf, type CardOwner, type HouseholdConfig } from '../../core/household';
 import { officialSite } from '../../core/issuers';
-import { rateText, money } from '../format';
+import { rateText, money, pointValue } from '../format';
 import { StaleNotice } from '../rotatingNotice';
 import { Choices } from '../../core/choices';
 import { reminderEvents } from '../../core/labs';
@@ -47,9 +47,9 @@ function SubTracker({ card, target, onSave, onClear }: { card: Card; target?: Su
       ? card.bonus.amount
       : card.bonus.unit === 'points'
         ? Math.round((card.bonus.amount * programs[card.program].bestCents) / REGION.valueDivisor)
-        : 300
-    : 500;
-  const [spend, setSpend] = useState(String(target?.targetSpend ?? card.bonus?.spend ?? 4000));
+        : REGION.subDefaults.bonus * 0.6
+    : REGION.subDefaults.bonus;
+  const [spend, setSpend] = useState(String(target?.targetSpend ?? card.bonus?.spend ?? REGION.subDefaults.spend));
   const [spent, setSpent] = useState(String(target?.spentSoFar ?? 0));
   const [val, setVal] = useState(String(target?.bonusValueUsd ?? defaultBonus));
   const [deadline, setDeadline] = useState(target?.deadline ?? '');
@@ -317,7 +317,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                 <button type="button" className="linkish tb-remove" aria-label={`Remove ${c.name}`} onClick={() => onHeld(ids.filter((x) => x !== c.id))}>Remove</button>
               </div>
               <CardArt card={c} />
-              <p className="kvline">{program.name}{c.program !== 'cash' ? ` · ${program.bestCents}¢ best / ${program.cashCents}¢ cash` : ''}</p>
+              <p className="kvline">{program.name}{c.program !== 'cash' ? ` · ${pointValue(program.bestCents)} best / ${pointValue(program.cashCents)} cash` : ''}</p>
               {household?.enabled && onHousehold && (() => {
                 const owner = ownerOf(household, c.id);
                 const p2 = household.partnerLabel.trim() || 'Partner';
@@ -382,6 +382,12 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                   <span>{rateText(c, c.base, programs, mode)}</span>
                 </div>
               </div>
+              {!!c.extras?.length && (
+                <div className="extras">
+                  <p className="note"><b>Also earns</b> (details the ranking doesn’t count):</p>
+                  <ul className="note">{c.extras.map((x) => <li key={x}>{x}</li>)}</ul>
+                </div>
+              )}
               {c.rotating && (
                 <div className="flag" style={{ margin: 0 }}>
                   <StaleNotice card={c} here />
