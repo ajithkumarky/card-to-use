@@ -11,7 +11,7 @@ export const PROGRAM_IDS = [
   'delta', 'united', 'aa', 'southwest', 'jetblue', 'aeroplan', 'avios',
   'marriott', 'hilton', 'hyatt', 'ihg', 'wyndham', 'choice', 'breeze', 'frontier', 'emirates', 'lufthansa', 'luxury', 'luxury-titanium', 'luxury-gold', 'cash',
   // India
-  'hdfc', 'hdfc-premium', 'axis-miles', 'axis-rp', 'icici', 'sbi', 'amexin', 'rbl', 'hsbc',
+  'hdfc', 'hdfc-premium', 'axis-miles', 'axis-rp', 'icici', 'sbi', 'amexin', 'rbl', 'hsbc', 'idfc', 'yes', 'indus', 'bonvoy-in', 'miles-in',
   // United Kingdom
   'amexuk', 'clubcard', 'virgin', 'nectar', 'avios-uk', 'jlp', 'hsbcuk', 'mands', 'yonder', 'bonvoy-uk',
 ] as const;
@@ -21,9 +21,9 @@ export const BRAND_IDS = [
   'marriott', 'hilton', 'hyatt', 'ihg', 'wyndham', 'choice',
   'wholefoods', 'doordash', 'instacart', 'costcogas', 'costco',
   // India
-  'flipkart', 'myntra', 'swiggy', 'zomato', 'tataneu', 'bpcl', 'iocl',
+  'flipkart', 'myntra', 'swiggy', 'zomato', 'tataneu', 'bpcl', 'iocl', 'hpcl', 'irctc',
   // United Kingdom
-  'tesco', 'virgin', 'ba', 'asda', 'johnlewis', 'mands',
+  'tesco', 'virgin', 'ba', 'asda', 'johnlewis', 'mands', 'sainsburys',
 ] as const;
 export type BrandId = (typeof BRAND_IDS)[number];
 
@@ -154,6 +154,8 @@ export interface Card {
   /** Lowercase words that identify this card in a bank export's card column. */
   aliases: string[];
   notes?: string;
+  /** Bonus details the ranking doesn't use (welcome offers, intro rates, portal multipliers, caps, perks), shown on the card as "Also earns". */
+  extras?: string[];
   /** Where the rates were checked and on what date, "barclaycard.co.uk, 2026-12-11". Cards in the US catalog are checked monthly instead (docs/card-check.md). */
   source?: string;
   /** The card's terms have not been compared with the issuer's page yet; screens say so next to its rates. */

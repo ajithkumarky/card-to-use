@@ -8,6 +8,8 @@ export const IN_RULES: RegionRules = {
     swiggy: { name: 'Swiggy', pattern: /swiggy/, category: 'dining' },
     zomato: { name: 'Zomato', pattern: /zomato/, category: 'dining' },
     bpcl: { name: 'BPCL', pattern: /bharat\s*petroleum|\bbpcl\b|\bbpc\b/, category: 'gas' },
+    hpcl: { name: 'HPCL', pattern: /hindustan\s*petroleum|\bhpcl\b|\bhp\s*pay\b/, category: 'gas' },
+    irctc: { name: 'IRCTC', pattern: /irctc/, category: 'travel' },
     iocl: { name: 'IndianOil', pattern: /indian\s*oil|\biocl\b|xtrapremium|xtrareward/, category: 'gas' },
     tataneu: { name: 'Tata Neu and Tata brands', pattern: /tata\s*neu|tataneu|tata\s*cliq|croma|tata\s*play/, category: 'online' },
   },

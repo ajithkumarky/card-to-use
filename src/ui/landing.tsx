@@ -174,6 +174,36 @@ function Steps({ onPick, onFile, onSample, onDropFile }: Pick<LandingProps, 'onP
   );
 }
 
+/**
+ * "See it in action": a poster and play button only. The video file isn't requested until it's played (the poster is
+ * lazy-loaded too), so it costs the page nothing. Narrated, with captions on by default.
+ * The recording shows the US site, so it appears there only.
+ */
+function DemoVideo() {
+  const [playing, setPlaying] = useState(false);
+  if (REGION.id !== 'us') return null;
+  return (
+    <section className="demo" aria-labelledby="demo-h">
+      <h2 id="demo-h">See it in action</h2>
+      <p className="note">A one-minute walkthrough with voiceover: add your cards, look up a store, and read a statement.</p>
+      <div className="demo-frame">
+        {playing ? (
+          <video controls autoPlay playsInline preload="metadata" poster="/demo/tapright-demo-poster.jpg" aria-label="TapRight demo, narrated">
+            <source src="/demo/tapright-demo.mp4" type="video/mp4" />
+            <track kind="captions" src="/demo/tapright-demo.vtt" srcLang="en" label="English" default />
+          </video>
+        ) : (
+          <button type="button" className="demo-play" onClick={() => setPlaying(true)} aria-label="Play the 1-minute narrated demo">
+            <img src="/demo/tapright-demo-poster.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async" />
+            <span className="demo-btn" aria-hidden="true">▶</span>
+            <span className="demo-len">1:12 · voiceover and captions</span>
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /* ---------- Hero: centered search over a strip of example answers ---------- */
 
 function ProofTile({ l, onExample }: { l: Lookup; onExample: (s: string) => void }) {
@@ -367,6 +397,7 @@ export function Landing(props: LandingProps) {
       <main className="band">
         <div className="wrap">
           <Steps {...props} />
+          <DemoVideo />
           <GuideTiles />
           <TrustBar />
         </div>
