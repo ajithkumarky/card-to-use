@@ -11,12 +11,14 @@ import { fileURLToPath } from 'node:url';
 
 const [out, base = 'http://localhost:4173'] = process.argv.slice(2);
 const here = path.dirname(fileURLToPath(import.meta.url));
-// DEMO_REGION=uk records the UK walkthrough from narration-uk.json; the default is the US one.
-const region = process.env.DEMO_REGION === 'uk' ? 'uk' : 'us';
-const narration = JSON.parse(fs.readFileSync(path.join(here, region === 'uk' ? 'narration-uk.json' : 'narration.json'), 'utf8'));
-const S = region === 'uk'
-  ? { first: 'Tesco', second: 'Pret', placeholder: /Like Tesco/, cards: ['Clubcard Credit Card', 'Barclaycard Rewards', 'Reward\\+ Credit Card'] }
-  : { first: 'Costco', second: 'Starbucks', placeholder: /Like Costco/, cards: ['Chase Freedom Unlimited', 'American Express Gold Card', 'Citi Custom Cash'] };
+// DEMO_REGION=uk or in records that country's walkthrough from narration-<region>.json; the default is the US one.
+const region = ['uk', 'in'].includes(process.env.DEMO_REGION ?? '') ? process.env.DEMO_REGION : 'us';
+const narration = JSON.parse(fs.readFileSync(path.join(here, region === 'us' ? 'narration.json' : `narration-${region}.json`), 'utf8'));
+const SCRIPTS = {
+  uk: { first: 'Tesco', second: 'Pret', placeholder: /Like Tesco/, cards: ['Clubcard Credit Card', 'Barclaycard Rewards', 'Reward\\+ Credit Card'] },
+  in: { first: 'Swiggy', second: 'Indian Oil', placeholder: /Like Swiggy/, cards: ['Swiggy Credit Card', 'ACE Credit Card', 'Amazon Pay Credit Card'] },
+};
+const S = SCRIPTS[region] ?? { first: 'Costco', second: 'Starbucks', placeholder: /Like Costco/, cards: ['Chase Freedom Unlimited', 'American Express Gold Card', 'Citi Custom Cash'] };
 const dur = JSON.parse(fs.readFileSync(path.join(out, 'durations.json'), 'utf8'));
 const GAP = 0.45;
 
@@ -101,7 +103,7 @@ async function say(id, action = async () => {}) {
 
 const search = page.getByPlaceholder(S.placeholder);
 const nav = page.getByRole('navigation', { name: 'Pages' });
-await page.goto(base + (region === 'uk' ? '/?country=uk' : '/'));
+await page.goto(base + (region === 'us' ? '/' : `/?country=${region}`));
 await page.waitForLoadState('networkidle');
 await sleep(0.6);
 

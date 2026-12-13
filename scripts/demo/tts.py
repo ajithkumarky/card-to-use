@@ -12,8 +12,10 @@ os.makedirs(out, exist_ok=True)
 k = Kokoro(model, voices)
 here = os.path.dirname(os.path.abspath(__file__))
 durations = {}
-for s in json.load(open(os.path.join(here, 'narration-uk.json' if os.environ.get('DEMO_REGION') == 'uk' else 'narration.json'))):
-    samples, sr = k.create(s['text'], voice='bf_emma' if os.environ.get('DEMO_REGION') == 'uk' else 'af_heart', speed=0.97, lang='en-gb' if os.environ.get('DEMO_REGION') == 'uk' else 'en-us')
+region = os.environ.get('DEMO_REGION')
+british = region in ('uk', 'in')  # no Indian-English voice in Kokoro; British English is the closest
+for s in json.load(open(os.path.join(here, f'narration-{region}.json' if british else 'narration.json'))):
+    samples, sr = k.create(s['text'], voice='bf_emma' if british else 'af_heart', speed=0.97, lang='en-gb' if british else 'en-us')
     sf.write(os.path.join(out, s['id'] + '.wav'), samples, sr)
     durations[s['id']] = round(len(samples) / sr, 3)
 json.dump(durations, open(os.path.join(out, 'durations.json'), 'w'), indent=1)

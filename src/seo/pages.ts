@@ -110,7 +110,7 @@ if (REGION.id === 'uk') Object.assign(CATEGORY_PHRASE, { gas: 'petrol and EV cha
 
 /** Merchants with their own page, by the name in MERCHANTS. Picked for how often people search for them. */
 const MERCHANT_PAGES_BY_REGION: Record<string, string[]> = {
-  in: ['Swiggy', 'Zomato', 'Amazon', 'Flipkart', 'BigBasket', 'Blinkit', 'Myntra', 'IndiGo', 'MakeMyTrip', 'Uber', 'Ola', 'BookMyShow', 'Indian Oil', 'Reliance Digital', 'Apollo Pharmacy', 'Netflix', 'Airtel', 'Zepto', 'Nykaa', 'Croma', 'DMart', 'Cleartrip', 'IRCTC'],
+  in: ['Swiggy', 'Zomato', 'Amazon', 'Flipkart', 'BigBasket', 'Blinkit', 'Myntra', 'IndiGo', 'MakeMyTrip', 'Uber', 'Ola', 'BookMyShow', 'Indian Oil', 'Reliance Digital', 'Apollo Pharmacy', 'Netflix', 'Airtel', 'Zepto', 'Nykaa', 'Croma', 'DMart', 'Cleartrip', 'IRCTC', 'Swiggy Instamart', 'Amazon Pay', 'Ajio', 'Meesho', 'Tata CLiQ', 'Lenskart', 'Bharat Petroleum', 'Hindustan Petroleum', 'Shell', 'Air India', 'Akasa Air', 'Taj Hotels', 'OYO', 'Goibibo', 'EaseMyTrip', 'Rapido', 'Hotstar', 'Spotify', 'Tata 1mg', 'PharmEasy', 'JioMart', 'Reliance Smart', 'Domino\'s', 'McDonald\'s', 'Starbucks', 'Cafe Coffee Day', 'Decathlon', 'Jio', 'Tata Power', 'HDFC SmartBuy'],
   uk: ['Tesco', "Sainsbury's", 'Asda', 'Morrisons', 'Waitrose', 'Aldi', 'Lidl', 'Amazon', 'Uber', 'Deliveroo', 'Costa Coffee', 'Greggs', 'Pret A Manger', 'Netflix', 'Trainline', 'easyJet', 'British Airways', 'Ryanair', 'Jet2', 'Virgin Atlantic', 'Premier Inn', 'Boots', 'Superdrug', 'TfL', 'Shell', 'BP', 'John Lewis', "Marks & Spencer", 'Primark', 'Just Eat', 'Co-op Food', 'Iceland', 'Ocado', 'Wetherspoon', 'Argos', 'Currys', 'B&Q', 'Spotify', 'Ticketmaster'],
 };
 const MERCHANT_PAGES_US = [

@@ -8,8 +8,8 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const [work, pub, posterAt = '30'] = process.argv.slice(2);
-// DEMO_REGION=uk writes tapright-demo-uk.* beside the US files.
-const name = process.env.DEMO_REGION === 'uk' ? 'tapright-demo-uk' : 'tapright-demo';
+// DEMO_REGION=uk or in writes tapright-demo-uk.* or tapright-demo-in.* beside the US files.
+const name = ['uk', 'in'].includes(process.env.DEMO_REGION ?? '') ? `tapright-demo-${process.env.DEMO_REGION}` : 'tapright-demo';
 const { total, timeline } = JSON.parse(fs.readFileSync(path.join(work, 'timeline.json'), 'utf8'));
 fs.mkdirSync(pub, { recursive: true });
 
