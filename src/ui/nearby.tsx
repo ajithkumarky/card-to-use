@@ -50,7 +50,7 @@ function NearbyStoresInner({ onPick }: { onPick: (store: string) => void }) {
           const loaded = await Promise.all(tileIdsFor(coords.latitude, coords.longitude).map(loadTile));
           const tiles = loaded.filter((t): t is StoreTile => !!t);
           if (!tiles.length) return setState({ s: 'nodata' });
-          const stores = nearbyStores(tiles, coords.latitude, coords.longitude);
+          const stores = nearbyStores(tiles, coords.latitude, coords.longitude, coords.accuracy);
           setState(stores.length ? { s: 'results', stores } : { s: 'none' });
         } finally {
           busy.current = false;
@@ -72,7 +72,7 @@ function NearbyStoresInner({ onPick }: { onPick: (store: string) => void }) {
       {state.s === 'idle' && <small className="nearby-note">Checks your position once, on this device. It’s never sent anywhere.</small>}
       {state.s === 'results' && (
         <div role="group" aria-label="Stores near you" className="nearby-list">
-          <small className="nearby-note">Tap where you are:</small>
+          <small className="nearby-note">Tap where you are, nearest first:</small>
           {state.stores.map((st) => (
             <button key={`${st.name}${st.meters}`} type="button" className="pill" onClick={() => { onPick(st.name); setState({ s: 'idle' }); }}>
               {st.name} <span className="meta">{feet(st.meters)}</span>
@@ -80,7 +80,7 @@ function NearbyStoresInner({ onPick }: { onPick: (store: string) => void }) {
           ))}
         </div>
       )}
-      {state.s === 'none' && <small className="nearby-note" role="status">No known store within a short walk. Type the store above instead.</small>}
+      {state.s === 'none' && <small className="nearby-note" role="status">No known store close by. Type the store above instead.</small>}
       {state.s === 'nodata' && <small className="nearby-note" role="status">No store data for this area yet. Type the store above instead.</small>}
       {state.s === 'denied' && <small className="nearby-note" role="status">Location is off for this site. Type the store above instead, or allow location in your browser settings.</small>}
       {state.s === 'failed' && <small className="nearby-note" role="status">Couldn’t get your position. Type the store above instead.</small>}
