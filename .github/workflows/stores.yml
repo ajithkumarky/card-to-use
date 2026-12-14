@@ -6,6 +6,11 @@ name: Refresh store locations
 # deploys the new files with the site.
 on:
   workflow_dispatch:
+    inputs:
+      chains:
+        description: 'Only these chains, comma-separated (e.g. Walmart,Shell). Blank = all. Other chains are carried over unchanged.'
+        required: false
+        default: ''
   schedule:
     - cron: '17 5 2 * *'
 
@@ -27,7 +32,7 @@ jobs:
         with:
           node-version: 22
       # Stopped at 35 minutes so the upload below still runs with whatever this shard finished.
-      - run: node scripts/build-stores.mjs --shard ${{ matrix.shard }}/24 --points-out out/${{ matrix.shard }}.json
+      - run: node scripts/build-stores.mjs ${{ inputs.chains && format('--only "{0}"', inputs.chains) || '' }} --shard ${{ matrix.shard }}/24 --points-out out/${{ matrix.shard }}.json
         timeout-minutes: 35
         continue-on-error: true
       - uses: actions/upload-artifact@v4
@@ -51,7 +56,8 @@ jobs:
         with:
           pattern: shard-*
           path: shards
-      - run: node scripts/build-stores.mjs --merge shards
+      - run: node scripts/build-stores.mjs ${{ inputs.chains && format('--only "{0}"', inputs.chains) || '' }} --merge shards --report store-report.md
+      - run: cat store-report.md >> "$GITHUB_STEP_SUMMARY"
       # Kept for a week in case the PR step below can't open the PR (see the note in the README).
       - uses: actions/upload-artifact@v4
         with:
@@ -63,7 +69,9 @@ jobs:
           branch: chore/refresh-stores
           title: Refresh store locations from OpenStreetMap
           commit-message: Refresh store locations from OpenStreetMap
-          body: |
-            Monthly pull of chain-store locations for "Where am I?" (scripts/build-stores.mjs). Data © OpenStreetMap contributors, ODbL.
-            Chains that failed to refresh keep last month's stores; see the build job's log for the list.
+          body-path: store-report.md
           add-paths: public/stores
+      # The PR above is opened either way so nothing is lost, but the run goes red when a chain is missing or stale.
+      - name: Fail if any chain has no stores or was not refreshed
+        run: "! grep -qE 'NO STORES|NOT REFRESHED' store-report.md"
+

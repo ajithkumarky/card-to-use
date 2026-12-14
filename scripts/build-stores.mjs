@@ -33,6 +33,7 @@ const only = opt('--only')?.split(',');
 const fromJson = opt('--from-json');
 const shard = opt('--shard'); // "2/8": the second of eight slices of the chains
 const pointsOut = opt('--points-out') ?? 'shard.json';
+const reportFile = opt('--report'); // where to write a short markdown summary of the run
 const mergeDir = opt('--merge'); // a folder of the shards' files
 
 const esc = (s) => s.replace(/[\\"]/g, '\\$&');
@@ -177,22 +178,34 @@ async function pullAll(brands, onProgress = () => {}) {
 }
 
 /** Writes the tile files from per-brand points. Brands in `failed` keep what the files on disk already hold. */
-function writeTiles(byBrand, failed, brandCount, partial) {
-  if (failed.length) {
-    const old = readExisting(out, new Set(failed));
-    for (const m of failed) if (old[m]) byBrand[m] = old[m];
-    console.warn(`Could not refresh ${failed.length} brands (${failed.join(', ')}); kept last month's stores for ${failed.filter((m) => old[m]).length}.`);
-  }
+function writeTiles(byBrand, failed, brands, partial) {
+  const kept = [];
+  const old = readExisting(out, new Set([...failed, ...(partial ? BRANDS.map((b) => b.merchant).filter((m) => !(m in byBrand)) : [])]));
+  for (const m of failed) if (old[m]) (byBrand[m] = old[m], kept.push(m));
+  // A run limited to some chains (--only) refreshes just those and carries every other chain over unchanged.
+  if (partial) for (const [m, p] of Object.entries(old)) if (!(m in byBrand)) byBrand[m] = p;
+  if (failed.length) console.warn(`Could not refresh ${failed.length} chains (${failed.join(', ')}); kept the previous stores for ${kept.length}.`);
   const total = Object.values(byBrand).reduce((n, p) => n + p.length, 0);
   // A pull that mostly failed or came back nearly empty is an error, not a reason to wipe the site's data.
-  if (!partial && failed.length > brandCount * 0.25) throw new Error(`${failed.length} of ${brandCount} brands failed; refusing to replace the files.`);
+  if (!partial && failed.length > brands.length * 0.25) throw new Error(`${failed.length} of ${brands.length} chains failed; refusing to replace the files.`);
   if (!partial && total < 20000) throw new Error(`Only ${total} stores came back; refusing to replace the files.`);
-  if (!partial) rmSync(out, { recursive: true, force: true }); // a partial run adds to what's there
+  if (!partial) rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
   const tiles = toTiles(byBrand);
+  // Tiles from a partial run replace the old ones, which is safe because the old stores were carried over above.
   for (const [id, tile] of tiles) writeFileSync(join(out, `${id}.json`), JSON.stringify(tile));
   writeFileSync(join(out, 'LICENSE.txt'), 'Store locations © OpenStreetMap contributors, available under the Open Database License (https://opendatacommons.org/licenses/odbl/1-0/).\nSee https://www.openstreetmap.org/copyright\n');
-  console.log(`Wrote ${tiles.length} files, ${total} stores${failed.length ? `; ${failed.length} brands not refreshed: ${failed.join(', ')}` : ''}.`);
+  console.log(`Wrote ${tiles.length} files, ${total} stores${failed.length ? `; ${failed.length} chains not refreshed: ${failed.join(', ')}` : ''}.`);
+  const empty = BRANDS.map((b) => b.merchant).filter((m) => !byBrand[m]?.length);
+  const stale = failed.filter((m) => !empty.includes(m));
+  const lines = [
+    `Store refresh: ${tiles.length} files, ${total} stores, ${BRANDS.length - empty.length} of ${BRANDS.length} chains have stores.`,
+    '',
+    empty.length ? `**NO STORES for ${empty.length} chains** (their pull failed and there was nothing earlier to keep, or OSM has none): ${empty.join(', ')}.` : 'Every chain has stores.',
+    stale.length ? `**NOT REFRESHED this run, previous stores kept:** ${stale.join(', ')}. Re-run the workflow with these in the "chains" box to retry just them.` : 'Every chain was refreshed this run.',
+  ];
+  if (reportFile) writeFileSync(reportFile, lines.join('\n') + '\n');
+  console.log(lines.join('\n'));
 }
 
 async function main() {
@@ -218,13 +231,13 @@ async function main() {
     }
     for (const b of brands) if (!(b.merchant in byBrand)) failed.add(b.merchant);
     for (const m of failed) delete byBrand[m];
-    writeTiles(byBrand, [...failed], brands.length, !!only);
+    writeTiles(byBrand, [...failed], brands, !!only);
   } else if (fromJson) {
     const byBrand = Object.fromEntries(Object.entries(JSON.parse(readFileSync(fromJson, 'utf8'))).map(([m, els]) => [m, pointsOf(els)]));
-    writeTiles(byBrand, [], brands.length, !!only);
+    writeTiles(byBrand, [], brands, !!only);
   } else {
     const { byBrand, failed } = await pullAll(brands);
-    writeTiles(byBrand, failed, brands.length, !!only);
+    writeTiles(byBrand, failed, brands, !!only);
   }
 }
 
