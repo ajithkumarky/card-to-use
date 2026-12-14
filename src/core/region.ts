@@ -27,7 +27,7 @@ export interface Region {
   valueDivisor: 1 | 100;
   /** Unit of a point's value as written on screen: "1.25¢ per point", "₹0.5 per point". */
   valueSymbol: string;
-  /** Home's "Where am I?" button: needs store location files built for this country. */
+  /** Home's "Where am I?" button: needs store packs built for this country (scripts/build-packs.ts). */
   nearby: boolean;
   /** Static /best/ and /cards/ guide pages and the rotating 5% feed exist for this country. */
   guides: boolean;
@@ -47,8 +47,8 @@ export interface Region {
 
 export const REGIONS: Record<RegionId, Region> = {
   us: { id: 'us', name: 'United States', flag: '🇺🇸', currency: 'USD', locale: 'en-US', symbol: '$', dayFirst: false, rateUnit: 1, valueDivisor: 100, valueSymbol: '¢', nearby: true, guides: true, ready: true, feeBudget: 150, highSpend: 500_000, subDefaults: { spend: 4000, bonus: 500 }, examples: ['Costco', 'Starbucks', 'Delta', 'Whole Foods', 'Uber', 'Amazon'], cardExample: 'Sapphire' },
-  in: { id: 'in', name: 'India', flag: '🇮🇳', currency: 'INR', locale: 'en-IN', symbol: '₹', dayFirst: true, rateUnit: 100, valueDivisor: 1, valueSymbol: '₹', nearby: false, guides: true, ready: true, feeBudget: 2500, highSpend: 40_000_000, subDefaults: { spend: 50000, bonus: 2000 }, examples: ['Swiggy', 'Amazon', 'Flipkart', 'BigBasket', 'IndiGo', 'Uber'], cardExample: 'Millennia' },
-  uk: { id: 'uk', name: 'United Kingdom', flag: '🇬🇧', currency: 'GBP', locale: 'en-GB', symbol: '£', dayFirst: true, rateUnit: 1, valueDivisor: 100, valueSymbol: 'p', nearby: false, guides: true, ready: true, feeBudget: 100, highSpend: 400_000, subDefaults: { spend: 3000, bonus: 100 }, examples: ['Tesco', 'Sainsbury’s', 'Costa', 'Amazon', 'Uber', 'easyJet'], cardExample: 'Amex Gold' },
+  in: { id: 'in', name: 'India', flag: '🇮🇳', currency: 'INR', locale: 'en-IN', symbol: '₹', dayFirst: true, rateUnit: 100, valueDivisor: 1, valueSymbol: '₹', nearby: true, guides: true, ready: true, feeBudget: 2500, highSpend: 40_000_000, subDefaults: { spend: 50000, bonus: 2000 }, examples: ['Swiggy', 'Amazon', 'Flipkart', 'BigBasket', 'IndiGo', 'Uber'], cardExample: 'Millennia' },
+  uk: { id: 'uk', name: 'United Kingdom', flag: '🇬🇧', currency: 'GBP', locale: 'en-GB', symbol: '£', dayFirst: true, rateUnit: 1, valueDivisor: 100, valueSymbol: 'p', nearby: true, guides: true, ready: true, feeBudget: 100, highSpend: 400_000, subDefaults: { spend: 3000, bonus: 100 }, examples: ['Tesco', 'Sainsbury’s', 'Costa', 'Amazon', 'Uber', 'easyJet'], cardExample: 'Amex Gold' },
 };
 export const REGION_IDS = Object.keys(REGIONS) as RegionId[];
 export const DEFAULT_REGION: RegionId = 'us';

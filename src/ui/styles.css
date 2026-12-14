@@ -968,6 +968,9 @@ label.find.big{margin:0}
 .nearby-note{color:var(--mut);font-size:13px}
 .nearby-note.credit{flex-basis:100%;font-size:12px}
 .nearby-btn:disabled{opacity:.6;cursor:progress}
+.nearby-setup{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;flex-basis:100%}
+.nearby-setup .nearby-note{flex-basis:100%}
+.nearby-area{max-width:100%}
 
 /* Demo video: poster facade, the file loads only on play */
 .demo{margin:28px auto 8px;max-width:860px;text-align:center}

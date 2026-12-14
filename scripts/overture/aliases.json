@@ -1,0 +1,8 @@
+{
+  "_doc": "Other spellings of a chain's name in a country's places data, for countries without a list like scripts/store-brands.mjs. Key: the merchant's name in the app's directory; value: names to match exactly (after the branch part, such as ' - KK Road', is dropped).",
+  "uk": {},
+  "in": {
+    "More Retail": ["More Supermarket", "More Megastore", "More Hyper", "More Retail"],
+    "Reliance Smart": ["Reliance SMART", "Reliance Smart Point", "Reliance Smart Superstore"]
+  }
+}

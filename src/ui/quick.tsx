@@ -200,7 +200,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
           />
         </label>
       </div>
-      {!typed && !chosen && <NearbyStores onPick={onMerchant} />}
+      {!typed && !chosen && <NearbyStores onPick={(name, category) => { onMerchant(name); setChosen(category ?? null); setChanging(false); }} />}
       {activeSub && activeSubCard && onToggleSub && (
         <div className={`sub-banner${activeSub.active ? '' : ' paused'}`} role="status">
           <span>

@@ -1,0 +1,5 @@
+{
+  "_doc": "Chains that must have places in each country's packs, beyond the US list in scripts/store-brands.mjs. A name here with no places at all fails the build, so a spelling change in Overture's data is noticed. Each must be a merchant in that country's directory (tests check it).",
+  "uk": ["Tesco", "Sainsbury's", "Asda", "Morrisons", "Aldi", "Lidl", "Waitrose", "Iceland", "Greggs", "McDonald's", "KFC", "Subway", "Costa Coffee", "Pret A Manger", "Starbucks", "Nando's", "Boots", "Superdrug", "Primark", "B&Q", "Shell", "BP", "Esso", "Premier Inn", "Travelodge", "Odeon", "Vue Cinema", "Cineworld", "Wetherspoon"],
+  "in": ["DMart", "Reliance Smart", "More Retail", "Indian Oil", "Bharat Petroleum", "Hindustan Petroleum", "Croma", "Reliance Digital", "Apple Store"]
+}
