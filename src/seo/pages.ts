@@ -573,7 +573,7 @@ function bestHub(merchants: Merchant[]): Page {
 ${findBox('Find a store or category', (NON_US ? `Like ${REGION.examples[0]}, groceries or ${REGION.examples[2]}` : 'Like Costco, groceries or Delta'))}
 <h2>By category</h2><p class="links">${CATEGORY_IDS.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_LABELS[c])}</a>`).join('')}</p>
 <h2>By store</h2><p class="links">${merchants.map((m) => `<a href="/best/${slugify(m.name)}">${esc(m.name)}</a>`).join('')}</p>
-<h2>Compare cards</h2><p><a href="/compare/">Popular cards head to head, like Sapphire Preferred vs Amex Platinum</a></p>
+${NON_US ? '' : '<h2>Compare cards</h2><p><a href="/compare/">Popular cards head to head, like Sapphire Preferred vs Amex Platinum</a></p>'}
 ${NON_US ? '' : '<h2>Rotating 5% categories</h2><p><a href="/rotating-categories">This quarter’s 5% categories for Chase Freedom Flex and Discover it</a></p>'}
 ${cta()}`,
   };

@@ -227,12 +227,12 @@ function ProofTile({ l, onExample }: { l: Lookup; onExample: (s: string) => void
 const STRIP = REGION.examples.slice(0, 3).map((s) => lookupAnywhere(s)!).filter(Boolean);
 
 const SHORT_CHEAT_LABEL: Record<string, string> = {
-  [CATEGORY_LABELS.gas]: 'Gas & EV',
+  [CATEGORY_LABELS.gas]: REGION.id === 'uk' ? 'Petrol & EV' : REGION.id === 'in' ? 'Fuel & EV' : 'Gas & EV',
   'Costco in store (Visa only)': 'Costco (Visa)',
   'Rideshare and transit': 'Rideshare',
-  'Bills and utilities': 'Utilities',
+  [CATEGORY_LABELS.utilities]: REGION.id === 'in' ? 'Bills' : 'Utilities',
   'Online shopping': 'Online',
-  'Warehouse clubs': 'Warehouse',
+  [CATEGORY_LABELS.wholesale]: REGION.id === 'us' ? 'Warehouse' : 'Wholesale',
 };
 
 /** Personal cheat sheet on Home: folded by category, with top merchants once a statement is loaded, plus local Save image / Print. */
@@ -388,7 +388,9 @@ export function Landing(props: LandingProps) {
               </div>
               <div className="lb-strip">
                 {STRIP.map((l) => <ProofTile key={l.name} l={l} onExample={props.onExample} />)}
-                <p className="proof-foot note">Everyday rates. Rotating 5% quarterly categories aren’t counted here.</p>
+                <p className="proof-foot note">
+                  {REGION.id === 'us' ? 'Everyday rates. Rotating 5% quarterly categories aren’t counted here.' : 'Everyday rates. Promotional offers and welcome bonuses aren’t counted here.'}
+                </p>
               </div>
             </>
           )}

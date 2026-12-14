@@ -2,6 +2,7 @@ import credits from '../data/credits.json';
 import periodic from '../data/periodic.json';
 import { BRANDS, CATEGORY_LABELS, brandOf, categorize, merchantKey } from './categories';
 import { programs as catalogPrograms } from './catalog';
+import { REGION } from './region';
 import { localQuarter, nextQuarter, offerFor, quarterBounds, quarterLabel, issuerPage, type RotatingFeed } from './rotating';
 import { rankForPurchase, type Programs, type PurchasePick } from './recommend';
 import { type Card, type CategoryId, type PointMode, type Transaction } from './types';
@@ -128,7 +129,7 @@ const cleanName = (name: string) => {
 const CHEAT_CATEGORIES: CategoryId[] = ['dining', 'groceries', 'gas', 'airfare', 'hotels', 'transit', 'streaming', 'drugstore', 'amazon', 'online', 'wholesale', 'utilities', 'other'];
 export const CHEAT_LABELS: Partial<Record<CategoryId, string>> = {
   dining: 'Restaurants', groceries: 'Groceries', gas: CATEGORY_LABELS.gas, airfare: 'Flights', hotels: 'Hotels', transit: 'Rideshare and transit',
-  streaming: 'Streaming', drugstore: 'Drugstores', amazon: 'Amazon', online: 'Online shopping', wholesale: CATEGORY_LABELS.wholesale, utilities: CATEGORY_LABELS.utilities,
+  streaming: 'Streaming', drugstore: CATEGORY_LABELS.drugstore, amazon: 'Amazon', online: 'Online shopping', wholesale: CATEGORY_LABELS.wholesale, utilities: CATEGORY_LABELS.utilities,
   other: 'Everything else',
 };
 
@@ -168,7 +169,7 @@ export function buildCheatSheet(input: {
     });
   const categories = CHEAT_CATEGORIES.flatMap((cat): CheatRow[] => {
     const row: CheatRow = { label: CHEAT_LABELS[cat] ?? cat, cat, pick: rankForPurchase(held, cat, undefined, programs, mode)[0] };
-    if (cat !== 'wholesale' || row.pick.card.network === 'visa') return [row];
+    if (REGION.id !== 'us' || cat !== 'wholesale' || row.pick.card.network === 'visa') return [row];
     // US Costco warehouses take Visa only, so when the best warehouse card isn't a Visa, say which card to hand over there.
     const visa = rankForPurchase(held, cat, undefined, programs, mode, ['visa']).find((p) => p.accepted !== false);
     return visa ? [row, { label: 'Costco in store (Visa only)', cat, pick: visa }] : [row];

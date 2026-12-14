@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { buildIcs, creditKey, creditsAsOf, reminderEvents, verdicts, type CheatRow, type Verdict } from '../core/labs';
+import { REGION } from '../core/region';
 import type { RotatingFeed } from '../core/rotating';
 import type { Card, CategoryId, Transaction } from '../core/types';
 import headers from '../../public/_headers?raw';
@@ -213,6 +214,24 @@ function PrivacySection({ secrets }: { secrets: string[] }) {
 const KIND_TEXT = { keep: 'Keep', close: 'Close call', rethink: 'Rethink: downgrade or cancel' } as const;
 
 export function CreditScoreWarning({ compact = false }: { compact?: boolean }) {
+  if (REGION.id === 'uk') {
+    return (
+      <div className="flag" role="note">
+        <b>⚠ Closing a card can affect your credit score.</b> It cuts your total available credit, which can raise your credit utilisation.
+        {!compact && ' Closed accounts in good standing stay on your UK credit report for 6 years.'}{' '}
+        <b>Switching</b> to a fee-free card with the same provider keeps your history intact — ask your issuer what options are available.
+      </div>
+    );
+  }
+  if (REGION.id === 'in') {
+    return (
+      <div className="flag" role="note">
+        <b>⚠ Closing a card can affect your credit score.</b> It reduces your total credit limit, which can raise your credit utilisation ratio on CIBIL and other bureaus.
+        {!compact && ' Keeping an older fee-free card open also helps maintain your credit age.'}{' '}
+        <b>Downgrading</b> to a lifetime-free card from the same bank keeps the account open — ask your bank before cancelling.
+      </div>
+    );
+  }
   return (
     <div className="flag" role="note">
       <b>⚠ Closing a card can lower your credit score.</b> It removes that card’s limit from your total available credit, which can raise your utilization (balances compared with limits).
@@ -315,7 +334,9 @@ function VerdictRow({ v, confirmed, onConfirm }: { v: Verdict; confirmed: string
               : v.kind === 'close'
                 ? 'It about breaks even. '
                 : 'It costs more than it returns on your spending. '}
-            {dependsOnCredits ? 'ask' : 'Before you cancel, ask'} the issuer about a <b>product change to a no-fee card</b>, which keeps the account open. Closing it outright can lower your credit score (see the note above).
+            {dependsOnCredits ? 'ask' : 'Before you cancel, ask'} the issuer about{' '}
+            <b>{REGION.id === 'uk' ? 'switching to a fee-free card' : REGION.id === 'in' ? 'downgrading to a lifetime-free card' : 'a product change to a no-fee card'}</b>,
+            which keeps the account open. Closing it outright can lower your credit score (see the note above).
           </p>
         )}
       </div>
