@@ -135,7 +135,8 @@
     "10% on the Swiggy app, Instamart and Dineout.",
     "5% on selected online categories: apparel, pharmacy, electronics, travel and local cabs.",
     "Renewal fee waived at ₹1.5 lakh of spending."
-   ]
+   ],
+   "ftf": 3.5
   },
   {
    "id": "hdfc-millennia",
@@ -175,7 +176,8 @@
    "extras": [
     "5% on Amazon, BookMyShow, Cult.fit, Flipkart, Myntra, Sony LIV, Swiggy, Tata CLiQ, Uber and Zomato (the ones with a store here are counted above).",
     "₹1,000 fee waived on ₹1 lakh a year; a monthly cashback cap applies."
-   ]
+   ],
+   "ftf": 3.5
   },
   {
    "id": "hdfc-tata-neu-infinity",
@@ -203,7 +205,8 @@
     "An extra 5% NeuCoins on the Tata Neu app (so up to 10%).",
     "1.5% on other non-UPI spending; also available as a RuPay card for UPI.",
     "1% fuel surcharge waiver on spends of ₹400 and over."
-   ]
+   ],
+   "ftf": 2
   },
   {
    "id": "axis-flipkart",
@@ -237,7 +240,8 @@
     "5% on Flipkart and Cleartrip, 7.5% on Myntra.",
     "4% on preferred partners: Swiggy, Uber, PVR and FitPass.",
     "Fee waived at ₹3.5 lakh of spending."
-   ]
+   ],
+   "ftf": 3.5
   },
   {
    "id": "axis-ace",
@@ -272,7 +276,8 @@
     "5% on bill payments, DTH and recharges through Google Pay.",
     "4% on Swiggy, Zomato and Ola.",
     "Fee waived above ₹2 lakh of spending; fuel surcharge waiver capped at ₹500."
-   ]
+   ],
+   "ftf": 3.5
   },
   {
    "id": "sbi-cashback",
@@ -285,6 +290,12 @@
    "rates": {
     "online": {
      "rate": 5
+    },
+    "gas": {
+     "rate": 0
+    },
+    "utilities": {
+     "rate": 0
     }
    },
    "network": "visa",
@@ -294,11 +305,12 @@
    "aliases": [
     "sbi cashback"
    ],
-   "notes": "5% on online spends, 1% in stores. A monthly cashback cap applies (sources disagree on the amount, ₹4,000 to ₹5,000) and is not modelled. Rent, wallet loads, utilities, fuel, jewellery, insurance, education and government payments are excluded from the 5%.",
+   "notes": "5% on online spends and 1% offline (capped at ₹5,000 cashback a billing cycle, not modelled). Fuel, utilities, rent, wallet loads, jewellery, insurance, education and government payments are excluded.",
    "extras": [
-    "Cashback cap: up to ₹2,000 a cycle online and ₹2,000 offline, ₹4,000 in all (counted above as a yearly cap on the online rate only).",
-    "Rent, wallet loads, utilities, fuel, jewellery, insurance, education and government payments are excluded from the 5%."
-   ]
+    "Monthly cashback cap of ₹5,000 across online and offline spends (not modelled above).",
+    "Fuel, utilities, rent, wallet loads, jewellery, insurance, education and government payments are excluded."
+   ],
+   "ftf": 3.5
   },
   {
    "id": "icici-amazon-pay",
@@ -332,7 +344,8 @@
     "5% on Amazon for Prime members, 3% for non-Prime (counted at 5%).",
     "2% on Amazon Pay partner brands.",
     "Fuel earns nothing; lifetime free."
-   ]
+   ],
+   "ftf": 3.5
   },
   {
    "id": "hsbc-live-plus",
@@ -345,15 +358,11 @@
    "rates": {
     "dining": {
      "rate": 10,
-     "cap": 144000
+     "cap": 120000
     },
     "groceries": {
      "rate": 10,
-     "cap": 144000
-    },
-    "utilities": {
-     "rate": 10,
-     "cap": 144000
+     "cap": 120000
     }
    },
    "network": "visa",
@@ -364,11 +373,12 @@
     "hsbc live+",
     "hsbc live plus"
    ],
-   "notes": "10% on dining, groceries, shopping, food delivery and utility bills, capped at ₹1,200 cashback a month across all of them (counted here per category), 1.5% elsewhere.",
+   "notes": "10% on dining, food delivery and groceries, capped at ₹1,000 cashback a month (₹10,000 spend) across all of them; 1.5% on most other spends. Utilities, fuel and rent are excluded from the 10%.",
    "extras": [
-    "10% on dining, groceries, shopping, food delivery and utilities, capped at ₹1,200 cashback a month across all of them (counted per category above).",
-    "Fee waived at ₹2 lakh of spending."
-   ]
+    "10% on dining, food delivery and groceries, capped at ₹1,000 cashback a month (₹1,20,000 spend a year).",
+    "Fee waived at ₹2 lakh of annual spending."
+   ],
+   "ftf": 3.5
   },
   {
    "id": "kotak-cashback-plus",
@@ -413,7 +423,8 @@
     "5% on online food, groceries and entertainment, capped at 750 points a cycle.",
     "3% on fuel.",
     "Joining fee was waived for a limited time."
-   ]
+   ],
+   "ftf": 3.5
   },
   {
    "id": "hdfc-regalia-gold",
@@ -472,7 +483,11 @@
     "Up to 10X reward points through HDFC SmartBuy (not counted).",
     "Reward points are worth about ₹1 for flights and hotels booked on SmartBuy.",
     "Unlimited domestic and international lounge access; invitation only."
-   ]
+   ],
+   "protections": {
+    "tripDelay": true,
+    "purchaseProtection": true
+   }
   },
   {
    "id": "axis-atlas",
@@ -511,7 +526,8 @@
     "2.5X EDGE Miles on travel and up to 10% value-back through the Axis travel portal (comparison-site figures, not counted).",
     "8 domestic and 8 international lounge visits a year.",
     "Fee rising to ₹10,000 from July 2027."
-   ]
+   ],
+   "ftf": 3.5
   },
   {
    "id": "sbi-pulse",
@@ -567,7 +583,8 @@
     "simplysave",
     "sbi simplysave"
    ],
-   "notes": "10x points per ₹150 on dining, movies, department stores and groceries, and the base rate elsewhere (1 point per ₹150 assumed). A point is worth ₹0.25. Fee is waived above ₹1 lakh of spending; fuel surcharge waiver capped at ₹100 a statement."
+   "notes": "10x points per ₹150 on dining, movies, department stores and groceries, and the base rate elsewhere (1 point per ₹150 assumed). A point is worth ₹0.25. Fee is waived above ₹1 lakh of spending; fuel surcharge waiver capped at ₹100 a statement.",
+   "ftf": 3.5
   },
   {
    "id": "sbi-bpcl-octane",
@@ -604,7 +621,8 @@
     "25 reward points per ₹100 at BPCL, capped near 2,500 points a cycle.",
     "10 points per ₹100 on groceries, department stores and movies.",
     "1% fuel surcharge waiver up to ₹100 a month."
-   ]
+   ],
+   "ftf": 3.5
   },
   {
    "id": "rbl-indianoil-xtra",
@@ -648,7 +666,8 @@
    "aliases": [
     "axis privilege"
    ],
-   "notes": "10 EDGE Reward Points per ₹200 (about 1% back). Lifetime free on the Visa variant."
+   "notes": "10 EDGE Reward Points per ₹200 (about 1% back). Lifetime free on the Visa variant.",
+   "ftf": 3.5
   },
   {
    "id": "hsbc-travelone",
@@ -677,7 +696,8 @@
    "notes": "4 reward points per ₹100 on flights, travel platforms and international spends, 2 per ₹100 elsewhere. Rates from a comparison site; the point value (₹1) is an assumption and not checked.",
    "extras": [
     "Welcome: ₹3,000 PostCard voucher and 3 months of EazyDiner on ₹25,000 spent in 30 days."
-   ]
+   ],
+   "ftf": 3.5
   },
   {
    "id": "sbi-simplyclick",
@@ -704,7 +724,8 @@
     "simplyclick",
     "sbi simplyclick"
    ],
-   "notes": "Not yet checked against a published source: written from general knowledge. 10x points on partner sites (Amazon, BookMyShow, Cleartrip and others), 5x on other online spends, 1 point per ₹100 elsewhere. A point is worth ₹0.25."
+   "notes": "Not yet checked against a published source: written from general knowledge. 10x points on partner sites (Amazon, BookMyShow, Cleartrip and others), 5x on other online spends, 1 point per ₹100 elsewhere. A point is worth ₹0.25.",
+   "ftf": 3.5
   },
   {
    "id": "icici-coral",
@@ -726,7 +747,8 @@
    "aliases": [
     "icici coral"
    ],
-   "notes": "Not yet checked against a published source: written from general knowledge. 2 reward points per ₹100 on most spends; fuel earns none."
+   "notes": "Not yet checked against a published source: written from general knowledge. 2 reward points per ₹100 on most spends; fuel earns none.",
+   "ftf": 3.5
   },
   {
    "id": "amex-mrcc",
@@ -746,7 +768,8 @@
     "amex mrcc",
     "amex membership rewards"
    ],
-   "notes": "Not yet checked against a published source: written from general knowledge. 1 Membership Rewards point per ₹50. Fewer shops take Amex than Visa, Mastercard or RuPay."
+   "notes": "Not yet checked against a published source: written from general knowledge. 1 Membership Rewards point per ₹50. Fewer shops take Amex than Visa, Mastercard or RuPay.",
+   "ftf": 3.5
   },
   {
    "id": "hdfc-diners-black",
@@ -774,7 +797,11 @@
    "extras": [
     "10X on SmartBuy and 2X on weekend dining (not counted).",
     "Unlimited global lounge access."
-   ]
+   ],
+   "protections": {
+    "tripDelay": true,
+    "purchaseProtection": true
+   }
   },
   {
    "id": "hdfc-regalia",
@@ -796,7 +823,8 @@
    "aliases": [
     "hdfc regalia"
    ],
-   "notes": "4 reward points per ₹150 at about ₹0.50 a point. Fuel is excluded. Written from memory and not checked, and the card may no longer be offered to new customers."
+   "notes": "4 reward points per ₹150 at about ₹0.50 a point. Fuel is excluded. Written from memory and not checked, and the card may no longer be offered to new customers.",
+   "ftf": 2
   },
   {
    "id": "hdfc-moneyback-plus",
@@ -827,7 +855,8 @@
     "moneyback+",
     "hdfc moneyback"
    ],
-   "notes": "2 CashPoints per ₹150 and 10x (about 3.3%) on Amazon, Flipkart, Swiggy and other partners. Written from memory and not checked."
+   "notes": "2 CashPoints per ₹150 and 10x (about 3.3%) on Amazon, Flipkart, Swiggy and other partners. Written from memory and not checked.",
+   "ftf": 3.5
   },
   {
    "id": "hdfc-tata-neu-plus",
@@ -849,7 +878,8 @@
    "aliases": [
     "tata neu plus"
    ],
-   "notes": "2% NeuCoins on the Tata Neu app and Tata brands (5% on selected categories there, not counted) and 1% elsewhere. Fee is waived above ₹1 lakh of spending. Sources disagree: one lists no annual fee and up to 7% on Tata Neu spending; the 499 fee and 2% here are from another. Check before relying on it."
+   "notes": "2% NeuCoins on the Tata Neu app and Tata brands (5% on selected categories there, not counted) and 1% elsewhere. Fee is waived above ₹1 lakh of spending. Sources disagree: one lists no annual fee and up to 7% on Tata Neu spending; the 499 fee and 2% here are from another. Check before relying on it.",
+   "ftf": 3.5
   },
   {
    "id": "axis-magnus",
@@ -858,7 +888,7 @@
    "annualFee": 12500,
    "apr": "about 42–46% a year (3.5–3.8% a month)",
    "program": "axis-miles",
-   "base": 3.5,
+   "base": 1.8,
    "rates": {
     "gas": {
      "rate": 0
@@ -871,11 +901,12 @@
    "aliases": [
     "axis magnus"
    ],
-   "notes": "About 3.5% in EDGE Reward Points as stated by one comparison site; the real rate depends on the monthly spend tier and on how points are used, so check it. Fuel, rent and wallet loads are normally excluded. Axis has said the fee rises to ₹15,000 from January 2027, with lounge visits cut to 4 a year for new customers (investingpro.in, Dec 2026).",
+   "notes": "12 EDGE Reward Points per ₹200 on base spends up to ₹1.5 lakh/month (~1.8% with typical partner transfers, ~0.9% cash value; higher tiers earn more). Fuel, rent and wallet loads are excluded.",
    "extras": [
     "Lounge visits cut to 4 a year for new applicants (was unlimited).",
     "Fee rising to ₹15,000 from January 2027."
-   ]
+   ],
+   "ftf": 3.5
   },
   {
    "id": "axis-airtel",
@@ -899,7 +930,8 @@
    "aliases": [
     "airtel axis"
    ],
-   "notes": "25% cashback on Airtel bills, 10% on utilities and 1% elsewhere (1% assumed). Monthly caps apply and the figure used for them (₹500 a month) is a guess. Fuel surcharge waiver up to ₹500 a month."
+   "notes": "25% cashback on Airtel bills, 10% on utilities and 1% elsewhere (1% assumed). Monthly caps apply and the figure used for them (₹500 a month) is a guess. Fuel surcharge waiver up to ₹500 a month.",
+   "ftf": 3.5
   },
   {
    "id": "axis-indianoil",
@@ -947,7 +979,8 @@
    "aliases": [
     "sbi elite"
    ],
-   "notes": "One comparison site says 2% on online spends; the base rate (5 points per ₹100, ₹0.25 each) is from memory. Movie tickets and lounge access are not counted."
+   "notes": "One comparison site says 2% on online spends; the base rate (5 points per ₹100, ₹0.25 each) is from memory. Movie tickets and lounge access are not counted.",
+   "ftf": 1.99
   },
   {
    "id": "sbi-prime",
@@ -975,7 +1008,8 @@
    "aliases": [
     "sbi prime"
    ],
-   "notes": "10 points per ₹100 on dining, groceries and movies and 2 per ₹100 elsewhere are from memory and not checked. A point is ₹0.25."
+   "notes": "10 points per ₹100 on dining, groceries and movies and 2 per ₹100 elsewhere are from memory and not checked. A point is ₹0.25.",
+   "ftf": 3.5
   },
   {
    "id": "icici-sapphiro",
@@ -998,7 +1032,8 @@
    "aliases": [
     "icici sapphiro"
    ],
-   "notes": "2 reward points per ₹100 as stated by one comparison site; 4 per ₹100 on international spends is not counted. Fuel is excluded."
+   "notes": "2 reward points per ₹100 as stated by one comparison site; 4 per ₹100 on international spends is not counted. Fuel is excluded.",
+   "ftf": 3.5
   },
   {
    "id": "icici-emeralde",
@@ -1021,7 +1056,12 @@
    "aliases": [
     "icici emeralde"
    ],
-   "notes": "Only the fee is from the source. 3 points per ₹100 is from memory and not checked."
+   "notes": "Only the fee is from the source. 3 points per ₹100 is from memory and not checked.",
+   "ftf": 2,
+   "protections": {
+    "tripDelay": true,
+    "purchaseProtection": true
+   }
   },
   {
    "id": "sc-ultimate",
@@ -1041,7 +1081,8 @@
     "standard chartered ultimate",
     "sc ultimate"
    ],
-   "notes": "A flat 3.33% reward rate as stated by one comparison site. The monthly cap and exclusions are not checked."
+   "notes": "A flat 3.33% reward rate as stated by one comparison site. The monthly cap and exclusions are not checked.",
+   "ftf": 3.5
   },
   {
    "id": "sc-super-value",
@@ -1093,7 +1134,8 @@
    "extras": [
     "20% Scapia Coins on travel bookings in the Scapia app (about 4%).",
     "Unlimited domestic lounge access with spend conditions."
-   ]
+   ],
+   "ftf": 0
   },
   {
    "id": "amex-platinum-travel-in",
@@ -1112,7 +1154,8 @@
    "aliases": [
     "amex platinum travel"
    ],
-   "notes": "Sources disagree on the fee (₹3,500 and ₹5,000). Rewards come mainly from spending milestones (travel vouchers), which are not counted; 1 point per ₹50 is from memory."
+   "notes": "Sources disagree on the fee (₹3,500 and ₹5,000). Rewards come mainly from spending milestones (travel vouchers), which are not counted; 1 point per ₹50 is from memory.",
+   "ftf": 3.5
   },
   {
    "id": "amex-platinum-in",
@@ -1131,7 +1174,12 @@
    "aliases": [
     "amex platinum india"
    ],
-   "notes": "Fee from the source. 1 point per ₹50 is from memory. Value comes mostly from lounges and vouchers, which are not counted."
+   "notes": "Fee from the source. 1 point per ₹50 is from memory. Value comes mostly from lounges and vouchers, which are not counted.",
+   "ftf": 3.5,
+   "protections": {
+    "tripDelay": true,
+    "purchaseProtection": true
+   }
   },
   {
    "id": "idfc-select",
@@ -1150,7 +1198,8 @@
     "idfc first select",
     "idfc select"
    ],
-   "notes": "Fee is waived above ₹1 lakh of spending. The source only says 3x on some categories; those and the base rate (about 1%) are not checked."
+   "notes": "Fee is waived above ₹1 lakh of spending. The source only says 3x on some categories; those and the base rate (about 1%) are not checked.",
+   "ftf": 1.99
   },
   {
    "id": "hdfc-swiggy-blck",
@@ -1301,7 +1350,8 @@
    "extras": [
     "Welcome: 5,000 EDGE Miles on ₹1,000 spent in 30 days.",
     "Fee is nil with a Burgundy account."
-   ]
+   ],
+   "ftf": 3.5
   },
   {
    "id": "axis-select",
@@ -1321,7 +1371,8 @@
     "axis select",
     "axis bank select"
    ],
-   "notes": "Up to 20 EDGE points per ₹200 (counted as 10 per ₹100 at ₹0.20, which may not apply to all spending). Buy-one-get-one on BookMyShow and Priority Pass lounges are not counted."
+   "notes": "Up to 20 EDGE points per ₹200 (counted as 10 per ₹100 at ₹0.20, which may not apply to all spending). Buy-one-get-one on BookMyShow and Priority Pass lounges are not counted.",
+   "ftf": 3.5
   },
   {
    "id": "axis-fibe",
@@ -1409,7 +1460,12 @@
    "aliases": [
     "axis reserve"
    ],
-   "notes": "2X points on international spends and lounge perks (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+   "notes": "2X points on international spends and lounge perks (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ.",
+   "ftf": 1.5,
+   "protections": {
+    "tripDelay": true,
+    "purchaseProtection": true
+   }
   },
   {
    "id": "axis-burgundy-private",
@@ -1429,7 +1485,8 @@
     "axis burgundy",
     "burgundy private"
    ],
-   "notes": "Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+   "notes": "Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ.",
+   "ftf": 0
   },
   {
    "id": "axis-magnus-burgundy",
@@ -1449,7 +1506,12 @@
     "magnus burgundy",
     "axis magnus burgundy"
    ],
-   "notes": "Up to 24% value-back on travel through the Axis portal (listing); fee rising to ₹40,000 from 2027. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+   "notes": "Up to 24% value-back on travel through the Axis portal (listing); fee rising to ₹40,000 from 2027. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ.",
+   "ftf": 2,
+   "protections": {
+    "tripDelay": true,
+    "purchaseProtection": true
+   }
   },
   {
    "id": "sbi-bpcl",
@@ -1513,7 +1575,8 @@
     "sbi aurum",
     "aurum"
    ],
-   "notes": "Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+   "notes": "Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ.",
+   "ftf": 1.99
   },
   {
    "id": "sbi-eternal",
@@ -1575,7 +1638,8 @@
     "hsbc platinum",
     "hsbc credit card"
    ],
-   "notes": "Up to 6X points on travel via the HSBC portal (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+   "notes": "Up to 6X points on travel via the HSBC portal (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ.",
+   "ftf": 3.5
   },
   {
    "id": "sc-easemytrip",
@@ -1616,7 +1680,8 @@
     "amex smartearn",
     "smartearn"
    ],
-   "notes": "Rewards and fee are from memory and not checked, so spending earns nothing in the model. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+   "notes": "Rewards and fee are from memory and not checked, so spending earns nothing in the model. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ.",
+   "ftf": 3.5
   },
   {
    "id": "icici-mmt",
@@ -1712,7 +1777,8 @@
    "extras": [
     "3X on regular spending and UPI above ₹2,000 (some 1X and 3X categories are capped at ₹2,000).",
     "Two lounge visits, two movie tickets and two spa visits a month (comparison-site figures)."
-   ]
+   ],
+   "ftf": 1.5
   },
   {
    "id": "idfc-ashva",
@@ -1792,7 +1858,8 @@
     "idfc wow black",
     "wow black"
    ],
-   "notes": "Up to 16.7% bonus points on travel bookings via the app (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+   "notes": "Up to 16.7% bonus points on travel bookings via the app (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ.",
+   "ftf": 0
   },
   {
    "id": "idfc-earn",
@@ -1935,7 +2002,8 @@
     "yes paisasave",
     "paisasave"
    ],
-   "notes": "6% on travel and dining and 1% unlimited on other spends (listing). A RuPay card that works with UPI. Caps are not modelled."
+   "notes": "6% on travel and dining and 1% unlimited on other spends (listing). A RuPay card that works with UPI. Caps are not modelled.",
+   "ftf": 3.5
   },
   {
    "id": "yes-marquee",
@@ -1954,7 +2022,8 @@
    "aliases": [
     "yes marquee"
    ],
-   "notes": "36 points per ₹200 online and 18 offline (counted at the offline rate). A YES Rewardz point is assumed to be worth ₹0.25, which is not confirmed."
+   "notes": "36 points per ₹200 online and 18 offline (counted at the offline rate). A YES Rewardz point is assumed to be worth ₹0.25, which is not confirmed.",
+   "ftf": 1
   },
   {
    "id": "yes-private",
@@ -2035,7 +2104,8 @@
     "au bank",
     "au small finance"
    ],
-   "notes": "10% on ixigo travel bookings (listing). A RuPay card; the base rate is not known."
+   "notes": "10% on ixigo travel bookings (listing). A RuPay card; the base rate is not known.",
+   "ftf": 0
   },
   {
    "id": "au-zenith-plus",
@@ -2055,7 +2125,8 @@
     "au zenith",
     "zenith+"
    ],
-   "notes": "2X on travel, dining and international (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+   "notes": "2X on travel, dining and international (listing). Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ.",
+   "ftf": 0.99
   },
   {
    "id": "au-lit",
@@ -2096,7 +2167,8 @@
     "indusind tiger",
     "tiger"
    ],
-   "notes": "Up to 6 accelerated reward points per ₹100 on eligible spends (listing). The base rate (1 point per ₹100) and the ₹0.25 point value are assumptions."
+   "notes": "Up to 6 accelerated reward points per ₹100 on eligible spends (listing). The base rate (1 point per ₹100) and the ₹0.25 point value are assumptions.",
+   "ftf": 1.5
   },
   {
    "id": "indus-avios",
@@ -2407,7 +2479,8 @@
     "one card",
     "fpl"
    ],
-   "notes": "An app-based metal card. Its rewards (more points on your top spending categories) are from memory and not modelled. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ."
+   "notes": "An app-based metal card. Its rewards (more points on your top spending categories) are from memory and not modelled. Placeholder so the card can be picked: it is listed but no everyday reward rate is published on the pages read, so spending earns nothing in the model. Fees and rates are unchecked. Add a custom card if your terms differ.",
+   "ftf": 1
   },
   {
    "id": "jupiter-edge",

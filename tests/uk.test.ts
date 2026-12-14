@@ -214,4 +214,16 @@ describe('UK guide pages', () => {
     for (const n of names) expect(m.MERCHANTS.some((x) => x.name === n), n).toBe(true);
     expect(names).toEqual(expect.arrayContaining(['Tesco', "Sainsbury's", 'Boots', 'Greggs', 'TfL', 'Deliveroo', 'Pret A Manger', 'Costa Coffee']));
   });
+
+  it('categorizes Waitrose as groceries while preserving JLP brand bonus and accurate UK FTFs', async () => {
+    const cats = await import('../src/core/categories');
+    const catalog = await import('../src/core/catalog');
+    expect(cats.categorize('Waitrose', '')).toBe('groceries');
+    expect(cats.brandOf('Waitrose', 'groceries')).toBe('waitrose');
+    const jlp = catalog.libraryCards.find((c) => c.id === 'jlp-card')!;
+    expect(jlp.brands?.waitrose?.rate).toBe(1.25);
+    expect(jlp.ftf).toBe(2.99);
+    expect(catalog.libraryCards.find((c) => c.id === 'barclaycard-avios')!.ftf).toBe(2.99);
+    expect(catalog.libraryCards.find((c) => c.id === 'chase-uk-credit')!.name).toBe('Chase Credit Card');
+  });
 });
