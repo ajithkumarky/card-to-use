@@ -40,8 +40,18 @@ describe('nearbyStores', () => {
     expect(Math.round(distanceM(37.7, -121.9, 37.8, -121.9))).toBeGreaterThan(11000);
   });
   it('lists the stores you are at, nearest first, with a doubly mapped store once', () => {
-    const r = nearbyStores([tile], 37.7, -121.9);
+    const r = nearbyStores([tile], 37.7, -121.9, 10);
     expect(r.map((s) => s.name)).toEqual(['Costco', 'Starbucks']);
+  });
+  it('widens the list to match a poor GPS fix, up to 300 m, nearest first', () => {
+    const wide = nearbyStores([tile], 37.7025, -121.9, 150); // Shell is ~167 m away, the Costco and Starbucks ~280 m
+    expect(wide.map((s) => s.name)).toEqual(['Shell', 'Starbucks', 'Costco']);
+    expect(wide[0].meters).toBeLessThan(wide[1].meters);
+    expect(nearbyStores([tile], 37.7025, -121.9, 10).map((s) => s.name)).toEqual(['Shell']);
+  });
+  it('caps the list at five', () => {
+    const many: StoreTile = { v: 1, b: ['A', 'B', 'C', 'D', 'E', 'F', 'G'], s: [0, 1, 2, 3, 4, 5, 6].map((i) => [i, 377000 + i, -1219000]) };
+    expect(nearbyStores([many], 37.7, -121.9, 50)).toHaveLength(5);
   });
   it('falls back to the nearest one when nothing is within a short walk', () => {
     const r = nearbyStores([tile], 37.7025, -121.9);

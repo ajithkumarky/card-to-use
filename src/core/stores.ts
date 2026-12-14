@@ -52,11 +52,16 @@ export function isStoreTile(x: unknown): x is StoreTile {
   );
 }
 
+/** How far around the position to list stores: twice the GPS error, between AT_STORE_M and MAX_AROUND_M. Indoors a phone is often 50 m or more off, and the store you're in can be farther away than a neighbor. */
+export const MAX_AROUND_M = 300;
+export const searchRadiusM = (accuracyM?: number) => Math.min(MAX_AROUND_M, Math.max(AT_STORE_M, 2 * (accuracyM && Number.isFinite(accuracyM) ? accuracyM : 0)));
+
 /**
- * The closest stores to a point: one entry per brand-and-place (the same chain mapped twice, say as a building and a
- * point, shows once), nearest first. Stores within AT_STORE_M are preferred; if none, the nearest within MAX_SEARCH_M.
+ * The stores around a point, nearest first, up to `max`: every store within the search radius (see searchRadiusM),
+ * one entry per brand-and-place (the same chain mapped twice, say as a building and a point, shows once). If none is
+ * that close, the single nearest within MAX_SEARCH_M.
  */
-export function nearbyStores(tiles: StoreTile[], lat: number, lon: number, max = 3): NearbyStore[] {
+export function nearbyStores(tiles: StoreTile[], lat: number, lon: number, accuracyM?: number, max = 5): NearbyStore[] {
   const found: { name: string; lat: number; lon: number; meters: number }[] = [];
   for (const t of tiles)
     for (const [bi, la, lo] of t.s) {
@@ -70,8 +75,8 @@ export function nearbyStores(tiles: StoreTile[], lat: number, lon: number, max =
   for (const f of found) {
     if (out.some((o) => o.name === f.name && distanceM(o.lat, o.lon, f.lat, f.lon) < 60)) continue;
     out.push(f);
-    if (out.length >= max) break;
   }
-  const close = out.filter((o) => o.meters <= AT_STORE_M);
+  const radius = searchRadiusM(accuracyM);
+  const close = out.filter((o) => o.meters <= radius).slice(0, max);
   return (close.length ? close : out.slice(0, 1)).map(({ name, meters }) => ({ name, meters: Math.round(meters / 10) * 10 }));
 }
