@@ -107,4 +107,25 @@ describe('India issuer coverage', () => {
       if (earnsNothing) expect(c.unverified, c.id).toBeTruthy();
     }
   });
+
+  it('keeps HSBC Live+, SBI Cashback, Axis Magnus rates, FTFs and key Indian merchants accurate', async () => {
+    const cats = await import('../src/core/categories');
+    const livePlus = cat.libraryCards.find((c) => c.id === 'hsbc-live-plus')!;
+    expect(livePlus.rates.utilities).toBeUndefined();
+    expect(livePlus.rates.dining?.cap).toBe(120000);
+    expect(livePlus.ftf).toBe(3.5);
+
+    const sbiCb = cat.libraryCards.find((c) => c.id === 'sbi-cashback')!;
+    expect(sbiCb.rates.gas?.rate).toBe(0);
+    expect(sbiCb.ftf).toBe(3.5);
+
+    const magnus = cat.libraryCards.find((c) => c.id === 'axis-magnus')!;
+    expect(magnus.base).toBeLessThanOrEqual(2);
+    expect(magnus.ftf).toBe(3.5);
+
+    expect(cat.libraryCards.find((c) => c.id === 'scapia-federal')!.ftf).toBe(0);
+    expect(cats.categorize('Reliance', '')).toBe('groceries');
+    expect(cats.categorize('Hertz', '')).toBe('travel');
+    expect(cats.categorize('Apple', '')).toBe('other');
+  });
 });

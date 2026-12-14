@@ -23,7 +23,7 @@ export const BRAND_IDS = [
   // India
   'flipkart', 'myntra', 'swiggy', 'zomato', 'tataneu', 'bpcl', 'iocl', 'hpcl', 'irctc',
   // United Kingdom
-  'tesco', 'virgin', 'ba', 'asda', 'johnlewis', 'mands', 'sainsburys',
+  'tesco', 'virgin', 'ba', 'asda', 'johnlewis', 'waitrose', 'mands', 'sainsburys',
 ] as const;
 export type BrandId = (typeof BRAND_IDS)[number];
 

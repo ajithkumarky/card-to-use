@@ -47,7 +47,7 @@ export const IN_MERCHANTS: Merchant[] = [
 
   // Supermarkets
   { name: 'DMart', pattern: /d[\s-]?mart|avenue supermarts/, category: 'groceries' },
-  { name: 'Reliance Smart', pattern: /reliance\s*(smart|fresh|retail)/, category: 'groceries' },
+  { name: 'Reliance Smart', pattern: /reliance\s*(smart|fresh|retail)|\breliance\b(?!\s*(digital|petro|trends|jio))/, category: 'groceries' },
   { name: 'More Retail', pattern: /\bmore\s*(retail|supermarket|megastore)/, category: 'groceries' },
   ...simple('groceries', ["Spencer's", "Nature's Basket", 'Star Bazaar', 'Ratnadeep', 'Spar Hypermarket', 'Lulu Hypermarket', 'Heritage Fresh', 'FreshToHome', 'Country Delight', 'Milkbasket', 'Easyday', 'Vishal Mega Mart', 'Big Bazaar', 'Namdhari', "Modern Bazaar", 'Foodhall']),
   { name: 'Metro Cash & Carry', pattern: /metro cash|metro wholesale/, category: 'wholesale', note: CASH_AND_CARRY },
@@ -78,7 +78,7 @@ export const IN_MERCHANTS: Merchant[] = [
 
   // Travel agencies and trains
   { name: 'IRCTC', pattern: /irctc|indian railways?\b|\bcris\b/, category: 'travel', note: 'Train tickets code as travel. Many cards add a payment-gateway fee on IRCTC.' },
-  ...simple('travel', ['MakeMyTrip', 'Goibibo', 'Cleartrip', 'EaseMyTrip', 'Yatra', 'ixigo', 'RedBus', 'AbhiBus', 'Agoda', 'Booking.com', 'Expedia', 'Thomas Cook', 'SOTC', 'Cox & Kings', 'Club Mahindra Holidays', 'Zoomcar', 'Revv', 'Savaari', 'Airbnb']),
+  ...simple('travel', ['MakeMyTrip', 'Goibibo', 'Cleartrip', 'EaseMyTrip', 'Yatra', 'ixigo', 'RedBus', 'AbhiBus', 'Agoda', 'Booking.com', 'Expedia', 'Thomas Cook', 'SOTC', 'Cox & Kings', 'Club Mahindra Holidays', 'Zoomcar', 'Revv', 'Savaari', 'Hertz', 'Avis', 'Airbnb']),
 
   // Rides and transit
   ...simple('transit', ['Uber', 'Ola Cabs', 'Rapido', 'Namma Yatri', 'BluSmart', 'Meru Cabs', 'Delhi Metro', 'DMRC', 'Mumbai Metro', 'Namma Metro', 'BMRCL', 'BMTC', 'FASTag', 'NHAI', 'Yulu', 'Bounce']),
@@ -121,5 +121,6 @@ export const IN_MERCHANTS: Merchant[] = [
 
 
   // Everything else
-  ...simple('other', ['Reliance Trends', 'Westside', 'Pantaloons', 'Max Fashion', 'Shoppers Stop', 'Titan', 'Tanishq', 'Fabindia', 'IKEA', 'Decathlon', 'Hamleys', 'Bata', 'Woodland', 'Allen Solly', 'Louis Philippe', 'Van Heusen', 'Raymond', 'Zudio', 'Biba', 'W for Woman', 'H&M', 'Zara', 'Uniqlo', 'Crossword', 'Vijay Sales', 'Poorvika', 'Sangeetha Mobiles', 'Home Centre', 'Nilkamal', 'Kalyan Jewellers', 'Malabar Gold', 'Joyalukkas', 'PC Jeweller', 'CaratLane', 'Apple Store', 'Samsung Store']),
+  { name: 'Apple Store', pattern: /\bapple(\s*store|\s*india|\.com)?\b/, category: 'other' },
+  ...simple('other', ['Reliance Trends', 'Westside', 'Pantaloons', 'Max Fashion', 'Shoppers Stop', 'Titan', 'Tanishq', 'Fabindia', 'IKEA', 'Decathlon', 'Hamleys', 'Bata', 'Woodland', 'Allen Solly', 'Louis Philippe', 'Van Heusen', 'Raymond', 'Zudio', 'Biba', 'W for Woman', 'H&M', 'Zara', 'Uniqlo', 'Crossword', 'Vijay Sales', 'Poorvika', 'Sangeetha Mobiles', 'Home Centre', 'Nilkamal', 'Kalyan Jewellers', 'Malabar Gold', 'Joyalukkas', 'PC Jeweller', 'CaratLane', 'Unicorn Store', 'Imagine Store', 'Samsung Store']),
 ];
