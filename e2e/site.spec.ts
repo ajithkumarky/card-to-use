@@ -27,7 +27,7 @@ test.describe('Guides and SEO pages', () => {
       expect(res.headers()['content-type']).toContain('text/html');
       const html = (await res.text()).replace(cfJsdScript, '');
       // No app bundle: only structured data and the small /seo/ helper.
-      for (const tag of html.match(/<script\b[^>]*>/gi) ?? []) expect(tag).toMatch(/application\/ld\+json|src="\/seo\//);
+      for (const tag of html.match(/<script\b[^>]*>/gi) ?? []) expect(tag).toMatch(/application\/ld\+json|src="\/(seo\/|theme\.js")/);
       await page.goto(url);
       await expect(page).toHaveTitle(title);
       await expect(page.getByRole('heading', { level: 1 })).toContainText(h1);
@@ -105,7 +105,7 @@ test.describe('Security headers', () => {
     const foreign: string[] = [];
     page.on('request', (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== origin && !/^https:\/\/(static\.)?cloudflareinsights\.com$/.test(new URL(r.url()).origin)) foreign.push(r.url()); });
     await page.goto('/');
-    await page.getByPlaceholder(/Costco, Delta or Starbucks/).fill('Costco');
+    await page.getByPlaceholder(/^Like Costco, Starbucks, Delta/).fill('Costco');
     await expect(page.locator('.answer h2')).toBeVisible();
     // Inline-script violations are only waved through when the sole inline script is Cloudflare's JSD snippet.
     const ownInline = await page.evaluate((marker) => [...document.scripts].filter((s) => !s.src && s.type !== 'application/ld+json' && !s.text.includes(marker)).length, CF_JSD);
