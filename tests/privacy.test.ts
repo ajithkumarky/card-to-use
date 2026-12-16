@@ -43,8 +43,8 @@ describe('network calls in the app', () => {
       const text = readFileSync(f, 'utf8');
       for (const m of text.matchAll(/\bfetch\(\s*([^,)]+)/g)) urls.add(m[1].trim());
     }
-    // tileUrl(id) is a static file for a one-degree map square, so the site never sees a point (see src/core/stores.ts).
-    expect([...urls].sort()).toEqual(["'/api/event'", "'/api/feedback'", "'/api/rotating'", 'tileUrl(id']);
+    // MANIFEST_URL is the list of downloadable areas and packUrl(id) a whole area's store pack (a state, the UK or India), so the site learns the area chosen, never a point (see src/core/stores.ts).
+    expect([...urls].sort()).toEqual(["'/api/event'", "'/api/feedback'", "'/api/rotating'", 'MANIFEST_URL', 'packUrl(id']);
   });
 
   it('has no beacons, sockets, XHR, event streams or injected scripts', () => {

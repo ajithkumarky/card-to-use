@@ -1,6 +1,9 @@
 /**
- * Chains the store files cover. `merchant` must be a name in src/core/merchants.ts (tests check it), so tapping a
- * nearby store runs the normal lookup. `osm` lists the OpenStreetMap `brand` / `name` values to match, exactly.
+ * The US chains the store packs must cover, and the spellings places data uses for them. `merchant` must be a name in
+ * src/core/merchants.ts (tests check it), so tapping a nearby store runs the normal lookup. `osm` lists other spellings
+ * of the chain's name (the field is named for OpenStreetMap, where the list began) that Overture's brand or name can
+ * carry; scripts/build-packs.ts matches them exactly, on top of the app's own merchant patterns. A chain here with no
+ * places in the packs at all fails the build (see scripts/overture/packs.ts and the workflow).
  */
 const CURATED = [
   { merchant: 'Costco', osm: ['Costco', 'Costco Wholesale'] },
@@ -112,7 +115,7 @@ const SAME_NAME = [
   'Famous Footwear', 'Ross Stores', 'Burlington', 'Five Below', 'Big Lots', "Ollie's", 'Family Dollar', 'Michaels', 'Hobby Lobby', 'Joann',
   'Menards', 'Ace Hardware', 'Harbor Freight', 'AutoZone', "O'Reilly Auto", 'Advance Auto', 'Staples', 'Office Depot', 'GameStop', 'Verizon', 'AT&T', 'T-Mobile',
 ];
-// Where OSM's tag differs from the app's merchant name.
+// Where the places data spells a chain differently from the app's merchant name.
 const OSM_NAMES = {
   'Dutch Bros': ['Dutch Bros', 'Dutch Bros.', 'Dutch Bros Coffee', 'Dutch Bros. Coffee'],
   "Cheesecake Factory": ['The Cheesecake Factory', 'Cheesecake Factory'],

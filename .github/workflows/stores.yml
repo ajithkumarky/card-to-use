@@ -1,77 +1,67 @@
-name: Refresh store locations
+name: Refresh store packs
 
-# Monthly: pulls chain-store locations from OpenStreetMap (Overpass) into public/stores/ and opens a PR with the
-# result. The chains are split across parallel jobs so each finishes quickly on the shared public servers; a chain
-# whose job fails keeps last month's stores. Runs on GitHub's side and touches no user data. Merging the PR
-# deploys the new files with the site.
+# Monthly: reads Overture Maps places (https://overturemaps.org, CDLA-Permissive-2.0) from Overture's public bucket,
+# builds one pack per US state plus the UK and India into public/stores/packs/, and opens a PR with the result.
+# Runs on GitHub's side and touches no user data. Merging the PR deploys the new packs with the site.
+# The run goes red (but the PR is still opened) when an area is missing, much smaller than last month, or an expected
+# chain has no places; see store-report.md in the run summary.
 on:
   workflow_dispatch:
     inputs:
-      chains:
-        description: 'Only these chains, comma-separated (e.g. Walmart,Shell). Blank = all. Other chains are carried over unchanged.'
+      release:
+        description: 'Overture release, e.g. 2026-11-18.0. Blank = the newest.'
         required: false
         default: ''
   schedule:
-    - cron: '17 5 2 * *'
+    - cron: '17 5 6 * *'
 
 permissions:
   contents: write
   pull-requests: write
 
 jobs:
-  pull:
+  packs:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Stopped at 35 minutes so the upload below still runs with whatever this shard finished.
-      - run: node scripts/build-stores.mjs ${{ inputs.chains && format('--only "{0}"', inputs.chains) || '' }} --shard ${{ matrix.shard }}/24 --points-out out/${{ matrix.shard }}.json
-        timeout-minutes: 35
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: pip install pyarrow
+      # Reads only the row groups that touch the US, UK and India, and only the columns used. Takes about half an hour.
+      - name: Extract places
+        run: python3 scripts/overture/extract.py ${{ inputs.release && format('--release {0}', inputs.release) || '' }} --out raw --threads 4
+      - name: Build packs (one country at a time; each can fail loudly without stopping the others)
+        run: |
+          status=0
+          for c in us uk in; do
+            npx vite-node scripts/build-packs.ts -- --country $c --raw raw --out public/stores/packs --report report-$c.md || status=1
+          done
+          cat report-*.md > store-report.md
+          cat store-report.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
         continue-on-error: true
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: shard-${{ matrix.shard }}
-          path: out/
-          if-no-files-found: ignore
-
-  build:
-    needs: pull
-    if: always()
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: shard-*
-          path: shards
-      - run: node scripts/build-stores.mjs ${{ inputs.chains && format('--only "{0}"', inputs.chains) || '' }} --merge shards --report store-report.md
-      - run: cat store-report.md >> "$GITHUB_STEP_SUMMARY"
+        id: build
       # Kept for a week in case the PR step below can't open the PR (see the note in the README).
       - uses: actions/upload-artifact@v4
         with:
-          name: store-files
-          path: public/stores
+          name: store-packs
+          path: public/stores/packs
           retention-days: 7
       - uses: peter-evans/create-pull-request@v7
         with:
           branch: chore/refresh-stores
-          title: Refresh store locations from OpenStreetMap
-          commit-message: Refresh store locations from OpenStreetMap
+          title: Refresh store packs from Overture Maps
+          commit-message: Refresh store packs from Overture Maps
           body-path: store-report.md
-          add-paths: public/stores
-      # The PR above is opened either way so nothing is lost, but the run goes red when a chain is missing or stale.
-      - name: Fail if any chain has no stores or was not refreshed
-        run: "! grep -qE 'NO STORES|NOT REFRESHED' store-report.md"
-
+          add-paths: public/stores/packs
+      # The PR above is opened either way so nothing is lost, but the run goes red when an area or chain is missing.
+      - name: Fail if the build reported problems
+        if: steps.build.outcome == 'failure'
+        run: cat store-report.md; exit 1
