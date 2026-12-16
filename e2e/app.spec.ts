@@ -14,7 +14,7 @@ test.describe('Home: store lookup', () => {
 
   test('typing a store names the best card and links to its guide', async ({ page }) => {
     await page.goto('/');
-    await page.getByPlaceholder(/Costco, Delta or Starbucks/).fill('Costco');
+    await page.getByPlaceholder(/^Like Costco, Starbucks, Delta/).fill('Costco');
     await expect(page.getByText('Best card', { exact: true })).toBeVisible();
     await expect(page.locator('.answer h2')).not.toBeEmpty();
     await expect(page.locator('.matched')).toContainText('Costco');
@@ -29,7 +29,7 @@ test.describe('Home: store lookup', () => {
 
   test('"Show rewards as" toggle switches mode and the text changes', async ({ page }) => {
     await page.goto('/');
-    await page.getByPlaceholder(/Costco, Delta or Starbucks/).fill('Delta');
+    await page.getByPlaceholder(/^Like Costco, Starbucks, Delta/).fill('Delta');
     const group = page.getByRole('group', { name: 'Show rewards as' });
     const max = group.getByRole('button', { name: 'Max points value' });
     const cash = group.getByRole('button', { name: 'Cash back' });
@@ -58,16 +58,16 @@ test.describe('My cards', () => {
     await page.locator('.checks label, .checks input[type=checkbox]').first().click();
     await expect(page.locator('.picker-done .btn')).toBeEnabled();
     await page.locator('.picker-done .btn').click();
-    await expect(page.getByRole('heading', { name: 'Cards in your wallet' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^My cards \(1\)$/ })).toBeVisible();
 
     // Remembered in this browser only.
     await page.reload();
-    await expect(page.getByRole('heading', { name: 'Cards in your wallet' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /^My cards \(1\)$/ })).toBeVisible();
     const stored = await page.evaluate(() => Object.keys(localStorage));
     expect(stored.length).toBeGreaterThan(0);
     // Home now answers in place for the saved card.
     await page.goto('/');
-    await page.getByPlaceholder(/Costco, Delta or Starbucks/).fill('Costco');
+    await page.getByPlaceholder(/^Like Costco, Starbucks, Delta/).fill('Costco');
     await expect(page.getByText('Use', { exact: true })).toBeVisible();
 
     // Forget me (under the statement box) clears what was saved.
@@ -76,7 +76,7 @@ test.describe('My cards', () => {
     await page.reload();
     await page.goto('/#home');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await page.getByPlaceholder(/Costco, Delta or Starbucks/).fill('Costco');
+    await page.getByPlaceholder(/^Like Costco, Starbucks, Delta/).fill('Costco');
     await expect(page.getByText('Best card', { exact: true })).toBeVisible();
   });
 });
@@ -99,7 +99,7 @@ test.describe('Statement upload', () => {
       await expect(page.getByRole('tab', { name: 'Which card where' })).toHaveAttribute('aria-selected', 'true');
       await expect(page.getByText(/\d+ purchases over about/)).toBeVisible();
       await expect(page.locator('#results-panel')).toContainText(/Groceries|Dining|Online shopping/i);
-      for (const tab of ['Cards to consider', 'Card values', 'Merchants', 'File columns']) {
+      for (const tab of ['Wallet solver', 'Card values', 'Merchants', 'File columns']) {
         await page.getByRole('tab', { name: tab }).click();
         await expect(page.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true');
       }
@@ -111,7 +111,7 @@ test.describe('Statement upload', () => {
     await page.goto('/#plan');
     await page.getByRole('button', { name: 'Try sample data' }).first().click();
     await expect(page.getByRole('tab', { name: 'Which card where' })).toBeVisible();
-    await expect(page.getByText('Sample data, not yours')).toBeVisible();
+    await expect(page.getByText('Sample data', { exact: true })).toBeVisible();
     await expect(page.getByText(/more a year by switching cards|already use the right card|alone earns as much|is already the best card/)).toBeVisible();
   });
 });
@@ -144,7 +144,7 @@ test.describe('Feedback form (mocked)', () => {
 
 test('@phone home works at phone width without sideways scrolling', async ({ page }) => {
   await page.goto('/');
-  await page.getByPlaceholder(/Costco, Delta or Starbucks/).fill('Starbucks');
+  await page.getByPlaceholder(/^Like Costco, Starbucks, Delta/).fill('Starbucks');
   await expect(page.locator('.answer h2')).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
