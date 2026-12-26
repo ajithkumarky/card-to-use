@@ -631,6 +631,20 @@ function comparePage(pair: [string, string], a: Card, b: Card): Page {
   const winsB = cats.filter((x) => x.rb!.cashCents > x.ra!.cashCents + 0.005).map((x) => x.cat);
   const list = (cs: CategoryId[]) => (cs.length ? cs.map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_PHRASE[c])}</a>`).join(', ') : 'no category');
   const feeLine = (c: Card, n: string) => `The ${esc(n)} has ${c.annualFee ? `a ${money(c.annualFee)} annual fee` : 'no annual fee'}`;
+  const few = (cs: CategoryId[]) => cs.slice(0, 3).map((c) => `<a href="/best/${CATEGORY_SLUGS[c]}">${esc(CATEGORY_PHRASE[c])}</a>`).join(', ');
+  const verdict = (() => {
+    const fa = a.annualFee ?? 0;
+    const fb = b.annualFee ?? 0;
+    const parts: string[] = [];
+    if (winsA.length) parts.push(`Pick the <b>${esc(a.name)}</b> if much of your spending is on ${few(winsA)}.`);
+    if (winsB.length) parts.push(`Pick the <b>${esc(b.name)}</b> if much of your spending is on ${few(winsB)}.`);
+    if (fa !== fb) {
+      const [cheap, dear, gap] = fa < fb ? [a, b, fb - fa] : [b, a, fa - fb];
+      parts.push(`The ${esc(dear.name)} costs ${money(gap)} a year more in fees, so it only comes out ahead if its extra rewards (or perks you would use) are worth more than that. If you want to keep fees low, the ${esc(cheap.name)} is the safer choice.`);
+    } else parts.push('The annual fees are the same, so the choice comes down to where you spend.');
+    if (!winsA.length && !winsB.length) parts.length = 1, parts[0] = `Their rewards rates match in every category, so compare the fees and perks.`;
+    return parts.join(' ');
+  })();
   return {
     path: comparePath(pair),
     title: `${na} vs ${nb}: fees, rewards and which to pick (${AS_OF})`,
@@ -638,6 +652,8 @@ function comparePage(pair: [string, string], a: Card, b: Card): Page {
     crumbs: [['Compare cards', '/compare/'], [`${a.name} vs ${b.name}`, comparePath(pair)]],
     body: `<h1>${esc(na)} vs ${esc(nb)}</h1>
 <p class="lede">${feeLine(a, na)}; ${feeLine(b, nb).replace(/^The /, 'the ')}. The ${esc(a.name)} earns more on ${list(winsA)}. The ${esc(b.name)} earns more on ${list(winsB)}.</p>
+<h2>Which should you pick?</h2>
+<p>${verdict}</p>
 <div class="scroll"><table>
 <thead><tr><th></th><th><a href="/cards/${a.id}">${esc(a.name)}</a></th><th><a href="/cards/${b.id}">${esc(b.name)}</a></th></tr></thead>
 <tbody>
