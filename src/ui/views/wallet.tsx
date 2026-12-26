@@ -61,7 +61,7 @@ function SubTracker({ card, target, onSave, onClear }: { card: Card; target?: Su
       : null;
 
   return (
-    <details className="sub-track" open={!!target}>
+    <details className="sub-track">
       <summary>
         {target
           ? target.active
@@ -270,16 +270,16 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
       </div>
       {showForm && <CustomCardForm onSave={(c) => { onCustom(c); setShowForm(false); }} onCancel={() => setShowForm(false)} count={all.filter((c) => c.custom).length} />}
       {household && onHousehold && held.length > 0 && (
-        <div className="hh-bar">
-          <label className="ck">
-            <input
-              type="checkbox"
-              checked={household.enabled}
-              onChange={(e) => onHousehold({ ...household, enabled: e.target.checked })}
-            />
-            <b>Household mode (2 people)</b>
-          </label>
-          {household.enabled ? (
+        household.enabled ? (
+          <div className="hh-bar">
+            <label className="ck">
+              <input
+                type="checkbox"
+                checked={household.enabled}
+                onChange={(e) => onHousehold({ ...household, enabled: e.target.checked })}
+              />
+              <b>Household mode (2 people)</b>
+            </label>
             <label className="hh-name">
               Partner’s name
               <input
@@ -290,10 +290,23 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                 onChange={(e) => onHousehold({ ...household, partnerLabel: e.target.value })}
               />
             </label>
-          ) : (
-            <span className="note">Tag cards as Me, Partner or Both to split cheat sheets and spot duplicate annual fees.</span>
-          )}
-        </div>
+          </div>
+        ) : (
+          <details className="hh-drawer">
+            <summary>Sharing cards with a partner? Enable Household mode</summary>
+            <div className="hh-bar">
+              <label className="ck">
+                <input
+                  type="checkbox"
+                  checked={household.enabled}
+                  onChange={(e) => onHousehold({ ...household, enabled: e.target.checked })}
+                />
+                <b>Household mode (2 people)</b>
+              </label>
+              <span className="note">Tag cards as Me, Partner or Both to split cheat sheets and spot duplicate annual fees.</span>
+            </div>
+          </details>
+        )
       )}
       <div className="tiles">
         {held.map((c) => {
@@ -356,11 +369,6 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                   </div>
                 );
               })()}
-              <details className="apr">
-                <summary>APR, foreign fee &amp; protections</summary>
-                <p className="note">APR: {c.apr}. Check {c.issuer}’s current terms before you rely on it.</p>
-                {perkLine(c) && <p className="note"><b>Perks:</b> {perkLine(c)}.</p>}
-              </details>
               <div className="rates">
                 {(Object.entries(c.rates) as [CategoryId, { rate: number; cap?: number }][]).map(([cat, r]) => (
                   <div key={cat}>
@@ -382,12 +390,24 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                   <span>{rateText(c, c.base, programs, mode)}</span>
                 </div>
               </div>
-              {!!c.extras?.length && (
-                <div className="extras">
-                  <p className="note"><b>Also earns</b> (details the ranking doesn’t count):</p>
-                  <ul className="note">{c.extras.map((x) => <li key={x}>{x}</li>)}</ul>
-                </div>
-              )}
+              <details className="apr">
+                <summary>Details, perks &amp; terms</summary>
+                <p className="note">APR: {c.apr}. Check {c.issuer}’s current terms before you rely on it.</p>
+                {perkLine(c) && <p className="note"><b>Perks:</b> {perkLine(c)}.</p>}
+                {!!c.extras?.length && (
+                  <div className="extras">
+                    <p className="note"><b>Also earns</b> (not counted in rankings):</p>
+                    <ul className="note">{c.extras.map((x) => <li key={x}>{x}</li>)}</ul>
+                  </div>
+                )}
+                {c.notes && <p className="note">{c.notes}</p>}
+                {c.source && <p className="note">Source: {c.source}</p>}
+                {officialSite(c) && (
+                  <a className="official-link" href={officialSite(c)} target="_blank" rel="noopener nofollow">
+                    Current terms on {c.issuer}’s site ↗
+                  </a>
+                )}
+              </details>
               {c.rotating && (
                 <div className="flag" style={{ margin: 0 }}>
                   <StaleNotice card={c} here />
@@ -434,14 +454,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
                   onClear={() => onSubTargets(subTargets.filter((x) => x.cardId !== c.id))}
                 />
               )}
-              {c.notes && <p className="note">{c.notes}</p>}
               {c.unverified && <p className="note"><strong>Not checked yet.</strong> These rates are not confirmed against the issuer, so verify them before relying on them.</p>}
-              {c.source && <p className="note">Source: {c.source}</p>}
-              {officialSite(c) && (
-                <a className="official-link" href={officialSite(c)} target="_blank" rel="noopener nofollow">
-                  Current terms on {c.issuer}’s site ↗
-                </a>
-              )}
               {sum && (
                 <>
                   <p style={{ fontSize: 14 }}>

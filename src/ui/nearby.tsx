@@ -112,14 +112,13 @@ function NearbyStoresInner({ onPick }: { onPick: (store: string, category?: Cate
 
   return (
     <div className="nearby">
-      <button type="button" className="pill nearby-btn" onClick={find} disabled={state.s === 'locating' || state.s === 'downloading'}>
+      <button type="button" className="pill nearby-btn" onClick={find} disabled={state.s === 'locating' || state.s === 'downloading'} title="Checks your position once on this device — never sent anywhere">
         {state.s === 'locating' ? 'Finding stores…' : state.s === 'downloading' ? `Downloading ${state.name}…` : '📍 Where am I?'}
       </button>
-      {state.s === 'idle' && !area && <small className="nearby-note">Checks your position once, on this device. It’s never sent anywhere.</small>}
       {state.s === 'idle' && area && (
-        <small className="nearby-note">
-          Store data on this device{label ? ` for ${label}` : ''}. <button type="button" className="linkish" onClick={() => void openSetup()}>Change area</button>
-        </small>
+        <button type="button" className="linkish nearby-note" onClick={() => void openSetup()}>
+          {label ? `${label} area` : 'Change area'}
+        </button>
       )}
       {state.s === 'setup' && (
         <div className="nearby-setup" role="group" aria-label="Choose your area">
@@ -144,7 +143,9 @@ function NearbyStoresInner({ onPick }: { onPick: (store: string, category?: Cate
       {state.s === 'nodata' && <small className="nearby-note" role="status">Couldn’t get the store data for this area. Type the store above instead.</small>}
       {state.s === 'denied' && <small className="nearby-note" role="status">Location is off for this site. Type the store above instead, or allow location in your browser settings.</small>}
       {state.s === 'failed' && <small className="nearby-note" role="status">Couldn’t get your position. Type the store above instead.</small>}
-      <small className="nearby-note credit">Places data © <a href="https://overturemaps.org/" target="_blank" rel="noopener noreferrer">Overture Maps Foundation</a></small>
+      {state.s !== 'idle' && (
+        <small className="nearby-note credit">Places data © <a href="https://overturemaps.org/" target="_blank" rel="noopener noreferrer">Overture Maps Foundation</a></small>
+      )}
     </div>
   );
 }

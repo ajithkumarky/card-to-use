@@ -107,6 +107,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
   }, [autoFocus, picking]);
   const [peekAll, setPeekAll] = useState(false);
   const [prioritizeProtection, setPrioritizeProtection] = useState(false);
+  const [showCats, setShowCats] = useState(false);
   const pool = saved && !peekAll ? held : all;
   const [chosen, setChosen] = useState<CategoryId | null>(null);
   const [changing, setChanging] = useState(false);
@@ -248,13 +249,24 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
         </div>
       ) : (
         <>
-          <p className={`note${unsure ? '' : ' idle-hint'}`}>{unsure ? `I don’t know “${typed}”. Pick what you’re buying for a better answer:` : 'Type a store, or pick what you’re buying:'}</p>
-          <CatChips cat={cat} onPick={setChosen} idle />
-          {saved && !typed && (
-            <div className="quick-chips" role="group" aria-label="Try a store">
-              {REGION.examples.map((n) => (
-                <button key={n} type="button" className="pill" onClick={() => onMerchant(n)}>{n}</button>
-              ))}
+          {unsure ? (
+            <>
+              <p className="note">I don’t know “{typed}”. Pick what you’re buying for a better answer:</p>
+              <CatChips cat={cat} onPick={setChosen} idle />
+            </>
+          ) : (
+            <div className="idle-browse">
+              {saved && !typed && (
+                <div className="quick-chips" role="group" aria-label="Try a store">
+                  {REGION.examples.slice(0, 5).map((n) => (
+                    <button key={n} type="button" className="pill" onClick={() => onMerchant(n)}>{n}</button>
+                  ))}
+                </div>
+              )}
+              <button type="button" className="linkish browse-cats-btn" aria-expanded={showCats} onClick={() => setShowCats((v) => !v)}>
+                {showCats ? 'Hide categories ▴' : 'Or browse by category ▾'}
+              </button>
+              {showCats && <CatChips cat={cat} onPick={(k) => { setChosen(k); setShowCats(false); }} idle />}
             </div>
           )}
         </>

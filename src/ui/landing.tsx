@@ -320,7 +320,7 @@ function CheatGlance({
             </li>
           ))}
         </ul>
-        {(() => {
+        {all && (() => {
           const f = rows.find((r) => r.folds?.length)?.folds ?? [];
           return f.length ? <p className="note fold-note">Everything else also covers: {f.slice(0, 5).join(', ')}{f.length > 5 ? ` +${f.length - 5} more` : ''}</p> : null;
         })()}
