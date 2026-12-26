@@ -8,8 +8,8 @@ import { BRANDS, CATEGORY_LABELS } from '../core/categories';
 import { unmatchedLabels } from '../core/recommend';
 import { type Choices } from '../core/choices';
 import { MODE_TEXT, money, moneyShort } from './format';
-import { ModeToggle } from './pointsToggle';
-import { applyTheme, recallTheme, ThemeToggle } from './themeToggle';
+import { SettingsMenu } from './settingsMenu';
+import { applyTheme, recallTheme } from './themeToggle';
 import { forget, recall, recallPoints, remember, rememberPoints, type ThemeChoice } from './memory';
 import { QuickPick } from './quick';
 import { GuideTiles } from './guides';
@@ -21,7 +21,6 @@ import { ScrollCue } from './scrollCue';
 import { SAMPLE_HELD, sampleTable } from './sample';
 import { CardPicker, Mini, RatesChecked, StackNote } from './views';
 import { fullName } from './format';
-import { CountryMenu } from './countryMenu';
 import { useAnalysis, tickKey } from './useAnalysis';
 import { useRotatingFeed } from './useRotatingFeed';
 import { statementFrom, type Statement } from './statements';
@@ -43,8 +42,8 @@ const TABS: [Tab, string][] = [
   ['wallet', 'Card values'],
   ['verdict', 'Keep or cancel'],
   ['merchants', 'Merchants'],
-  ['columns', 'File columns'],
 ];
+const ALL_TABS: Tab[] = ['plan', 'suggest', 'wallet', 'verdict', 'merchants', 'columns'];
 
 const SAMPLE = readTable(sampleTable());
 const EMPTY = readTable([['Date', 'Description', 'Amount']]);
@@ -166,7 +165,7 @@ export function App() {
   }, []);
   const [tab, setTabState] = useState<Tab>(() => {
     const t = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('tab');
-    return t && TABS.some(([id]) => id === t) ? (t as Tab) : 'plan';
+    return t && ALL_TABS.includes(t as Tab) ? (t as Tab) : 'plan';
   });
   const setTab = (t: Tab) => {
     setTabState(t);
@@ -415,9 +414,7 @@ export function App() {
           </div>
           <div className="hdr-tools">
             {!online && <span className="offline-pill" role="status">Offline</span>}
-            <CountryMenu />
-            <ModeToggle mode={mode} onMode={setMode} />
-            <ThemeToggle theme={theme} onTheme={setTheme} />
+            <SettingsMenu mode={mode} onMode={setMode} theme={theme} onTheme={setTheme} />
           </div>
         </div>
       </nav>
@@ -530,10 +527,17 @@ export function App() {
                   <button type="button" className="btn ghost" onClick={openWalletSolver}>
                     {loaded ? 'Open minimalist wallet solver →' : 'Simplify to 1–3 cards (Wallet solver) →'}
                   </button>
-                  <ShareSetupButton cards={heldCards} mode={mode} label="Share setup PNG" />
                 </div>
-                <ValuesDrawer held={heldCards} values={values} onChange={setValue} />
-                <TransferPanel held={held} mode={mode} rotating={rotating} choices={choices} custom={custom} subTargets={subTargets} household={household} />
+                <details className="tools-drawer">
+                  <summary>More wallet tools · share image, point values, phone sync</summary>
+                  <div className="tools-drawer-body">
+                    <div className="wallet-tools">
+                      <ShareSetupButton cards={heldCards} mode={mode} label="Share setup PNG" />
+                    </div>
+                    <ValuesDrawer held={heldCards} values={values} onChange={setValue} />
+                    <TransferPanel held={held} mode={mode} rotating={rotating} choices={choices} custom={custom} subTargets={subTargets} household={household} />
+                  </div>
+                </details>
                 <p className="note cards-foot-note">
                   <button className="linkish" onClick={() => setChangingCards(true)}>Pick my cards from the full list</button>
                   {remembered && ' · '}
@@ -652,6 +656,7 @@ export function App() {
                   <div className="dash-actions">
                     <button className="linkish" onClick={() => input.current?.click()}>{source === 'file' ? 'Add more files' : 'Use your own file'}</button>
                     {source === 'sample' && <button className="linkish" onClick={loadSample}>Reload sample</button>}
+                    <button className="linkish" onClick={() => setTab('columns')}>File columns</button>
                   </div>
                 </div>
                 <dl className="kpis">
@@ -671,7 +676,11 @@ export function App() {
               <div className="phone-only stmt">
                 <p className="stmt-top">
                   <span>{source === 'sample' ? 'Sample plan' : 'Your plan'} · {transactions.length} purchases{fewPurchases ? ' · rough estimate' : ''}</span>
-                  <button className="linkish" onClick={() => input.current?.click()}>{source === 'file' ? 'Add files' : 'Use your own'}</button>
+                  <span>
+                    <button className="linkish" onClick={() => input.current?.click()}>{source === 'file' ? 'Add files' : 'Use your own'}</button>
+                    {' · '}
+                    <button className="linkish" onClick={() => setTab('columns')}>Columns</button>
+                  </span>
                 </p>
                 <dl className="kpis">
                   <div><dt>Spend</dt><dd>{moneyShort(plan.yearlySpend)}</dd></div>
@@ -908,7 +917,6 @@ export function App() {
               editing={editingCards}
               onEdit={() => setEditingCards(true)}
               onCustom={addCustom}
-              onFile={() => input.current?.click()}
               onDone={(ids) => {
                 const first = !held.length;
                 changeHeld(ids);
@@ -1004,9 +1012,8 @@ function Start(props: {
   onEdit: () => void;
   onDone: (ids: string[]) => void;
   onCustom: (c: Card) => void;
-  onFile: () => void;
 }) {
-  const { cards, held, editing, onEdit, onDone, onCustom, onFile } = props;
+  const { cards, held, editing, onEdit, onDone, onCustom } = props;
   if (editing)
     return (
       <div id="picker">
@@ -1052,9 +1059,8 @@ function Start(props: {
           </li>
         ))}
       </ul>
-      <p className="note">Add a new transaction file to see which of these to use for each kind of spending.</p>
+      <p className="note">Drop or choose a file above to see which of these cards to use for each kind of spending.</p>
       <div className="row-btns">
-        <button className="btn" onClick={onFile}>Choose a file</button>
         <button className="btn ghost quiet" onClick={onEdit}>Change my cards</button>
         <a className="btn ghost quiet" href="#home">Look up a store</a>
       </div>

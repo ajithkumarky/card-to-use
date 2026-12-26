@@ -30,11 +30,14 @@ test.describe('Home: store lookup', () => {
   test('"Value points as" toggle switches mode and the text changes', async ({ page }) => {
     await page.goto('/');
     await page.getByPlaceholder(/^Like Costco, Starbucks, Delta/).fill('Delta');
-    const group = page.getByRole('group', { name: 'Value points as' });
+    await page.getByRole('button', { name: /^Settings/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'Settings' });
+    const group = dialog.getByRole('group', { name: 'Value points as' });
     const points = group.getByRole('button', { name: 'Points', exact: true });
     const cash = group.getByRole('button', { name: 'Cash', exact: true });
     await expect(cash).toHaveAttribute('aria-pressed', 'true');
     await expect(points).toHaveAttribute('aria-pressed', 'false');
+    await expect(dialog).toContainText('Cash (the default)');
     const before = await page.locator('.answer-rate').innerText();
     await points.click();
     await expect(points).toHaveAttribute('aria-pressed', 'true');
@@ -43,8 +46,6 @@ test.describe('Home: store lookup', () => {
     await cash.click();
     await expect(cash).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.answer-rate')).toHaveText(before);
-    await page.getByRole('button', { name: "What's the difference?" }).click();
-    await expect(page.locator('.hdr-tip')).toContainText('Cash (the default)');
   });
 });
 
@@ -99,10 +100,12 @@ test.describe('Statement upload', () => {
       await expect(page.getByRole('tab', { name: 'Which card where' })).toHaveAttribute('aria-selected', 'true');
       await expect(page.getByText(/\d+ purchases over about/)).toBeVisible();
       await expect(page.locator('#results-panel')).toContainText(/Groceries|Dining|Online shopping/i);
-      for (const tab of ['Wallet solver', 'Card values', 'Merchants', 'File columns']) {
+      for (const tab of ['Wallet solver', 'Card values', 'Keep or cancel', 'Merchants']) {
         await page.getByRole('tab', { name: tab }).click();
         await expect(page.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true');
       }
+      await page.getByRole('button', { name: 'File columns' }).click();
+      await expect(page.locator('#results-panel')).toContainText(/column|merchant|amount/i);
       expect(uploads).toEqual([]);
     });
   }

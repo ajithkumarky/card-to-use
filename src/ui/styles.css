@@ -543,7 +543,7 @@ label.find.big{margin:0}
 /* Home, searching: the winner sits right under the search, with a one-line strip about the store after it. */
 .quick{display:flex;flex-direction:column}
 .quick>*{order:6}
-.quick>label.find{order:0}
+.quick>.find-row,.quick>label.find{order:0}
 .quick .answer{display:contents}
 .quick .answer>*{order:6}
 .quick .answer-card{order:1;grid-template-columns:116px minmax(0,1fr);gap:12px;padding:12px;margin-top:10px}
@@ -556,7 +556,8 @@ label.find.big{margin:0}
 .quick .answer-card .note{font-size:13px;margin:0 0 4px}
 .quick .matched{order:2;display:block;padding:6px 10px;margin:8px 0}
 .quick .matched-main{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
-.quick .matched-tick,.quick .matched-note,.quick .matched-actions .clear{display:none}
+.quick .matched-tick,.quick .matched-note{display:none}
+.quick .matched-actions{display:flex;align-items:center;gap:10px}
 .quick .matched-main>div:nth-child(2){flex:1;min-width:0;flex-wrap:nowrap;gap:0;font-size:14px;white-space:nowrap;overflow:hidden}
 .quick .matched-main b{font-size:15px;font-weight:600}
 .quick .matched-main b:has(+ .matched-cat){display:none}
@@ -574,7 +575,7 @@ label.find.big{margin:0}
 /* My cards: one row per card, tap to open */
 .wallet-intro{display:none}
 .addbar{flex-wrap:nowrap;gap:8px;margin-bottom:12px}
-.addbar .btn{min-height:40px;padding:6px 10px;font-size:15px;flex:1}
+.addbar .btn{min-height:40px;padding:6px 12px;font-size:14.5px;flex:1;white-space:nowrap}
 .tiles{grid-template-columns:minmax(0,1fr);gap:8px}
 .tile{padding:0;gap:0;overflow:hidden}
 .tile>.cc{display:none}
@@ -981,3 +982,32 @@ label.find.big{margin:0}
 .demo-btn{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:var(--primary);color:var(--primary-ink);display:grid;place-items:center;font-size:28px;padding-left:5px;box-shadow:0 4px 18px rgba(0,0,0,.35);transition:transform .15s}
 .demo-play:hover .demo-btn{transform:scale(1.08)}
 .demo-len{position:absolute;left:12px;bottom:12px;padding:4px 10px;border-radius:999px;background:rgba(11,18,32,.78);color:#fff;font-size:13px}
+
+/* Compact header Settings popover */
+.hdr-settings{position:relative;display:inline-flex;align-items:center;flex:none}
+.hdr-settings-btn{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--nav-ink) 45%,transparent);background:transparent;color:var(--nav-ink);font:600 13.5px/1 Inter,sans-serif;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s}
+.hdr-settings-btn:hover,.hdr-settings-btn.open{background:rgba(255,255,255,.14);border-color:color-mix(in srgb,var(--nav-ink) 75%,transparent)}
+.hdr-settings-ic{flex:none;opacity:.9}
+.hdr-settings-pop{position:absolute;right:0;top:calc(100% + 8px);width:min(320px,calc(100vw - 24px));z-index:80;padding:14px;border-radius:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 16px 40px -14px rgba(15,23,42,.38);display:grid;gap:14px}
+.hdr-set-row{display:grid;gap:6px}
+.hdr-set-inline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hdr-set-lbl{font-size:13.5px;font-weight:600;color:var(--ink)}
+.hdr-set-help{margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--mut)}
+.hdr-set-select{min-height:36px;padding:4px 10px;font-size:14px;border-radius:8px;border:1px solid var(--line);background:var(--canvas);color:var(--ink)}
+.hdr-settings-pop .seg button[aria-pressed=true]{background:var(--primary);color:var(--primary-ink)}
+@media(max-width:640px){.hdr-settings-btn{min-height:30px;padding:0 10px;font-size:13px}}
+
+/* Quieter idle category disclosure on Home */
+.idle-browse{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:2px}
+.browse-cats-btn{font-size:13.5px;color:var(--mut);min-height:32px;text-decoration:none}
+.browse-cats-btn:hover{color:var(--primary);text-decoration:underline}
+
+/* Collapsible secondary drawers on My cards */
+.hh-drawer,.tools-drawer{margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 14px}
+.hh-drawer>summary,.tools-drawer>summary{cursor:pointer;font-weight:600;font-size:14.5px;color:var(--ink);min-height:44px;display:flex;align-items:center;list-style:none}
+.hh-drawer>summary::-webkit-details-marker,.tools-drawer>summary::-webkit-details-marker{display:none}
+.hh-drawer>summary::after,.tools-drawer>summary::after{content:"▾";margin-left:auto;color:var(--mut);transition:transform .15s}
+.hh-drawer[open]>summary::after,.tools-drawer[open]>summary::after{transform:rotate(180deg)}
+.hh-drawer .hh-bar{border:0;margin:0;padding:4px 0 12px;background:transparent}
+.tools-drawer-body{padding:0 0 14px;border-top:1px solid var(--line)}
+.tools-drawer-body .values-drawer{margin:10px 0 6px}
