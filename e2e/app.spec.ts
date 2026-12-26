@@ -27,24 +27,24 @@ test.describe('Home: store lookup', () => {
     await expect(page.locator('.answer h2')).toBeVisible();
   });
 
-  test('"Show rewards as" toggle switches mode and the text changes', async ({ page }) => {
+  test('"Value points as" toggle switches mode and the text changes', async ({ page }) => {
     await page.goto('/');
     await page.getByPlaceholder(/^Like Costco, Starbucks, Delta/).fill('Delta');
-    const group = page.getByRole('group', { name: 'Show rewards as' });
-    const max = group.getByRole('button', { name: 'Max points value' });
-    const cash = group.getByRole('button', { name: 'Cash back' });
-    const both = group.getByRole('button', { name: 'Both' });
-    await expect(max).toHaveAttribute('aria-pressed', 'true');
+    const group = page.getByRole('group', { name: 'Value points as' });
+    const points = group.getByRole('button', { name: 'Points', exact: true });
+    const cash = group.getByRole('button', { name: 'Cash', exact: true });
+    await expect(cash).toHaveAttribute('aria-pressed', 'true');
+    await expect(points).toHaveAttribute('aria-pressed', 'false');
     const before = await page.locator('.answer-rate').innerText();
+    await points.click();
+    await expect(points).toHaveAttribute('aria-pressed', 'true');
+    await expect(cash).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.answer-rate')).not.toHaveText(before);
     await cash.click();
     await expect(cash).toHaveAttribute('aria-pressed', 'true');
-    await expect(max).toHaveAttribute('aria-pressed', 'false');
-    await both.click();
-    await expect(both).toHaveAttribute('aria-pressed', 'true');
-    await max.click();
     await expect(page.locator('.answer-rate')).toHaveText(before);
     await page.getByRole('button', { name: "What's the difference?" }).click();
-    await expect(page.locator('.seg-tip')).toContainText('Max points value');
+    await expect(page.locator('.hdr-tip')).toContainText('Cash (the default)');
   });
 });
 
@@ -70,9 +70,9 @@ test.describe('My cards', () => {
     await page.getByPlaceholder(/^Like Costco, Starbucks, Delta/).fill('Costco');
     await expect(page.getByText('Use', { exact: true })).toBeVisible();
 
-    // Forget me (under the statement box) clears what was saved.
+    // Forget me (header or footer) clears what was saved.
     await page.goto('/#plan');
-    await page.getByRole('button', { name: 'Forget me' }).click();
+    await page.getByRole('banner').getByRole('button', { name: 'Forget me' }).click();
     await page.reload();
     await page.goto('/#home');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -111,8 +111,9 @@ test.describe('Statement upload', () => {
     await page.goto('/#plan');
     await page.getByRole('button', { name: 'Try sample data' }).first().click();
     await expect(page.getByRole('tab', { name: 'Which card where' })).toBeVisible();
-    await expect(page.getByText('Sample data', { exact: true })).toBeVisible();
-    await expect(page.getByText(/more a year by switching cards|already use the right card|alone earns as much|is already the best card/)).toBeVisible();
+    await expect(page.locator('.dash-meta')).toContainText(/^Sample · \d+ purchases over/);
+    await expect(page.locator('.dash h1')).toContainText(/\/yr potential|Your plan/);
+    await expect(page.getByRole('button', { name: 'Reload sample' })).toBeVisible();
   });
 });
 

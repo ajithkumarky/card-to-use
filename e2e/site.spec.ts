@@ -26,8 +26,8 @@ test.describe('Guides and SEO pages', () => {
       expect(res.status()).toBe(200);
       expect(res.headers()['content-type']).toContain('text/html');
       const html = (await res.text()).replace(cfJsdScript, '');
-      // No app bundle: only structured data and the small /seo/ helper.
-      for (const tag of html.match(/<script\b[^>]*>/gi) ?? []) expect(tag).toMatch(/application\/ld\+json|src="\/(seo\/|theme\.js")/);
+      // No app bundle: only structured/ranking JSON data blocks and the small /seo/ + theme helpers.
+      for (const tag of html.match(/<script\b[^>]*>/gi) ?? []) expect(tag).toMatch(/application\/(ld\+)?json|src="\/(seo\/|theme\.js")/);
       await page.goto(url);
       await expect(page).toHaveTitle(title);
       await expect(page.getByRole('heading', { level: 1 })).toContainText(h1);
