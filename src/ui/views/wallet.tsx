@@ -264,7 +264,7 @@ export function WalletView({ all, held, plan, adds, mode, onHeld, onCustom, onRo
       ) : (
         <div className="addbar">
           <button className="btn" onClick={() => setPicking(true)}><span className="long">+ Add or remove cards</span><span className="short">+ Add cards</span></button>
-          <button className="btn ghost" onClick={() => setShowForm(true)}><span className="long">+ Custom card</span><span className="short">+ Custom card</span></button>
+          <button className="btn ghost" onClick={() => setShowForm(true)}><span className="long">+ Custom card</span><span className="short">+ Custom</span></button>
         </div>
       )}
       </div>
