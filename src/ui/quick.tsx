@@ -266,7 +266,7 @@ export function QuickPick({ held, all, picking, mode, overrides, picker, merchan
               <button type="button" className="linkish browse-cats-btn" aria-expanded={showCats} onClick={() => setShowCats((v) => !v)}>
                 {showCats ? 'Hide categories ▴' : 'Or browse by category ▾'}
               </button>
-              {showCats && <CatChips cat={cat} onPick={(k) => { setChosen(k); setShowCats(false); }} idle />}
+              {showCats && <CatChips cat={cat} onPick={(k) => { setChosen(k); setShowCats(false); }} />}
             </div>
           )}
         </>
